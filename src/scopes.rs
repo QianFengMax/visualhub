@@ -329,11 +329,11 @@ impl Hub {
         }
 
         let intro = if from_cli {
-            "Your GitHub CLI sign-in is missing some permissions, so these parts of VisualHub won't load. \
-             VisualHub can ask gh to add them: you'll get a code to enter on GitHub."
+            "GitHub CLI 登录缺少部分权限，因此 VisualHub 的这些功能无法加载。 \
+             VisualHub 可以让 gh 补上：你会得到一个在 GitHub 上输入的验证码。"
         } else {
-            "The token you signed in with is missing some permissions, so these parts of VisualHub won't load. \
-             Create a token with everything ticked, then sign out and paste it in."
+            "登录所用令牌缺少部分权限，因此 VisualHub 的这些功能无法加载。 \
+             请创建一个勾选全部权限的令牌，然后退出登录并粘贴进来。"
         };
 
         let mut modal = crate::ui::Modal::new("需要更多访问权限")
