@@ -17,7 +17,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
     match rest {
         [] if m == "GET" => Ok(shape::user(c, &me(c)?)),
         [] => Err(missing(
-            "way to edit a profile through its API; edit it on the site",
+            "通过 API 编辑个人资料的途径；请在站点上编辑",
         )),
         ["repos"] if m == "GET" => {
             let order = match a.query.get("sort") {
@@ -63,7 +63,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
             true => Ok(Value::Null),
             false => Err(anyhow::Error::new(api::Status {
                 code: 404,
-                message: "Not starred".into(),
+                message: "未星标".into(),
             })),
         },
         ["starred", repo @ ..] => super::repos::star(c, &repo.join("/"), m != "DELETE"),
@@ -110,7 +110,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
             Ok(Value::Array(
                 list.list("")
                     .iter()
-                    .map(|k| json!({ "id": k.i("id"), "name": format!("GPG key {}", k.i("id")), "key_id": "", "emails": [], "created_at": k.s("created_at") }))
+                    .map(|k| json!({ "id": k.i("id"), "name": format!("GPG 密钥 {}", k.i("id")), "key_id": "", "emails": [], "created_at": k.s("created_at") }))
                     .collect(),
             ))
         }
@@ -121,7 +121,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
             Some(&json!({ "key": a.field("armored_public_key") })),
         ),
         ["gpg_keys", id] => call(c, "DELETE", &format!("/user/gpg_keys/{id}"), None),
-        _ => Err(missing(&format!("equivalent of your {}", rest.join("/")))),
+        _ => Err(missing(&format!("你 {} 的对应项", rest.join("/")))),
     }
 }
 
@@ -244,7 +244,7 @@ pub fn create_project(a: &Ask, group: Option<&str>) -> Result<Value> {
         } else {
             project.s("default_branch")
         };
-        let commit = json!({ "branch": branch, "commit_message": "Add .gitignore and licence", "actions": actions });
+        let commit = json!({ "branch": branch, "commit_message": "添加 .gitignore 和许可证", "actions": actions });
         call(
             c,
             "POST",
@@ -260,14 +260,14 @@ pub fn create_project(a: &Ask, group: Option<&str>) -> Result<Value> {
 
 /// What can follow a user's login in a path.
 const USER_PARTS: &[&str] = &[
-    "repos",
-    "starred",
-    "followers",
-    "following",
-    "orgs",
-    "events",
+    "仓库",
+    "已星标",
+    "关注者",
+    "正在关注",
+    "组织",
+    "事件",
     "received_events",
-    "gists",
+    "代码片段",
 ];
 
 pub fn users(a: &Ask, rest: &[&str]) -> Result<Value> {
@@ -334,7 +334,7 @@ pub fn users(a: &Ask, rest: &[&str]) -> Result<Value> {
             }
             gists(a, &[])
         }
-        _ => Err(missing("such list for a user")),
+        _ => Err(missing("该用户的此类列表")),
     }
 }
 
@@ -383,16 +383,16 @@ fn events(c: &Client, list: &Value) -> Result<Value> {
 
 /// What can follow a group's path.
 const GROUP_PARTS: &[&str] = &[
-    "repos",
-    "members",
-    "teams",
-    "invitations",
-    "hooks",
-    "packages",
+    "仓库",
+    "成员",
+    "团队",
+    "邀请",
+    "Webhook",
+    "包",
     "blocks",
     "outside_collaborators",
     "actions",
-    "memberships",
+    "成员身份",
     "public_members",
 ];
 
@@ -438,7 +438,7 @@ pub fn orgs(a: &Ask, rest: &[&str]) -> Result<Value> {
             c,
             get(c, &format!("{g}/members/all?{}", a.paging()))?.list(""),
         )),
-        _ => Err(missing("such page for a group (its own pages have it)")),
+        _ => Err(missing("群组的此类页面（其自身页面已有）")),
     }
 }
 
@@ -537,7 +537,7 @@ pub fn gists(a: &Ask, rest: &[&str]) -> Result<Value> {
             &none,
         )),
         [_, "comments"] if m == "GET" => Ok(json!([])),
-        _ => Err(missing("stars, forks or comments on personal snippets")),
+        _ => Err(missing("个人代码片段的星标、复刻或评论")),
     }
 }
 
@@ -556,7 +556,7 @@ mod tests {
     fn snippet_refs_come_from_raw_urls() {
         assert_eq!(
             super::snippet_ref("https://gitlab.com/-/snippets/12/raw/main/a.rb"),
-            "main"
+            "主分支"
         );
         assert_eq!(super::snippet_ref("https://x/-/snippets/1/raw"), "main");
     }

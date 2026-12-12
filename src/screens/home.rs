@@ -29,10 +29,10 @@ pub fn describe_event(e: &Value) -> EventText {
         tab: RepoTab::Code,
     });
     let (icon_name, text, body, open) = match e.s("type").as_str() {
-        "WatchEvent" => ("star", format!("starred {repo}"), String::new(), repo_act),
+        "WatchEvent" => ("star", format!("星标了 {repo}"), String::new(), repo_act),
         "ForkEvent" => (
-            "fork",
-            format!("forked {repo} to {}", p.s("forkee.full_name")),
+            "复刻",
+            format!("复刻 {repo} 到 {}", p.s("forkee.full_name")),
             String::new(),
             Act::Go(Route::Repo {
                 repo: p.s("forkee.full_name"),
@@ -56,9 +56,9 @@ pub fn describe_event(e: &Value) -> EventText {
             (
                 "commit",
                 match n {
-                    0 => format!("pushed to {branch}"),
-                    1 => format!("pushed 1 commit to {branch}"),
-                    n => format!("pushed {n} commits to {branch}"),
+                    0 => format!("推送到 {branch}"),
+                    1 => format!("推送了 1 个提交到 {branch}"),
+                    n => format!("推送了 {n} 个提交到 {branch}"),
                 },
                 commits.join("\n"),
                 Act::Go(Route::Repo {
@@ -69,26 +69,26 @@ pub fn describe_event(e: &Value) -> EventText {
         }
         "CreateEvent" => (
             if p.s("ref_type") == "repository" {
-                "repo"
+                "仓库"
             } else {
                 "branch"
             },
             if p.s("ref_type") == "repository" {
-                format!("created repository {repo}")
+                format!("创建了仓库 {repo}")
             } else {
-                format!("created {} {}", p.s("ref_type"), p.s("ref"))
+                format!("创建了 {} {}", p.s("ref_type"), p.s("ref"))
             },
             p.s("description"),
             repo_act,
         ),
         "DeleteEvent" => (
-            "trash",
-            format!("deleted {} {}", p.s("ref_type"), p.s("ref")),
+            "垃圾桶",
+            format!("删除了 {} {}", p.s("ref_type"), p.s("ref")),
             String::new(),
             repo_act,
         ),
         "IssuesEvent" => (
-            "issue",
+            "议题",
             format!("{} issue #{}", p.s("action"), p.i("issue.number")),
             p.s("issue.title"),
             Act::Go(Route::Issue {
@@ -98,7 +98,7 @@ pub fn describe_event(e: &Value) -> EventText {
         ),
         "IssueCommentEvent" => (
             "comment",
-            format!("commented on #{}", p.i("issue.number")),
+            format!("评论了 #{}", p.i("issue.number")),
             format!(
                 "{}\n{}",
                 p.s("issue.title"),
@@ -118,7 +118,7 @@ pub fn describe_event(e: &Value) -> EventText {
             },
         ),
         "PullRequestEvent" => (
-            "pr",
+            "PR",
             format!(
                 "{} {} {}",
                 if p.s("action") == "closed" && p.b("pull_request.merged") {
@@ -139,7 +139,7 @@ pub fn describe_event(e: &Value) -> EventText {
         "PullRequestReviewEvent" => (
             "eye",
             format!(
-                "reviewed {} {}",
+                "评审了 {} {}",
                 crate::forge::pr(),
                 crate::forge::pr_ref(p.i("pull_request.number"))
             ),
@@ -152,7 +152,7 @@ pub fn describe_event(e: &Value) -> EventText {
         ),
         "PullRequestReviewCommentEvent" => (
             "comment",
-            format!("commented on a review in #{}", p.i("pull_request.number")),
+            format!("评论了 #{} 中的评审", p.i("pull_request.number")),
             json::clip(&p.s("comment.body"), 200),
             Act::Go(Route::Pull {
                 repo: repo.clone(),
@@ -161,9 +161,9 @@ pub fn describe_event(e: &Value) -> EventText {
             }),
         ),
         "ReleaseEvent" => (
-            "tag",
+            "标签",
             format!(
-                "released {}",
+                "发布了 {}",
                 if p.s("release.name").is_empty() {
                     p.s("release.tag_name")
                 } else {
@@ -178,19 +178,19 @@ pub fn describe_event(e: &Value) -> EventText {
         ),
         "PublicEvent" => (
             "globe",
-            format!("made {repo} public"),
+            format!("将 {repo} 设为公开"),
             String::new(),
             repo_act,
         ),
         "MemberEvent" => (
-            "person",
+            "人员",
             format!("{} {} to {repo}", p.s("action"), p.s("member.login")),
             String::new(),
             repo_act,
         ),
         "GollumEvent" => (
             "book",
-            "edited the wiki".to_string(),
+            "编辑了 Wiki".to_string(),
             String::new(),
             Act::Url(format!(
                 "{}/{repo}/{}",
@@ -198,19 +198,19 @@ pub fn describe_event(e: &Value) -> EventText {
                 if crate::forge::is_gitlab() {
                     "-/wikis"
                 } else {
-                    "wiki"
+                    "Wiki"
                 }
             )),
         ),
         "CommitCommentEvent" => (
             "comment",
-            "commented on a commit".to_string(),
+            "评论了提交".to_string(),
             json::clip(&p.s("comment.body"), 200),
             repo_act,
         ),
         "DiscussionEvent" => (
-            "discussion",
-            format!("{} a discussion", p.s("action")),
+            "讨论",
+            format!("{}了一个讨论", p.s("action")),
             p.s("discussion.title"),
             Act::Go(Route::Discussion {
                 repo: repo.clone(),
@@ -219,13 +219,13 @@ pub fn describe_event(e: &Value) -> EventText {
         ),
         "SponsorshipEvent" => (
             "heart",
-            "sponsored someone".to_string(),
+            "赞助了某人".to_string(),
             String::new(),
             Act::None,
         ),
         other => (
             "dot",
-            format!("did {}", other.trim_end_matches("Event")),
+            format!("执行了 {}", other.trim_end_matches("Event")),
             String::new(),
             repo_act,
         ),
@@ -308,14 +308,14 @@ impl Hub {
         let bitbucket = crate::forge::is_bitbucket();
         let (feed_title, feed) = if bitbucket {
             let mut spec =
-                search_spec("is:open is:pr", true).empty("Nothing is open in your repositories.");
+                search_spec("is:open is:pr", true).empty("你的仓库中没有开启的内容。");
             spec.id = "home-open".into();
-            ("Open pull requests", spec)
+            ("开启的拉取请求", spec)
         } else {
             (
                 "Feed",
                 ListSpec::new(format!("/users/{login}/received_events"), event_row)
-                    .empty("Your feed is empty. Follow people and star repositories to fill it."),
+                    .empty("你的动态为空。关注他人并星标仓库即可填充。"),
             )
         };
         let feed = self.list(&feed, cx);
@@ -372,11 +372,11 @@ impl Hub {
         widgets::page()
             .max_w(px(1320.0))
             .child(widgets::title(format!(
-                "Welcome back{}",
+                "欢迎回来{}",
                 if name.is_empty() {
                     String::new()
                 } else {
-                    format!(", {name}")
+                    format!("，{name}")
                 }
             )))
             .child(
@@ -392,7 +392,7 @@ impl Hub {
                             .child(
                                 widgets::row()
                                     .child(widgets::h3(format!(
-                                        "Top {}",
+                                        "热门 {}",
                                         crate::forge::repos_title().to_lowercase()
                                     )))
                                     .child(widgets::spacer())
@@ -420,13 +420,13 @@ impl Hub {
                             .gap_3()
                             .w(px(380.0))
                             .flex_none()
-                            .child(widgets::h3("Review requests"))
+                            .child(widgets::h3("评审请求"))
                             .child(review)
                             // Bitbucket assigns nothing.
                             .when(!bitbucket, |d| {
-                                d.child(widgets::h3("Assigned to you")).child(assigned)
+                                d.child(widgets::h3("分配给你")).child(assigned)
                             })
-                            .child(widgets::h3(format!("Your open {}", crate::forge::prs())))
+                            .child(widgets::h3(format!("你开启的 {}", crate::forge::prs())))
                             .child(mine),
                     ),
             )
@@ -441,7 +441,7 @@ impl Hub {
                 let items = json::items(&v, spec.items);
                 if items.is_empty() {
                     return widgets::card()
-                        .child(div().p_3().child(widgets::dim("Nothing right now.")))
+                        .child(div().p_3().child(widgets::dim("目前没有内容。")))
                         .into_any_element();
                 }
                 let mut rows: Vec<_> = items.iter().map(|item| (spec.row)(item)).collect();
@@ -460,7 +460,7 @@ impl Hub {
         if crate::forge::is_gitlab() {
             return self.gl_todos(cx);
         }
-        let filter = self.choice("notif.filter", "unread");
+        let filter = self.choice("notif.filter", "未读");
         let repo = self.choice("notif.repo", "");
         let base = if repo.is_empty() {
             "/notifications".to_string()
@@ -516,9 +516,9 @@ impl Hub {
             if n.b("unread") {
                 row = row.tag("unread", widgets::purple());
                 row = row.action(
-                    "Mark as read",
+                    "标为已读",
                     Req::rest("PATCH", thread.clone())
-                        .ok("Marked as read")
+                        .ok("已标为已读")
                         .inval("/notifications")
                         .act(),
                 );
@@ -526,7 +526,7 @@ impl Hub {
             row.action(
                 "Done",
                 Req::rest("DELETE", thread.clone())
-                    .ok("Marked as done")
+                    .ok("已标为完成")
                     .inval("/notifications")
                     .act(),
             )
@@ -538,15 +538,15 @@ impl Hub {
                     .act(),
             )
             .action(
-                "Mute thread",
+                "静音会话",
                 Req::rest("PUT", format!("{thread}/subscription"))
                     .body(serde_json::json!({ "ignored": true }))
-                    .ok("Thread muted")
+                    .ok("会话已静音")
                     .inval("/notifications")
                     .act(),
             )
             .action(
-                "Open on GitHub",
+                "在 GitHub 打开",
                 Act::Url(format!(
                     "{}/{}",
                     crate::api::WEB,
@@ -554,7 +554,7 @@ impl Hub {
                 )),
             )
         })
-        .empty("All caught up!");
+        .empty("全部处理完毕！");
         let list = self.list(&spec, cx);
 
         // Repositories seen in the unread notifications, for the filter.
@@ -571,7 +571,7 @@ impl Hub {
             }
         }
         let mut repo_menu = vec![MenuEntry::check(
-            "All repositories",
+            "所有仓库",
             repo.is_empty(),
             Act::choose("notif.repo", ""),
         )];
@@ -585,12 +585,12 @@ impl Hub {
         let mark_all = if repo.is_empty() {
             Req::rest("PUT", "/notifications")
                 .body(serde_json::json!({}))
-                .ok("All notifications marked as read")
+                .ok("所有通知已标为已读")
                 .inval("/notifications")
         } else {
             Req::rest("PUT", format!("/repos/{repo}/notifications"))
                 .body(serde_json::json!({}))
-                .ok("Marked as read")
+                .ok("已标为已读")
                 .inval("/notifications")
                 .inval(format!("/repos/{repo}/notifications"))
         };
@@ -601,12 +601,12 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::btn(
                         "notif-settings",
-                        "Notification settings",
+                        "通知设置",
                         Act::Url(format!("{}/settings/notifications", crate::api::WEB)),
                     ))
                     .child(widgets::primary(
                         "mark-all",
-                        "Mark all as read",
+                        "全部标为已读",
                         mark_all.act(),
                     )),
             )
@@ -616,12 +616,12 @@ impl Hub {
                         (
                             "Unread".into(),
                             filter == "unread",
-                            Act::choose("notif.filter", "unread"),
+                            Act::choose("notif.filter", "未读"),
                         ),
                         (
                             "Participating".into(),
                             filter == "participating",
-                            Act::choose("notif.filter", "participating"),
+                            Act::choose("notif.filter", "已参与"),
                         ),
                         (
                             "All".into(),
@@ -633,7 +633,7 @@ impl Hub {
                     .child(widgets::btn(
                         "notif-repo",
                         if repo.is_empty() {
-                            "Repository ▾".to_string()
+                            "仓库 ▾".to_string()
                         } else {
                             format!("{repo} ▾")
                         },

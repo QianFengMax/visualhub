@@ -154,9 +154,9 @@ fn verdict(status: &str, conclusion: &str) -> String {
         (_, "failure") => "Failure".into(),
         (_, "cancelled") => "Cancelled".into(),
         (_, "skipped") => "Skipped".into(),
-        (_, "timed_out") => "Timed out".into(),
-        (_, "action_required") => "Action required".into(),
-        ("in_progress", _) => "In progress".into(),
+        (_, "timed_out") => "已超时".into(),
+        (_, "action_required") => "需要操作".into(),
+        ("in_progress", _) => "进行中".into(),
         ("queued", _) | ("waiting", _) | ("pending", _) => "Queued".into(),
         (s, _) => s.replace('_', " "),
     }
@@ -235,7 +235,7 @@ impl Hub {
                 .text_size(px(12.0))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(rgb(p.text_dim))
-                .child("Run details"),
+                .child("运行详情"),
         )
         .child(
             item(
@@ -249,7 +249,7 @@ impl Hub {
                 }),
             )
             .child(icon("file", 14.0, p.text_dim))
-            .child("Workflow file"),
+            .child("工作流文件"),
         )
     }
 
@@ -264,7 +264,7 @@ impl Hub {
         let action: AnyElement = if running {
             widgets::btn(
                 "cancel-run",
-                "Cancel workflow",
+                "取消工作流",
                 Req::rest("POST", format!("{base}/cancel"))
                     .ok("Cancelling")
                     .inval(inval.clone())
@@ -277,19 +277,19 @@ impl Hub {
             widgets::dropdown_btn(
                 "rerun-menu",
                 None,
-                "Re-run jobs",
+                "重新运行任务",
                 Act::menu(vec![
                     MenuEntry::item(
-                        "Re-run failed jobs",
+                        "重新运行失败的任务",
                         Req::rest("POST", format!("{base}/rerun-failed-jobs"))
-                            .ok("Re-run requested")
+                            .ok("已请求重新运行")
                             .inval(inval.clone())
                             .act(),
                     ),
                     MenuEntry::item(
-                        "Re-run all jobs",
+                        "重新运行所有任务",
                         Req::rest("POST", format!("{base}/rerun"))
-                            .ok("Re-run requested")
+                            .ok("已请求重新运行")
                             .inval(inval.clone())
                             .act(),
                     ),
@@ -300,7 +300,7 @@ impl Hub {
         let repo_back = repo.to_string();
         let more = Act::menu(vec![
             MenuEntry::item(
-                "View workflow file",
+                "查看工作流文件",
                 Act::Go(Route::Tree {
                     repo: repo.to_string(),
                     git_ref: run.s("head_sha"),
@@ -308,9 +308,9 @@ impl Hub {
                     file: true,
                 }),
             ),
-            MenuEntry::item("Open on GitHub", Act::Url(run.s("html_url"))),
+            MenuEntry::item("在 GitHub 打开", Act::Url(run.s("html_url"))),
             MenuEntry::item(
-                "Force cancel",
+                "强制取消",
                 Req::rest("POST", format!("{base}/force-cancel"))
                     .ok("Force-cancelling")
                     .inval(inval.clone())
@@ -318,9 +318,9 @@ impl Hub {
             ),
             MenuEntry::Sep,
             MenuEntry::item(
-                "Delete workflow run",
+                "删除运行",
                 Req::rest("DELETE", base.clone())
-                    .ok("Run deleted")
+                    .ok("运行已删除")
                     .inval(inval.clone())
                     .then(move |hub, _, cx| {
                         hub.go(
@@ -333,8 +333,8 @@ impl Hub {
                     })
                     .act()
                     .confirm(
-                        "Delete this run?",
-                        "Its logs and artifacts are deleted too.",
+                        "删除此运行？",
+                        "它的日志和工件也会被删除。",
                         "Delete",
                     ),
             ),
@@ -425,9 +425,9 @@ impl Hub {
             )
             .child(widgets::dim(match run.s("event").as_str() {
                 "push" => "pushed".to_string(),
-                "pull_request" => "opened or updated a pull request".to_string(),
+                "pull_request" => "打开或更新了一个拉取请求".to_string(),
                 "schedule" => "scheduled".to_string(),
-                "workflow_dispatch" => "ran this manually".to_string(),
+                "workflow_dispatch" => "手动运行了它".to_string(),
                 other => other.replace('_', " "),
             }))
             .child(
@@ -448,7 +448,7 @@ impl Hub {
                 .items_start()
                 .child(block(
                     &format!(
-                        "Triggered via {} {}",
+                        "通过 {} {} 触发",
                         run.s("event").replace('_', " "),
                         time::ago(&run.s("created_at"))
                     ),
@@ -467,7 +467,7 @@ impl Hub {
                         .into_any_element(),
                 ))
                 .child(block(
-                    "Total duration",
+                    "总时长",
                     div()
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(time::span(&run.s("run_started_at"), &run.s("updated_at")))
@@ -492,7 +492,7 @@ impl Hub {
                 .icon("package", widgets::gray())
                 .right(json::bytes(a.i("size_in_bytes")))
                 .action(
-                    "Download on GitHub",
+                    "在 GitHub 上下载",
                     Act::Url(format!("{}/{repo_s}/actions/runs/{id}", crate::api::WEB)),
                 )
                 .danger(
@@ -501,7 +501,7 @@ impl Hub {
                         "DELETE",
                         format!("/repos/{repo_s}/actions/artifacts/{}", a.i("id")),
                     )
-                    .ok("Artifact deleted")
+                    .ok("工件已删除")
                     .inval(format!("/repos/{repo_s}/actions"))
                     .act(),
                 )
@@ -509,7 +509,7 @@ impl Hub {
         })
         .items("artifacts")
         .unpaged()
-        .empty("No artifacts were produced by this run.");
+        .empty("此运行没有产生任何工件。");
         let artifacts = self.list(&artifacts, cx);
 
         widgets::page()
@@ -551,12 +551,12 @@ impl Hub {
                 let env = d.s("environment.name");
                 let base = base.to_string();
                 let review = |state: &'static str| {
-                    FormSpec::new(format!("{} deployment to {env}", if state == "approved" { "Approve" } else { "Reject" }))
-                        .submit(if state == "approved" { "Approve and deploy" } else { "Reject" })
+                    FormSpec::new(format!("{} 部署到 {env}", if state == "approved" { "Approve" } else { "Reject" }))
+                        .submit(if state == "approved" { "批准并部署" } else { "Reject" })
                         .field(Field::multiline("comment", "Comment"))
                         .rest("POST", format!("{base}/pending_deployments"))
                         .map(move |body, _| json!({ "environment_ids": [env_id], "state": state, "comment": body.s("comment") }))
-                        .ok("Review submitted")
+                        .ok("评审已提交")
                         .inval(base.clone())
                         .act()
                 };
@@ -568,7 +568,7 @@ impl Hub {
                             .child(
                                 div()
                                     .flex_1()
-                                    .child(format!("Waiting for review to deploy to {env}")),
+                                    .child(format!("等待评审以部署到 {env}")),
                             )
                             .child(widgets::go_btn(
                                 ElementId::Name(format!("approve-{i}").into()),
@@ -699,7 +699,7 @@ impl Hub {
                                         .child(title.clone()),
                                 )
                                 .child(widgets::faint(format!(
-                                    "{done}/{} jobs completed",
+                                    "已完成 {done}/{} 个任务",
                                     members.len()
                                 ))),
                         );

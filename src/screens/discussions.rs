@@ -94,8 +94,8 @@ impl Hub {
             .map(|c| (c.s("id"), c.s("name")))
             .collect();
         let target = repo.to_string();
-        let new = FormSpec::new("Start a new discussion")
-            .submit("Start discussion")
+        let new = FormSpec::new("发起新讨论")
+            .submit("发起讨论")
             .width(640.0)
             .field(Field::pick("category", "Category", options.iter().map(|o| o.1.clone()).collect()))
             .field(Field::text("title", "Title").required())
@@ -107,7 +107,7 @@ impl Hub {
                     "mutation($r: ID!, $c: ID!, $t: String!, $b: String!) { createDiscussion(input: {repositoryId: $r, categoryId: $c, title: $t, body: $b}) { discussion { number } } }",
                     json!({ "r": repo_id, "c": category, "t": v.s("title"), "b": v.s("body") }),
                 )
-                .ok("Discussion started")
+                .ok("讨论已发起")
                 .inval(format!("/repos/{target}/discussions"))
                 .then(move |hub, value, cx| {
                     hub.go(Route::Discussion { repo: target.clone(), number: value.i("createDiscussion.discussion.number") as u64 }, cx)
@@ -118,7 +118,7 @@ impl Hub {
         let mut list = widgets::card();
         let nodes = data.list("repository.discussions.nodes").to_vec();
         if nodes.is_empty() {
-            list = list.child(widgets::empty("No discussions yet."));
+            list = list.child(widgets::empty("暂无讨论。"));
         }
         for (i, d) in nodes.iter().enumerate() {
             let mut row = Row::new(d.s("title"))
@@ -155,7 +155,7 @@ impl Hub {
                 widgets::row()
                     .child(widgets::chips(chips))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("new-discussion", "New discussion", new)),
+                    .child(widgets::go_btn("new-discussion", "新讨论", new)),
             )
             .child(list)
             .into_any_element()
@@ -180,7 +180,7 @@ impl Hub {
         let d = data.at("repository.discussion").clone();
         if d.is_null() {
             return widgets::page()
-                .child(widgets::empty("Discussion not found."))
+                .child(widgets::empty("未找到讨论。"))
                 .into_any_element();
         }
         let id = d.s("id");
@@ -198,12 +198,12 @@ impl Hub {
                 .on_click(on(gql(
                     q,
                     json!({ "id": subject }),
-                    if has { "Upvote removed" } else { "Upvoted" },
+                    if has { "已取消赞同" } else { "Upvoted" },
                     &scope,
                 )))
         };
 
-        let edit = FormSpec::new("Edit discussion")
+        let edit = FormSpec::new("编辑讨论")
             .width(680.0)
             .field(Field::text("title", "Title").value(d.s("title")).required())
             .field(Field::multiline("body", "Body").value(d.s("body")).required())
@@ -214,16 +214,16 @@ impl Hub {
                     move |v| json!({ "id": id, "t": v.s("title"), "b": v.s("body") })
                 },
             )
-            .ok("Discussion updated")
+            .ok("讨论已更新")
             .inval(scope.clone())
             .act();
         let close = if d.b("closed") {
-            gql("mutation($id: ID!) { reopenDiscussion(input: {discussionId: $id}) { clientMutationId } }", json!({ "id": id }), "Discussion reopened", &scope)
+            gql("mutation($id: ID!) { reopenDiscussion(input: {discussionId: $id}) { clientMutationId } }", json!({ "id": id }), "讨论已重新打开", &scope)
         } else {
             Act::menu(vec![
-                MenuEntry::item("Close as resolved", gql("mutation($id: ID!) { closeDiscussion(input: {discussionId: $id, reason: RESOLVED}) { clientMutationId } }", json!({ "id": id }), "Discussion closed", &scope)),
-                MenuEntry::item("Close as outdated", gql("mutation($id: ID!) { closeDiscussion(input: {discussionId: $id, reason: OUTDATED}) { clientMutationId } }", json!({ "id": id }), "Discussion closed", &scope)),
-                MenuEntry::item("Close as duplicate", gql("mutation($id: ID!) { closeDiscussion(input: {discussionId: $id, reason: DUPLICATE}) { clientMutationId } }", json!({ "id": id }), "Discussion closed", &scope)),
+                MenuEntry::item("关闭为已解决", gql("mutation($id: ID!) { closeDiscussion(input: {discussionId: $id, reason: RESOLVED}) { clientMutationId } }", json!({ "id": id }), "讨论已关闭", &scope)),
+                MenuEntry::item("关闭为已过时", gql("mutation($id: ID!) { closeDiscussion(input: {discussionId: $id, reason: OUTDATED}) { clientMutationId } }", json!({ "id": id }), "讨论已关闭", &scope)),
+                MenuEntry::item("关闭为重复", gql("mutation($id: ID!) { closeDiscussion(input: {discussionId: $id, reason: DUPLICATE}) { clientMutationId } }", json!({ "id": id }), "讨论已关闭", &scope)),
             ])
         };
         let lock = if d.b("locked") {
@@ -236,7 +236,7 @@ impl Hub {
             "mutation($id: ID!) { deleteDiscussion(input: {id: $id}) { clientMutationId } }",
             json!({ "id": id }),
         )
-        .ok("Discussion deleted")
+        .ok("讨论已删除")
         .inval(scope.clone())
         .then(move |hub, _, cx| {
             hub.go(
@@ -249,8 +249,8 @@ impl Hub {
         })
         .act()
         .confirm(
-            "Delete this discussion?",
-            "It and all of its comments will be removed.",
+            "删除此讨论？",
+            "它及其所有评论将被移除。",
             "Delete",
         );
 
@@ -259,7 +259,7 @@ impl Hub {
         let body_card = self.comment_card(
             "disc-body",
             &body,
-            "started this",
+            "发起了此讨论",
             CommentActs {
                 edit: None,
                 delete: None,
@@ -281,10 +281,10 @@ impl Hub {
             let cid = c.s("id");
             let mut extra = Vec::new();
             if answerable && c.b("viewerCanMarkAsAnswer") {
-                extra.push(MenuEntry::item("Mark as answer", gql("mutation($id: ID!) { markDiscussionCommentAsAnswer(input: {id: $id}) { clientMutationId } }", json!({ "id": cid }), "Marked as answer", &scope)));
+                extra.push(MenuEntry::item("标为答案", gql("mutation($id: ID!) { markDiscussionCommentAsAnswer(input: {id: $id}) { clientMutationId } }", json!({ "id": cid }), "已标为答案", &scope)));
             }
             if c.b("viewerCanUnmarkAsAnswer") {
-                extra.push(MenuEntry::item("Unmark as answer", gql("mutation($id: ID!) { unmarkDiscussionCommentAsAnswer(input: {id: $id}) { clientMutationId } }", json!({ "id": cid }), "Unmarked", &scope)));
+                extra.push(MenuEntry::item("取消标为答案", gql("mutation($id: ID!) { unmarkDiscussionCommentAsAnswer(input: {id: $id}) { clientMutationId } }", json!({ "id": cid }), "Unmarked", &scope)));
             }
             let edit = c
                 .b("viewerCanUpdate")
@@ -330,7 +330,7 @@ impl Hub {
                     .when(c.b("isAnswer"), |d| {
                         d.child(widgets::icon_text(
                             "check-circle",
-                            "Marked as answer",
+                            "已标为答案",
                             widgets::green(),
                         ))
                     }),
@@ -340,7 +340,7 @@ impl Hub {
                 let card = self.comment_card(
                     &format!("dc{i}r{j}"),
                     &as_rest(r),
-                    "replied",
+                    "已回复",
                     CommentActs {
                         edit: r
                             .b("viewerCanUpdate")
@@ -361,7 +361,7 @@ impl Hub {
                 reply_act(&id, Some(&cid), &reply_field, &scope),
             );
             let reply_input = self
-                .input(&reply_field, "Write a reply — Enter to send", cx)
+                .input(&reply_field, "写回复 — 按 Enter 发送", cx)
                 .w_full();
             replies = replies.child(reply_input);
             col = col.child(replies);
@@ -378,7 +378,7 @@ impl Hub {
                     .child(widgets::btn("edit-disc", "Edit", edit))
                     .child(widgets::btn(
                         "close-disc",
-                        if d.b("closed") { "Reopen" } else { "Close ▾" },
+                        if d.b("closed") { "Reopen" } else { "关闭 ▾" },
                         close,
                     ))
                     .child(widgets::btn(
@@ -428,7 +428,7 @@ fn reply_act(discussion: &str, reply_to: Option<&str>, field: &str, scope: &str)
             "mutation($d: ID!, $b: String!, $r: ID) { addDiscussionComment(input: {discussionId: $d, body: $b, replyToId: $r}) { clientMutationId } }",
             json!({ "d": discussion, "b": body, "r": reply_to }),
         )
-        .ok("Comment posted")
+        .ok("评论已发布")
         .inval(scope.clone())
         .then(move |hub, _, cx| {
             hub.set_field(&clear, "");
@@ -440,13 +440,13 @@ fn reply_act(discussion: &str, reply_to: Option<&str>, field: &str, scope: &str)
 
 fn comment_edit(id: &str, body: &str, scope: &str) -> Act {
     let id = id.to_string();
-    FormSpec::new("Edit comment")
+    FormSpec::new("编辑评论")
         .field(Field::multiline("body", "Comment").value(body).required())
         .gql(
             "mutation($id: ID!, $b: String!) { updateDiscussionComment(input: {commentId: $id, body: $b}) { clientMutationId } }",
             move |v| json!({ "id": id, "b": v.s("body") }),
         )
-        .ok("Comment updated")
+        .ok("评论已更新")
         .inval(scope.to_string())
         .act()
 }
@@ -456,10 +456,10 @@ fn comment_delete(id: &str, scope: &str) -> Act {
         "mutation($id: ID!) { deleteDiscussionComment(input: {id: $id}) { clientMutationId } }",
         json!({ "id": id }),
     )
-    .ok("Comment deleted")
+    .ok("评论已删除")
     .inval(scope.to_string())
     .act()
-    .confirm("Delete comment?", "This cannot be undone.", "Delete")
+    .confirm("删除评论？", "此操作无法撤销。", "Delete")
 }
 
 /// GitHub sends category emoji as `:shortcode:`.

@@ -166,13 +166,13 @@ impl Route {
     pub fn title(&self) -> String {
         match self {
             Route::Home => "Home".into(),
-            Route::Notifications if crate::forge::is_gitlab() => "To-Do List".into(),
+            Route::Notifications if crate::forge::is_gitlab() => "待办列表".into(),
             Route::Run { repo, id } if crate::forge::is_bitbucket_cloud() => {
-                format!("{repo} pipeline #{id}")
+                format!("{repo} 流水线 #{id}")
             }
             Route::Job { repo, id } if crate::forge::is_bitbucket_cloud() => {
                 let (build, step) = crate::forge::job_step(*id);
-                format!("{repo} pipeline #{build} step {step}")
+                format!("{repo} 流水线 #{build} 步骤 {step}")
             }
             Route::Notifications => "Notifications".into(),
             Route::Repos => crate::forge::repos_title().into(),
@@ -184,21 +184,21 @@ impl Route {
             Route::Issue { repo, number } => format!("{repo}#{number}"),
             Route::Pull { repo, number, .. } => format!("{repo}{}", crate::forge::pr_ref(number)),
             Route::Conflicts { repo, number } => {
-                format!("Conflicts in {repo}{}", crate::forge::pr_ref(number))
+                format!("{repo} 中的冲突{}", crate::forge::pr_ref(number))
             }
             Route::Commit { repo, sha } => format!("{repo}@{}", &sha[..sha.len().min(7)]),
             Route::Compare { repo, base, head } => format!("{repo} {base}...{head}"),
-            Route::Run { repo, id } if crate::forge::is_gitlab() => format!("{repo} pipeline {id}"),
-            Route::Run { repo, id } => format!("{repo} run {id}"),
-            Route::Job { repo, id } => format!("{repo} job {id}"),
-            Route::Release { repo, .. } => format!("{repo} release"),
-            Route::Discussion { repo, number } => format!("{repo} discussion #{number}"),
+            Route::Run { repo, id } if crate::forge::is_gitlab() => format!("{repo} 流水线 {id}"),
+            Route::Run { repo, id } => format!("{repo} 运行 {id}"),
+            Route::Job { repo, id } => format!("{repo} 任务 {id}"),
+            Route::Release { repo, .. } => format!("{repo} 发布"),
+            Route::Discussion { repo, number } => format!("{repo} 讨论 #{number}"),
             Route::User { login } | Route::Org { login } => login.clone(),
             Route::Team { org, slug } => format!("{org}/{slug}"),
             Route::Gists => crate::forge::gists_title().into(),
-            Route::Gist { id } => format!("Gist {}", &id[..id.len().min(8)]),
-            Route::NewRepo { .. } => "New repository".into(),
-            Route::NewGist => "New gist".into(),
+            Route::Gist { id } => format!("代码片段 {}", &id[..id.len().min(8)]),
+            Route::NewRepo { .. } => "新建仓库".into(),
+            Route::NewGist => "新建代码片段".into(),
             Route::Search => "Search".into(),
             Route::Projects => "Projects".into(),
             Route::Project { .. } => "Project".into(),
@@ -310,21 +310,21 @@ pub fn route_for_url(url: &str) -> Option<Route> {
     let rest = rest.split(['?', '#']).next().unwrap_or("");
     let parts: Vec<&str> = rest.split('/').filter(|p| !p.is_empty()).collect();
     let reserved = [
-        "settings",
-        "notifications",
-        "pulls",
-        "issues",
-        "marketplace",
-        "explore",
-        "topics",
-        "sponsors",
-        "features",
-        "login",
-        "orgs",
+        "设置",
+        "通知",
+        "拉取请求",
+        "议题",
+        "应用市场",
+        "探索",
+        "话题",
+        "赞助者",
+        "功能",
+        "登录",
+        "组织",
         "apps",
-        "search",
+        "搜索",
         "codespaces",
-        "new",
+        "新建",
     ];
     match parts.as_slice() {
         [] => Some(Route::Home),
@@ -743,13 +743,13 @@ fn check_account(account: &Account) -> Result<(Value, String), String> {
                 serde_json::from_str(&reply.body).unwrap_or(Value::Null),
                 reply.scopes.unwrap_or_default(),
             )),
-            Ok(reply) => Err(format!("GitHub refused the token ({}).", reply.status)),
+            Ok(reply) => Err(format!("GitHub 拒绝了该令牌（{}）。", reply.status)),
             Err(e) => Err(format!("{e:#}")),
         },
         Forge::GitLab => {
             let me = client
                 .json("GET", "/user", None)
-                .map_err(|e| format!("{} refused the token: {e:#}", account.host_name()))?;
+                .map_err(|e| format!("{} 拒绝了该令牌：{e:#}", account.host_name()))?;
             // OAuth tokens (the GitLab CLI's web sign-in) can't describe
             // themselves; they get no scopes listed.
             let scopes = client
@@ -781,7 +781,7 @@ fn check_account(account: &Account) -> Result<(Value, String), String> {
                      with an API token you can also paste email:token.",
                     reply.status
                 )),
-                _ => Err(format!("Bitbucket refused the token: {}", crate::api::failure(&reply))),
+                _ => Err(format!("Bitbucket 拒绝了该令牌：{}", crate::api::failure(&reply))),
             }
         }
         Forge::DataCenter => {
@@ -1021,7 +1021,7 @@ impl Hub {
                             scopes,
                         }),
                         Err(error) => {
-                            errors.push(format!("{source} ({}): {error}", account.host_name()))
+                            errors.push(format!("{source}（{}）：{error}", account.host_name()))
                         }
                     }
                 }
@@ -1091,7 +1091,7 @@ impl Hub {
             _ => None,
         });
         let Some(forge) = forge else {
-            self.toast("VisualHub doesn't know that site.", true, cx);
+            self.toast("VisualHub 不认识该站点。", true, cx);
             return;
         };
         // A GitLab or a Bitbucket Data Center is signed in to at its root,
@@ -1116,7 +1116,7 @@ impl Hub {
             self.add_account(cx);
         }
         self.toast(
-            format!("Sign in to {host} to open its pages in VisualHub."),
+            format!("登录 {host} 以在 VisualHub 中打开其页面。"),
             false,
             cx,
         );
@@ -1129,7 +1129,7 @@ impl Hub {
         };
         match route_for_url(&handed.url) {
             Some(route) => self.go(route, cx),
-            None => self.toast("VisualHub doesn't have that page.", true, cx),
+            None => self.toast("VisualHub 没有该页面。", true, cx),
         }
     }
 
@@ -1214,7 +1214,7 @@ impl Hub {
             &token,
         );
         if account.token.is_empty() {
-            self.sign_in_failed("Paste a personal access token first.".into());
+            self.sign_in_failed("请先粘贴个人访问令牌。".into());
             cx.notify();
             return;
         }
@@ -1237,7 +1237,7 @@ impl Hub {
                     Ok((account, (me, scopes))) => {
                         hub.know(Known {
                             account: account.clone(),
-                            source: "saved sign-in",
+                            source: "已保存的登录信息",
                             me,
                             scopes,
                         });
@@ -1565,7 +1565,7 @@ impl Hub {
             return load;
         }
         if self.client.is_none() {
-            return Load::Failed("Not signed in".into());
+            return Load::Failed("未登录".into());
         }
         self.cache.insert(key.clone(), Load::Loading);
         self.start_fetch(key, work, cx);
@@ -1762,7 +1762,7 @@ impl Hub {
             Act::Url(url) => cx.open_url(&url),
             Act::Copy(text) => {
                 cx.write_to_clipboard(ClipboardItem::new_string(text));
-                self.toast("Copied to the clipboard", false, cx);
+                self.toast("已复制到剪贴板", false, cx);
             }
             Act::Req(req) => self.run_req((*req).clone(), false, cx),
             Act::Confirm {
@@ -2313,7 +2313,7 @@ impl Hub {
                 .justify_center()
                 .text_size(px(11.0))
                 .text_color(gpui::rgb(p.text_faint))
-                .child("image")
+                .child("镜像")
                 .into_any_element(),
         }
     }

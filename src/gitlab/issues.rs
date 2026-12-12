@@ -37,7 +37,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
     let m = a.method;
     let number = |n: &str| {
         n.parse::<i64>()
-            .map_err(|_| missing(&format!("issue called {n}")))
+            .map_err(|_| missing(&format!("名为 {n} 的议题")))
     };
     match rest {
         ["issues"] if m == "GET" => list(a, repo, Kind::Issue),
@@ -68,7 +68,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
             let thread = threads
                 .iter()
                 .find(|t| t.list("notes").iter().any(|n| n.i("id") == id))
-                .ok_or_else(|| missing("thread for that comment"))?;
+                .ok_or_else(|| missing("该评论的讨论串"))?;
             call(
                 c,
                 "POST",
@@ -108,7 +108,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         ["pulls", n, "update-branch"] => {
             call(c, "PUT", &format!("{p}/merge_requests/{n}/rebase"), None)
         }
-        _ => Err(missing(&format!("equivalent of {}", rest.join("/")))),
+        _ => Err(missing(&format!("等同于 {}", rest.join("/")))),
     }
 }
 
@@ -149,7 +149,7 @@ fn list(a: &Ask, repo: &str, kind: Kind) -> Result<Value> {
     let direction = if a.query.get("direction") == Some("asc") {
         "asc"
     } else {
-        "desc"
+        "降序"
     };
     let mut path = format!(
         "{}/{}?state={state}&order_by={order}&sort={direction}&with_labels_details=true&{}",
@@ -250,7 +250,7 @@ fn create_mr(a: &Ask, repo: &str) -> Result<Value> {
     let mut body = json!({
         "source_branch": branch,
         "target_branch": a.field("base"),
-        "title": if draft { format!("Draft: {title}") } else { title },
+        "title": if draft { format!("草稿：{title}") } else { title },
         "description": a.field("body"),
     });
     let on = match source_project {
@@ -315,7 +315,7 @@ fn item(a: &Ask, repo: &str, kind: Kind, n: i64, tail: &[&str]) -> Result<Value>
                     let v = found.list("").first().cloned().ok_or_else(|| {
                         anyhow::Error::new(api::Status {
                             code: 404,
-                            message: format!("There's no issue #{n} here."),
+                            message: format!("此处没有议题 #{n}。"),
                         })
                     })?;
                     shape::issue(c, repo, &v, &HashMap::new())
@@ -421,7 +421,7 @@ fn item(a: &Ask, repo: &str, kind: Kind, n: i64, tail: &[&str]) -> Result<Value>
             &base,
             Some(&json!({ "discussion_locked": m != "DELETE" })),
         ),
-        _ => Err(missing(&format!("equivalent of {}", tail.join("/")))),
+        _ => Err(missing(&format!("等同于 {}", tail.join("/")))),
     }
 }
 
@@ -700,7 +700,7 @@ fn review(a: &Ask, repo: &str, n: i64) -> Result<Value> {
     if !text.is_empty() || event == "REQUEST_CHANGES" {
         let body = if event == "REQUEST_CHANGES" {
             if text.is_empty() {
-                "Requested changes.".to_string()
+                "已请求修改。".to_string()
             } else {
                 format!("**Requested changes:**\n\n{text}")
             }

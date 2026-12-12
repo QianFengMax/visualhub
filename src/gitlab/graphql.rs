@@ -386,7 +386,7 @@ fn node(id: &str, kind: &str, sep: char) -> Option<(String, i64)> {
 /// A title without GitLab's draft markers.
 fn undraft(title: &str) -> String {
     let mut t = title.trim();
-    for prefix in ["Draft:", "Draft -", "[Draft]", "(Draft)", "WIP:", "[WIP]"] {
+    for prefix in ["Draft:", "草稿 -", "[Draft]", "(Draft)", "WIP:", "[WIP]"] {
         if t.len() >= prefix.len() && t[..prefix.len()].eq_ignore_ascii_case(prefix) {
             t = t[prefix.len()..].trim_start();
         }
@@ -395,9 +395,9 @@ fn undraft(title: &str) -> String {
 }
 
 fn mutation(c: &Client, query: &str, vars: &Value) -> Result<Value> {
-    let mr = || node(&vars.s("id"), "mr", '!').ok_or_else(|| missing("merge request by that id"));
+    let mr = || node(&vars.s("id"), "mr", '!').ok_or_else(|| missing("该 ID 的合并请求"));
     let issue =
-        |key: &str| node(&vars.s(key), "issue", '#').ok_or_else(|| missing("issue by that id"));
+        |key: &str| node(&vars.s(key), "issue", '#').ok_or_else(|| missing("该 ID 的议题"));
     if query.contains("disablePullRequestAutoMerge") {
         let (repo, n) = mr()?;
         return call(
@@ -427,7 +427,7 @@ fn mutation(c: &Client, query: &str, vars: &Value) -> Result<Value> {
         let path = format!("{}/merge_requests/{n}", proj(&repo));
         let title = undraft(&get(c, &path)?.s("title"));
         let title = if query.contains("convertPullRequestToDraft") {
-            format!("Draft: {title}")
+            format!("草稿：{title}")
         } else {
             title
         };
@@ -451,7 +451,7 @@ fn mutation(c: &Client, query: &str, vars: &Value) -> Result<Value> {
             json!({ "transferIssue": { "issue": { "number": moved.i("iid"), "url": moved.s("web_url") } } }),
         );
     }
-    Err(missing("GraphQL query like that one"))
+    Err(missing("类似该查询的 GraphQL 查询"))
 }
 
 #[cfg(test)]
@@ -489,7 +489,7 @@ mod tests {
             ]
         );
         assert_eq!(
-            node("gl:mr:a/b/c!12", "mr", '!'),
+            node("gl:mr:a/b/c!12", "MR", '!'),
             Some(("a/b/c".to_string(), 12))
         );
         assert_eq!(undraft("Draft: [WIP] faster"), "faster");

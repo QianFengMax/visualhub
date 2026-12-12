@@ -15,17 +15,17 @@ use gpui::{div, AnyElement, Context, IntoElement as _, ParentElement as _, Style
 use serde_json::json;
 
 const SECTIONS: [(&str, &str); 12] = [
-    ("profile", "Public profile"),
+    ("profile", "公开资料"),
     ("emails", "Emails"),
-    ("ssh", "SSH keys"),
-    ("signing", "SSH signing keys"),
-    ("gpg", "GPG keys"),
-    ("social", "Social accounts"),
-    ("blocked", "Blocked users"),
-    ("limits", "Interaction limits"),
+    ("ssh", "SSH 密钥"),
+    ("signing", "SSH 签名密钥"),
+    ("gpg", "GPG 密钥"),
+    ("social", "社交账号"),
+    ("blocked", "已屏蔽用户"),
+    ("limits", "交互限制"),
     ("apps", "Applications"),
     ("session", "Session"),
-    ("browser", "Browser extension"),
+    ("browser", "浏览器扩展"),
     ("updates", "Updates"),
 ];
 
@@ -33,10 +33,10 @@ const SECTIONS: [(&str, &str); 12] = [
 const BITBUCKET_SECTIONS: [(&str, &str); 7] = [
     ("profile", "Profile"),
     ("emails", "Emails"),
-    ("ssh", "SSH keys"),
-    ("gpg", "GPG keys"),
+    ("ssh", "SSH 密钥"),
+    ("gpg", "GPG 密钥"),
     ("session", "Session"),
-    ("browser", "Browser extension"),
+    ("browser", "浏览器扩展"),
     ("updates", "Updates"),
 ];
 
@@ -48,12 +48,12 @@ const ATLASSIAN_PROFILE: &str = "https://id.atlassian.com/manage-profile/profile
 const GITLAB_SECTIONS: [(&str, &str); 9] = [
     ("profile", "Profile"),
     ("emails", "Emails"),
-    ("ssh", "SSH keys"),
-    ("signing", "SSH signing keys"),
-    ("gpg", "GPG keys"),
-    ("tokens", "Access tokens"),
+    ("ssh", "SSH 密钥"),
+    ("signing", "SSH 签名密钥"),
+    ("gpg", "GPG 密钥"),
+    ("tokens", "访问令牌"),
     ("session", "Session"),
-    ("browser", "Browser extension"),
+    ("browser", "浏览器扩展"),
     ("updates", "Updates"),
 ];
 
@@ -62,16 +62,16 @@ const GITLAB_SECTIONS: [(&str, &str); 9] = [
 const DATACENTER_SECTIONS: [(&str, &str); 7] = [
     ("profile", "Profile"),
     ("emails", "Email"),
-    ("ssh", "SSH keys"),
-    ("gpg", "GPG keys"),
+    ("ssh", "SSH 密钥"),
+    ("gpg", "GPG 密钥"),
     ("session", "Session"),
-    ("browser", "Browser extension"),
+    ("browser", "浏览器扩展"),
     ("updates", "Updates"),
 ];
 
 impl Hub {
     pub fn settings(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let section = self.choice("settings.section", "profile");
+        let section = self.choice("settings.section", "个人资料");
         let gitlab = crate::forge::is_gitlab();
         // Bitbucket Cloud: its account is an Atlassian one.
         let bitbucket = crate::forge::is_bitbucket_cloud();
@@ -86,12 +86,12 @@ impl Hub {
                         .tag("Primary", widgets::green())
                         .inline()
                 })
-                .empty("No email address.");
+                .empty("没有电子邮件地址。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(widgets::dim(
-                        "Your email address is your Bitbucket administrator's to change.",
+                        "你的电子邮件地址由 Bitbucket 管理员修改。",
                     ))
                     .child(list)
                     .into_any_element()
@@ -101,9 +101,9 @@ impl Hub {
                 let spec = ListSpec::new("/user/emails", |e| {
                     let mut row = Row::new(e.s("email")).icon("mail", widgets::gray()).meta(
                         if e.b("verified") {
-                            "verified"
+                            "已验证"
                         } else {
-                            "unverified"
+                            "未验证"
                         },
                     );
                     if e.b("primary") {
@@ -111,19 +111,19 @@ impl Hub {
                     }
                     row.inline()
                 })
-                .empty("No email addresses.");
+                .empty("没有电子邮件地址。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::dim(
-                                "Your emails belong to your Atlassian account.",
+                                "你的电子邮件属于你的 Atlassian 账户。",
                             ))
                             .child(widgets::spacer())
                             .child(widgets::btn(
                                 "atlassian-emails",
-                                "Change them at Atlassian",
+                                "在 Atlassian 修改",
                                 Act::Url(ATLASSIAN_PROFILE.into()),
                             )),
                     )
@@ -141,19 +141,19 @@ impl Hub {
                             .gap_2()
                             .child(widgets::h3(format!("VisualHub {}", crate::update::current_version())))
                             .child(widgets::dim(if crate::update::self_installable() {
-                                "When there's a newer release, VisualHub can download it and restart into it."
+                                "有更新版本时，VisualHub 可以下载并重启到该版本。"
                             } else {
-                                "This copy is updated the way it was installed; VisualHub links to each new release."
+                                "此副本按其安装方式更新；VisualHub 会链接到每个新版本。"
                             }))
                             .child(
                                 widgets::row()
-                                    .child(widgets::primary("check-updates", "Check for updates", Act::run(|hub, _, cx| hub.check_for_update(cx))))
-                                    .child(widgets::btn("all-releases", "All releases", Act::Url(crate::update::RELEASES_PAGE.into()))),
+                                    .child(widgets::primary("check-updates", "检查更新", Act::run(|hub, _, cx| hub.check_for_update(cx))))
+                                    .child(widgets::btn("all-releases", "所有发布", Act::Url(crate::update::RELEASES_PAGE.into()))),
                             ),
                     )
                     .child(widgets::card().child(widgets::setting_row(
-                        "Check for updates at launch",
-                        "At most once a day. It asks GitHub for the latest release and sends nothing else.",
+                        "启动时检查更新",
+                        "每天最多一次。它只向 GitHub 询问最新发布，不发送其他内容。",
                         widgets::switch(
                             "check-at-launch",
                             at_launch,
@@ -167,11 +167,11 @@ impl Hub {
                     .into_any_element()
             }
             "emails" => {
-                let add = FormSpec::new("Add email address")
+                let add = FormSpec::new("添加电子邮件地址")
                     .field(Field::text("email", "Email").required())
                     .rest("POST", "/user/emails")
                     .map(|_, v| json!({ "emails": [v.s("email")] }))
-                    .ok("Email added — check your inbox to verify it")
+                    .ok("电子邮件已添加 — 请查收收件箱以验证")
                     .inval("/user/emails")
                     .act();
                 let spec = ListSpec::new("/user/emails", |e| {
@@ -182,9 +182,9 @@ impl Hub {
                             .meta(format!(
                                 "{}  ·  {}",
                                 if e.b("verified") {
-                                    "verified"
+                                    "已验证"
                                 } else {
-                                    "unverified"
+                                    "未验证"
                                 },
                                 e.s("visibility")
                             ));
@@ -195,23 +195,23 @@ impl Hub {
                             "Remove",
                             Req::rest("DELETE", "/user/emails")
                                 .body(json!({ "emails": [email] }))
-                                .ok("Email removed")
+                                .ok("电子邮件已移除")
                                 .inval("/user/emails")
                                 .act(),
                         );
                     }
                     row.inline()
                 })
-                .empty("No email addresses.");
+                .empty("没有电子邮件地址。");
                 let list = self.list(&spec, cx);
-                let visibility = FormSpec::new("Primary email visibility")
+                let visibility = FormSpec::new("主电子邮件可见性")
                     .field(Field::choice(
-                        "visibility",
+                        "可见性",
                         "Visibility",
                         &[("public", "Public"), ("private", "Private")],
                     ))
                     .rest("PATCH", "/user/email/visibility")
-                    .ok("Visibility changed")
+                    .ok("可见性已更改")
                     .inval("/user/emails")
                     .act();
                 widgets::col()
@@ -221,31 +221,31 @@ impl Hub {
                             .child(widgets::spacer())
                             .child(widgets::btn(
                                 "email-vis",
-                                "Primary email visibility",
+                                "主电子邮件可见性",
                                 visibility,
                             ))
-                            .child(widgets::go_btn("add-email", "Add email", add)),
+                            .child(widgets::go_btn("add-email", "添加电子邮件", add)),
                     )
                     .child(list)
                     .into_any_element()
             }
-            "ssh" => self.key_list("/user/keys", "SSH key", "Authentication key", cx),
+            "ssh" => self.key_list("/user/keys", "SSH 密钥", "认证密钥", cx),
             "signing" => self.key_list(
                 "/user/ssh_signing_keys",
-                "SSH signing key",
-                "Signing key",
+                "SSH 签名密钥",
+                "签名密钥",
                 cx,
             ),
             "gpg" => {
-                let add = FormSpec::new("Add GPG key")
+                let add = FormSpec::new("添加 GPG 密钥")
                     .field(Field::text("name", "Title"))
                     .field(
                         Field::multiline("armored_public_key", "Key")
                             .required()
-                            .hint("Begins with -----BEGIN PGP PUBLIC KEY BLOCK-----"),
+                            .hint("以 -----BEGIN PGP PUBLIC KEY BLOCK----- 开头"),
                     )
                     .rest("POST", "/user/gpg_keys")
-                    .ok("GPG key added")
+                    .ok("GPG 密钥已添加")
                     .inval("/user/gpg_keys")
                     .act();
                 let spec = ListSpec::new("/user/gpg_keys", |k| {
@@ -266,31 +266,31 @@ impl Hub {
                     .danger(
                         "Delete",
                         Req::rest("DELETE", format!("/user/gpg_keys/{}", k.i("id")))
-                            .ok("GPG key deleted")
+                            .ok("GPG 密钥已删除")
                             .inval("/user/gpg_keys")
                             .act()
                             .confirm(
-                                "Delete GPG key?",
-                                "Commits signed with it will show as unverified.",
+                                "删除 GPG 密钥？",
+                                "用它签名的提交将显示为未验证。",
                                 "Delete",
                             ),
                     )
                 })
-                .empty("No GPG keys.");
+                .empty("没有 GPG 密钥。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-gpg", "New GPG key", add)),
+                            .child(widgets::go_btn("add-gpg", "新建 GPG 密钥", add)),
                     )
                     .child(list)
                     .into_any_element()
             }
             "social" => {
-                let add = FormSpec::new("Add social accounts")
-                    .field(Field::list("account_urls", "Profile URLs").required())
+                let add = FormSpec::new("添加社交账号")
+                    .field(Field::list("account_urls", "资料 URL").required())
                     .rest("POST", "/user/social_accounts")
                     .ok("Added")
                     .inval("/user/social_accounts")
@@ -310,25 +310,25 @@ impl Hub {
                                 .act(),
                         )
                 })
-                .empty("No social accounts.");
+                .empty("没有社交账号。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-social", "Add accounts", add)),
+                            .child(widgets::go_btn("add-social", "添加账号", add)),
                     )
                     .child(list)
                     .into_any_element()
             }
             "blocked" => {
-                let block = FormSpec::new("Block a user")
+                let block = FormSpec::new("屏蔽用户")
                     .field(Field::text("login", "Login").required())
                     .build_with(|v| {
                         Ok(
                             Req::rest("PUT", format!("/user/blocks/{}", v.s("login").trim()))
-                                .ok("User blocked")
+                                .ok("用户已屏蔽")
                                 .inval("/user/blocks")
                                 .act(),
                         )
@@ -343,7 +343,7 @@ impl Hub {
                             .act(),
                     )
                 })
-                .empty("You haven't blocked anyone.")
+                .empty("你还没有屏蔽任何人。")
                 .people();
                 let list = self.list(&spec, cx);
                 widgets::col()
@@ -351,43 +351,43 @@ impl Hub {
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::danger("block-user", "Block a user", block)),
+                            .child(widgets::danger("block-user", "屏蔽用户", block)),
                     )
                     .child(list)
                     .into_any_element()
             }
             "limits" => {
                 let current = self.fetch("/user/interaction-limits", cx);
-                let set = FormSpec::new("Temporary interaction limits")
-                    .note("Limit who can comment, open issues and open pull requests on all your public repositories.")
-                    .field(Field::choice("limit", "Allow only", &[("existing_users", "Existing users"), ("contributors_only", "Prior contributors"), ("collaborators_only", "Collaborators")]))
-                    .field(Field::choice("expiry", "For", &[("one_day", "24 hours"), ("three_days", "3 days"), ("one_week", "1 week"), ("one_month", "1 month"), ("six_months", "6 months")]))
+                let set = FormSpec::new("临时交互限制")
+                    .note("限制谁能在你的所有公开仓库上评论、创建议题和发起拉取请求。")
+                    .field(Field::choice("limit", "仅允许", &[("existing_users", "现有用户"), ("contributors_only", "以前的贡献者"), ("collaborators_only", "Collaborators")]))
+                    .field(Field::choice("expiry", "For", &[("one_day", "24 小时"), ("three_days", "3 天"), ("one_week", "1 周"), ("one_month", "1 个月"), ("six_months", "6 个月")]))
                     .rest("PUT", "/user/interaction-limits")
-                    .ok("Limits applied")
+                    .ok("限制已应用")
                     .inval("/user/interaction-limits")
                     .act();
                 let status = match current.ready() {
                     Some(v) if v.has("limit") => format!(
-                        "{} until {}",
+                        "{} 至 {}",
                         v.s("limit").replace('_', " "),
                         time::date(&v.s("expires_at"))
                     ),
-                    Some(_) => "No limits are in effect.".into(),
+                    Some(_) => "当前没有生效的限制。".into(),
                     None => "…".into(),
                 };
                 widgets::card()
                     .p_4()
                     .gap_2()
-                    .child(widgets::h3("Interaction limits"))
+                    .child(widgets::h3("交互限制"))
                     .child(widgets::dim(status))
                     .child(
                         widgets::row()
-                            .child(widgets::primary("set-limits", "Set limits", set))
+                            .child(widgets::primary("set-limits", "设置限制", set))
                             .child(widgets::btn(
                                 "clear-limits",
-                                "Remove limits",
+                                "移除限制",
                                 Req::rest("DELETE", "/user/interaction-limits")
-                                    .ok("Limits removed")
+                                    .ok("限制已移除")
                                     .inval("/user/interaction-limits")
                                     .act(),
                             )),
@@ -401,13 +401,13 @@ impl Hub {
                     .p_4()
                     .gap_3()
                     .child(widgets::h3("Applications"))
-                    .child(widgets::dim("GitHub only lists the apps you've installed or authorized to the apps themselves, so these open on github.com."))
+                    .child(widgets::dim("GitHub 只向应用自身列出你安装或授权的应用，因此这些将在 github.com 上打开。"))
                     .child(
                         widgets::row()
                             .gap_2()
-                            .child(widgets::btn("installed-apps", "Installed GitHub Apps", Act::Url(format!("{}/settings/installations", crate::api::WEB))))
-                            .child(widgets::btn("authorized-apps", "Authorized GitHub Apps", Act::Url(format!("{}/settings/apps/authorizations", crate::api::WEB))))
-                            .child(widgets::btn("oauth-apps", "Authorized OAuth apps", Act::Url(format!("{}/settings/applications", crate::api::WEB)))),
+                            .child(widgets::btn("installed-apps", "已安装的 GitHub 应用", Act::Url(format!("{}/settings/installations", crate::api::WEB))))
+                            .child(widgets::btn("authorized-apps", "已授权的 GitHub 应用", Act::Url(format!("{}/settings/apps/authorizations", crate::api::WEB))))
+                            .child(widgets::btn("oauth-apps", "已授权的 OAuth 应用", Act::Url(format!("{}/settings/applications", crate::api::WEB)))),
                     )
                     .into_any_element()
             }
@@ -420,7 +420,7 @@ impl Hub {
                 let mut card = widgets::card()
                     .p_4()
                     .gap_2()
-                    .child(widgets::h3("Signed in"));
+                    .child(widgets::h3("已登录"));
                 card = card
                     .child(widgets::dim(format!(
                         "As {} on {}",
@@ -428,9 +428,9 @@ impl Hub {
                         crate::forge::host()
                     )))
                     .child(widgets::dim(format!(
-                        "Token scopes: {}",
+                        "令牌范围：{}",
                         if self.scopes.is_empty() {
-                            "(fine-grained token or none reported)".to_string()
+                            "（细粒度令牌或未报告）".to_string()
                         } else {
                             self.scopes.clone()
                         }
@@ -452,15 +452,15 @@ impl Hub {
                                         .flex_1()
                                         .h(gpui::px(6.0)),
                                 )
-                                .child(widgets::dim(format!("{used}/{limit} used"))),
+                                .child(widgets::dim(format!("已用 {used}/{limit}"))),
                         );
                     }
                 }
                 card.child(
                     widgets::row()
                         .child(widgets::btn(
-                            "tokens",
-                            format!("Manage tokens on {}", crate::forge::name()),
+                            "令牌",
+                            format!("在 {} 上管理令牌", crate::forge::name()),
                             Act::Url(if datacenter {
                                 format!("{web}/plugins/servlet/access-tokens/manage")
                             } else if bitbucket {
@@ -473,7 +473,7 @@ impl Hub {
                         ))
                         .child(widgets::danger(
                             "sign-out",
-                            "Sign out",
+                            "退出登录",
                             Act::run(|hub, _, cx| hub.sign_out(cx)),
                         )),
                 )
@@ -481,7 +481,7 @@ impl Hub {
             }
             _ => {
                 let me = self.me.clone();
-                let edit = FormSpec::new("Edit profile")
+                let edit = FormSpec::new("编辑个人资料")
                     .width(600.0)
                     .field(Field::text("name", "Name").value(me.s("name")).keep_empty())
                     .field(
@@ -490,13 +490,13 @@ impl Hub {
                             .keep_empty(),
                     )
                     .field(
-                        Field::text("email", "Public email")
+                        Field::text("email", "公开电子邮件")
                             .value(me.s("email"))
                             .keep_empty(),
                     )
                     .field(Field::text("blog", "URL").value(me.s("blog")).keep_empty())
                     .field(
-                        Field::text("twitter_username", "X (Twitter) username")
+                        Field::text("twitter_username", "X (Twitter) 用户名")
                             .value(me.s("twitter_username"))
                             .keep_empty(),
                     )
@@ -511,12 +511,12 @@ impl Hub {
                             .keep_empty(),
                     )
                     .field(Field::bool(
-                        "hireable",
-                        "Available for hire",
+                        "可雇佣",
+                        "可接受雇佣",
                         me.b("hireable"),
                     ))
                     .rest("PATCH", "/user")
-                    .ok("Profile updated")
+                    .ok("资料已更新")
                     .then(|hub, value, cx| {
                         hub.me = std::rc::Rc::new(value.clone());
                         cx.notify();
@@ -525,12 +525,12 @@ impl Hub {
                 let avatar = self.avatar_of(&me, 120.0, cx);
                 let mut info = widgets::col().gap_1().flex_1();
                 for (label, key) in [
-                    ("Name", "name"),
+                    ("Name", "名称"),
                     ("Bio", "bio"),
-                    ("Public email", "email"),
+                    ("公开电子邮件", "邮箱"),
                     ("URL", "blog"),
-                    ("Company", "company"),
-                    ("Location", "location"),
+                    ("Company", "公司"),
+                    ("Location", "位置"),
                 ] {
                     info = info.child(
                         widgets::row()
@@ -552,7 +552,7 @@ impl Hub {
                                 .child(avatar)
                                 .child(widgets::btn(
                                     "change-avatar",
-                                    "Change picture",
+                                    "更换图片",
                                     Act::Url(if datacenter {
                                         format!("{web}/account")
                                     } else if bitbucket {
@@ -569,23 +569,23 @@ impl Hub {
                     .child(div().pt_3().child(if datacenter {
                         widgets::primary(
                             "edit-profile",
-                            "Edit profile on Bitbucket",
+                            "在 Bitbucket 上编辑资料",
                             Act::Url(format!("{web}/account")),
                         )
                     } else if bitbucket {
                         widgets::primary(
                             "edit-profile",
-                            "Edit profile at Atlassian",
+                            "在 Atlassian 上编辑资料",
                             Act::Url(ATLASSIAN_PROFILE.into()),
                         )
                     } else if gitlab {
                         widgets::primary(
                             "edit-profile",
-                            "Edit profile on GitLab",
+                            "在 GitLab 上编辑资料",
                             Act::Url(format!("{web}/-/user_settings/profile")),
                         )
                     } else {
-                        widgets::primary("edit-profile", "Edit profile", edit)
+                        widgets::primary("edit-profile", "编辑个人资料", edit)
                     }))
                     .into_any_element()
             }
@@ -633,15 +633,15 @@ impl Hub {
         kind: &str,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let add = FormSpec::new(format!("Add new {noun}"))
+        let add = FormSpec::new(format!("添加新的 {noun}"))
             .field(Field::text("title", "Title").required())
             .field(
                 Field::multiline("key", "Key")
                     .required()
-                    .hint("Begins with ssh-ed25519, ssh-rsa, ecdsa-sha2-… or sk-…"),
+                    .hint("以 ssh-ed25519、ssh-rsa、ecdsa-sha2-… 或 sk-… 开头"),
             )
             .rest("POST", base.to_string())
-            .ok(format!("{noun} added"))
+            .ok(format!("{noun} 已添加"))
             .inval(base.to_string())
             .act();
         let b = base.to_string();
@@ -657,24 +657,24 @@ impl Hub {
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("{b}/{}", k.i("id")))
-                        .ok("Key deleted")
+                        .ok("密钥已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete this key?",
-                            "Anything using it will lose access.",
+                            "删除此密钥？",
+                            "正在使用它的对象将失去访问权限。",
                             "Delete",
                         ),
                 )
         })
-        .empty(format!("No {noun}s."));
+        .empty(format!("没有 {noun}。"));
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("add-key", format!("New {noun}"), add)),
+                    .child(widgets::go_btn("add-key", format!("新建 {noun}"), add)),
             )
             .child(list)
             .into_any_element()

@@ -21,12 +21,12 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
     let m = a.method;
     let number = |n: &str| {
         n.parse::<i64>()
-            .map_err(|_| missing(&format!("pull request called {n}")))
+            .map_err(|_| missing(&format!("名为 {n} 的拉取请求")))
     };
     let base = |n: i64| format!("{}/pull-requests/{n}", repo_api(repo));
     match rest {
         ["issues"] if m == "GET" => Ok(json!([])),
-        ["issues"] => Err(missing("issue tracker; its issues are in Jira")),
+        ["issues"] => Err(missing("议题跟踪器；其议题在 Jira 中")),
         ["issues", n, tail @ ..] => item(a, repo, number(n)?, tail),
         ["pullrequests", n, "comments", id, tail @ ..] => {
             let path = format!("{}/comments/{id}", base(number(n)?));
@@ -122,9 +122,9 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         }
         ["pulls", n, "merge"] => merge(a, repo, number(n)?),
         ["pulls", _, "update-branch"] => Err(missing(
-            "way to update a pull request's branch through its API",
+            "通过其 API 更新拉取请求分支的方式",
         )),
-        _ => Err(missing(&format!("equivalent of {}", rest.join("/")))),
+        _ => Err(missing(&format!("等同于 {}", rest.join("/")))),
     }
 }
 
@@ -312,10 +312,10 @@ fn item(a: &Ask, repo: &str, n: i64, tail: &[&str]) -> Result<Value> {
         ["reactions", ..] => Err(missing("reactions")),
         ["labels", ..] => Err(missing("labels")),
         ["assignees"] => Err(missing(
-            "assignees on pull requests; ask for reviewers instead",
+            "拉取请求的受理人；请改用评审人",
         )),
-        ["lock"] => Err(missing("way to lock a conversation")),
-        _ => Err(missing(&format!("equivalent of {}", tail.join("/")))),
+        ["lock"] => Err(missing("锁定会话的方式")),
+        _ => Err(missing(&format!("等同于 {}", tail.join("/")))),
     }
 }
 
@@ -408,23 +408,23 @@ fn timeline(a: &Ask, repo: &str, n: i64) -> Result<Value> {
             }
             "OPENED" => continue,
             "APPROVED" => "approved these changes".to_string(),
-            "UNAPPROVED" => "withdrew their approval".to_string(),
-            "REVIEWED" => "requested changes".to_string(),
-            "MERGED" => "merged this pull request".to_string(),
-            "DECLINED" => "declined this pull request".to_string(),
-            "REOPENED" => "reopened this pull request".to_string(),
+            "UNAPPROVED" => "撤回了批准".to_string(),
+            "REVIEWED" => "请求了更改".to_string(),
+            "MERGED" => "合并了此拉取请求".to_string(),
+            "DECLINED" => "拒绝了此拉取请求".to_string(),
+            "REOPENED" => "重新开启了此拉取请求".to_string(),
             "RESCOPED" => {
                 let added = e.list("added.commits").len();
                 if added == 0 {
-                    "updated the branch".to_string()
+                    "更新了分支".to_string()
                 } else {
-                    format!("added {added} commit{}", if added == 1 { "" } else { "s" })
+                    format!("添加了 {added} 个提交{}", if added == 1 { "" } else { "s" })
                 }
             }
             "UPDATED" => {
                 if e.has("previousTitle") {
                     format!(
-                        "changed the title from **{}** to **{}**",
+                        "将标题从 **{}** 改为 **{}**",
                         e.s("previousTitle"),
                         e.s("title")
                     )
@@ -432,15 +432,15 @@ fn timeline(a: &Ask, repo: &str, n: i64) -> Result<Value> {
                     format!("changed the destination to `{}`", e.s("toRef.displayId"))
                 } else if e.has("previousDraft") {
                     if e.b("draft") {
-                        "marked this pull request as a draft".to_string()
+                        "将此拉取请求标为草稿".to_string()
                     } else {
-                        "marked this pull request as ready for review".to_string()
+                        "将此拉取请求标为可供评审".to_string()
                     }
                 } else {
-                    "edited the description".to_string()
+                    "编辑了描述".to_string()
                 }
             }
-            "REVIEWERS_UPDATED" => "updated the reviewers".to_string(),
+            "REVIEWERS_UPDATED" => "更新了评审人".to_string(),
             _ => continue,
         };
         events.push(line(who, date, said));

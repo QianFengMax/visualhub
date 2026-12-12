@@ -36,10 +36,10 @@ impl Hub {
             names.push(("invitations", "Invitations", "mail"));
         }
         if maintainer {
-            names.push(("variables", "CI/CD variables", "code"));
+            names.push(("variables", "CI/CD 变量", "code"));
         }
         let tabs = widgets::tabs(
-            "group",
+            "群组",
             names
                 .iter()
                 .map(|(v, l, i)| widgets::TabItem::new(*l, i, tab == *v, Act::choose(&tab_key, *v)))
@@ -55,7 +55,7 @@ impl Hub {
                             login: g.s("full_path"),
                         }))
                 })
-                .empty("No subgroups.");
+                .empty("没有子群组。");
                 self.list(&spec, cx)
             }
             "members" => self.gl_members(&api, owner, cx),
@@ -68,14 +68,14 @@ impl Hub {
                     format!("/orgs/{path}/repos?sort=pushed&include_subgroups=false"),
                     repo_row,
                 )
-                .empty("No projects in this group.");
+                .empty("此群组中没有项目。");
                 self.list(&spec, cx)
             }
         };
-        let settings = FormSpec::new(format!("{} settings", group.s("full_name")))
+        let settings = FormSpec::new(format!("{} 设置", group.s("full_name")))
             .width(600.0)
             .field(
-                Field::text("name", "Group name")
+                Field::text("name", "群组名称")
                     .value(group.s("name"))
                     .required(),
             )
@@ -86,7 +86,7 @@ impl Hub {
             )
             .field(
                 Field::choice(
-                    "visibility",
+                    "可见性",
                     "Visibility",
                     &[
                         ("private", "Private"),
@@ -97,17 +97,17 @@ impl Hub {
                 .value(group.s("visibility")),
             )
             .rest("PUT", api.clone())
-            .ok("Group saved")
+            .ok("群组已保存")
             .inval(api.clone())
             .act();
         let leave = Req::rest("DELETE", format!("{api}/members/{me}"))
-            .ok("You left the group")
+            .ok("你已离开该群组")
             .inval("/user/orgs")
             .then(|hub, _, cx| hub.go(crate::hub::Route::Home, cx))
             .act()
             .confirm(
-                format!("Leave {}?", group.s("full_name")),
-                "You lose the access the group gave you.",
+                format!("离开 {}？", group.s("full_name")),
+                "你将失去群组赋予你的访问权限。",
                 "Leave",
             );
         let avatar = self.avatar_of(&serde_json::json!({ "login": group.s("full_name"), "avatar_url": crate::forge::absolute(&group.s("avatar_url")) }), 72.0, cx);
@@ -143,7 +143,7 @@ impl Hub {
                                     .child(widgets::tag(group.s("visibility"), widgets::gray()))
                                     .when(level > 0, |d| {
                                         d.child(widgets::dim(format!(
-                                            "You're a {}",
+                                            "你的身份是 {}",
                                             role(level).to_lowercase()
                                         )))
                                     }),
@@ -152,7 +152,7 @@ impl Hub {
                     .when(level >= 30, |d| {
                         d.child(widgets::go_btn(
                             "group-new-project",
-                            "New project",
+                            "新建项目",
                             Act::Go(Route::NewRepo {
                                 owner: Some(path.to_string()),
                             }),
@@ -161,7 +161,7 @@ impl Hub {
                     .when(maintainer, |d| {
                         d.child(widgets::btn(
                             "group-new-subgroup",
-                            "New subgroup",
+                            "新建子群组",
                             Act::Url(format!(
                                 "{}/groups/new?parent_id={}",
                                 crate::forge::web(),

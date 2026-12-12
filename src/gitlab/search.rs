@@ -125,7 +125,7 @@ pub fn search(a: &Ask, kind: &str) -> Result<Value> {
             )?;
             Value::Array(list.list("").iter().map(|t| json!({ "name": t.s("name"), "display_name": t.s("title"), "short_description": t.s("description") })).collect())
         }
-        _ => return Err(missing("search of that kind")),
+        _ => return Err(missing("此类搜索")),
     };
     let total = items.list("").len();
     Ok(json!({ "total_count": total, "items": items }))
@@ -167,9 +167,9 @@ fn issues(a: &Ask, parsed: &Parsed) -> Result<Value> {
     }
     let mut params = vec![a.paging()];
     let state = if parsed.is("open") {
-        "opened"
+        "已开启"
     } else if parsed.is("merged") {
-        "merged"
+        "已合并"
     } else if parsed.is("closed") {
         "closed"
     } else {
@@ -186,7 +186,7 @@ fn issues(a: &Ask, parsed: &Parsed) -> Result<Value> {
         if a.query.get("order") == Some("asc") {
             "asc"
         } else {
-            "desc"
+            "降序"
         }
     ));
     if let Some(v) = parsed.get("author") {

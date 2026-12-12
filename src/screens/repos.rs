@@ -12,22 +12,22 @@ use gpui::{AnyElement, Context, IntoElement as _, ParentElement as _, Styled as 
 
 impl Hub {
     pub fn repos(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let tab = self.choice("repos.tab", "yours");
+        let tab = self.choice("repos.tab", "你的");
         let kind = self.choice("repos.kind", "all");
-        let sort = self.choice("repos.sort", "pushed");
+        let sort = self.choice("repos.sort", "已推送");
         let gitlab = crate::forge::is_gitlab();
         let title = crate::forge::repos_title();
         let mut tabs = vec![(
-            format!("Your {}", title.to_lowercase()),
+            format!("你的 {}", title.to_lowercase()),
             tab == "yours",
-            Act::choose("repos.tab", "yours"),
+            Act::choose("repos.tab", "你的"),
         )];
         // Bitbucket has no stars.
         if !crate::forge::is_bitbucket() {
             tabs.push((
                 "Stars".into(),
                 tab == "starred",
-                Act::choose("repos.tab", "starred"),
+                Act::choose("repos.tab", "已星标"),
             ));
         }
         // GitLab and Bitbucket list neither what you watch nor
@@ -37,12 +37,12 @@ impl Hub {
             tabs.push((
                 "Watching".into(),
                 tab == "watching",
-                Act::choose("repos.tab", "watching"),
+                Act::choose("repos.tab", "已关注"),
             ));
             tabs.push((
                 "Invitations".into(),
                 tab == "invites",
-                Act::choose("repos.tab", "invites"),
+                Act::choose("repos.tab", "邀请"),
             ));
         }
         let tabs = widgets::chips(tabs);
@@ -52,9 +52,9 @@ impl Hub {
                     format!(
                         "/user/starred?sort={}",
                         if sort == "pushed" {
-                            "updated"
+                            "已更新"
                         } else {
-                            "created"
+                            "已创建"
                         }
                     ),
                     |r| {
@@ -68,7 +68,7 @@ impl Hub {
                         )
                     },
                 )
-                .empty("You haven't starred any repositories yet.");
+                .empty("你还没有星标任何仓库。");
                 self.list(&spec, cx)
             }
             "watching" => {
@@ -82,7 +82,7 @@ impl Hub {
                             .act(),
                     )
                 })
-                .empty("You aren't watching any repositories.");
+                .empty("你没有关注任何仓库。");
                 self.list(&spec, cx)
             }
             "invites" => {
@@ -91,7 +91,7 @@ impl Hub {
                     Row::new(i.s("repository.full_name"))
                         .icon("mail", widgets::gray())
                         .meta(format!(
-                            "{} invited you {} with {} access",
+                            "{} 邀请你 {}，权限为 {}",
                             i.s("inviter.login"),
                             time::ago(&i.s("created_at")),
                             i.s("permissions")
@@ -99,20 +99,20 @@ impl Hub {
                         .action(
                             "Accept",
                             Req::rest("PATCH", format!("/user/repository_invitations/{id}"))
-                                .ok("Invitation accepted")
+                                .ok("已接受邀请")
                                 .inval("/user/repo")
                                 .act(),
                         )
                         .danger(
                             "Decline",
                             Req::rest("DELETE", format!("/user/repository_invitations/{id}"))
-                                .ok("Invitation declined")
+                                .ok("已拒绝邀请")
                                 .inval("/user/repository_invitations")
                                 .act(),
                         )
                         .inline()
                 })
-                .empty("No pending repository invitations.");
+                .empty("没有待处理的仓库邀请。");
                 self.list(&spec, cx)
             }
             _ => {
@@ -121,20 +121,20 @@ impl Hub {
                     "owner" => format!("/user/repos?sort={sort}&affiliation=owner"),
                     k => format!("/user/repos?sort={sort}&type={k}"),
                 };
-                let spec = ListSpec::new(path, repo_row).empty("No repositories.");
+                let spec = ListSpec::new(path, repo_row).empty("暂无仓库。");
                 self.list(&spec, cx)
             }
         };
         let sorts = [
-            ("pushed", "Last pushed"),
-            ("updated", "Last updated"),
+            ("pushed", "最后推送"),
+            ("updated", "最后更新"),
             ("created", "Newest"),
             ("full_name", "Name"),
         ];
         let kinds: &[(&str, &str)] = if gitlab {
             &[
                 ("all", "All"),
-                ("owner", "Owned by you"),
+                ("owner", "由你拥有"),
                 ("public", "Public"),
                 ("internal", "Internal"),
                 ("private", "Private"),
@@ -142,7 +142,7 @@ impl Hub {
         } else {
             &[
                 ("all", "All"),
-                ("owner", "Owned by you"),
+                ("owner", "由你拥有"),
                 ("public", "Public"),
                 ("private", "Private"),
                 ("member", "Member"),
@@ -156,9 +156,9 @@ impl Hub {
                     .child(widgets::go_btn(
                         "new-repo",
                         if gitlab {
-                            "New project"
+                            "新建项目"
                         } else {
-                            "New repository"
+                            "新建仓库"
                         },
                         Act::Go(Route::NewRepo { owner: None }),
                     )),
@@ -201,7 +201,7 @@ impl Hub {
                                 .iter()
                                 .find(|s| s.0 == sort)
                                 .map(|s| s.1)
-                                .unwrap_or("Last pushed")
+                                .unwrap_or("最后推送")
                         ),
                         Act::menu(
                             sorts

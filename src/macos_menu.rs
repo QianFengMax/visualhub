@@ -38,13 +38,13 @@ pub fn install(cx: &mut App) {
         Menu {
             name: "VisualHub".into(),
             items: vec![
-                MenuItem::action("Check for Updates…", CheckForUpdates),
+                MenuItem::action("检查更新…", CheckForUpdates),
                 MenuItem::separator(),
-                MenuItem::action("Hide VisualHub", HideApp),
-                MenuItem::action("Hide Others", HideOthers),
-                MenuItem::action("Show All", ShowAll),
+                MenuItem::action("隐藏 VisualHub", HideApp),
+                MenuItem::action("隐藏其他", HideOthers),
+                MenuItem::action("显示全部", ShowAll),
                 MenuItem::separator(),
-                MenuItem::action("Quit VisualHub", QuitApp),
+                MenuItem::action("退出 VisualHub", QuitApp),
             ],
         },
         Menu {
@@ -53,7 +53,7 @@ pub fn install(cx: &mut App) {
                 MenuItem::action("Copy", CopySelection),
                 MenuItem::action("Cut", CutSelection),
                 MenuItem::action("Paste", Paste),
-                MenuItem::action("Select All", SelectAll),
+                MenuItem::action("全选", SelectAll),
                 MenuItem::os_submenu("Services", SystemMenuType::Services),
             ],
         },

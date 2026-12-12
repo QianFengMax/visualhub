@@ -15,7 +15,7 @@ impl Hub {
         let about = widgets::card()
             .p_4()
             .gap_2()
-            .child(widgets::h3("Browser extension"))
+            .child(widgets::h3("浏览器扩展"))
             .child(widgets::dim(
                 "Adds a VisualHub button to your browser's toolbar. It lights up on GitHub, GitLab \
                  and Bitbucket pages VisualHub can show, and a click opens the page here.",
@@ -30,7 +30,7 @@ impl Hub {
             None => list = list.child(widgets::loading()),
             Some(found) if found.is_empty() => {
                 list = list.child(widgets::empty(
-                    "No Chromium or Firefox browser found on this computer.",
+                    "在此电脑上未找到 Chromium 或 Firefox 浏览器。",
                 ))
             }
             Some(found) => {
@@ -43,7 +43,7 @@ impl Hub {
                     let label = if busy {
                         "Installing…"
                     } else if done {
-                        "Install again"
+                        "重新安装"
                     } else {
                         "Install"
                     };
@@ -55,7 +55,7 @@ impl Hub {
                     .disabled(self.extension_busy.is_some());
                     list = list.child(widgets::setting_row(
                         &browser.name,
-                        format!("Built on {}", browser.family.name()),
+                        format!("构建于 {}", browser.family.name()),
                         button,
                         i == 0,
                     ));
@@ -76,7 +76,7 @@ impl Hub {
         }
         page.child(widgets::row().child(widgets::spacer()).child(widgets::btn(
             "look-for-browsers",
-            "Look for browsers again",
+            "重新查找浏览器",
             Act::run(|hub, _, cx| hub.look_for_browsers(cx)),
         )))
         .into_any_element()
@@ -121,7 +121,7 @@ impl Hub {
                         hub.extension_installed = Some((browser.name.clone(), installed));
                     }
                     Err(e) => hub.toast(
-                        format!("Couldn't install the extension in {}: {e:#}", browser.name),
+                        format!("无法在 {} 中安装扩展：{e:#}", browser.name),
                         true,
                         cx,
                     ),
@@ -143,12 +143,12 @@ impl Hub {
                 let path = dir.display().to_string();
                 let reveal = dir.clone();
                 let picker = if cfg!(target_os = "macos") {
-                    " (⇧⌘G in the folder picker takes a path)"
+                    " （在文件夹选择器中按 ⇧⌘G 可输入路径）"
                 } else {
                     ""
                 };
                 card = card
-                    .child(widgets::h3(format!("Finish in {name}")))
+                    .child(widgets::h3(format!("在 {name} 中完成")))
                     .child(widgets::dim(format!(
                         "{name} only adds extensions from outside its store by hand, so it has \
                          opened {} for you to finish there.",
@@ -156,13 +156,13 @@ impl Hub {
                     )))
                     .child(widgets::step(
                         1,
-                        "Turn on Developer mode",
+                        "开启开发者模式",
                         false,
-                        widgets::dim("The switch is in the extensions page's top corner."),
+                        widgets::dim("开关位于扩展页面的右上角。"),
                     ))
                     .child(widgets::step(
                         2,
-                        "Click Load unpacked and choose this folder",
+                        "点击“加载已解压的扩展程序”并选择此文件夹",
                         false,
                         widgets::col()
                             .gap_2()
@@ -175,19 +175,19 @@ impl Hub {
                                 widgets::row()
                                     .child(widgets::btn(
                                         "copy-extension-path",
-                                        "Copy path",
+                                        "复制路径",
                                         Act::Copy(path),
                                     ))
                                     .child(widgets::btn(
                                         "show-extension-folder",
-                                        "Show folder",
+                                        "显示文件夹",
                                         Act::run(move |_, _, cx| cx.reveal_path(&reveal)),
                                     )),
                             ),
                     ))
                     .child(widgets::step(
                         3,
-                        "Pin it and try it",
+                        "固定并试用",
                         true,
                         widgets::dim(
                             "Pin VisualHub from the extensions menu, then click it on a GitHub, \
@@ -202,7 +202,7 @@ impl Hub {
             }
             Installed::AddOn { signed: true } => {
                 card = card
-                    .child(widgets::h3(format!("Finish in {name}")))
+                    .child(widgets::h3(format!("在 {name} 中完成")))
                     .child(widgets::dim(format!(
                         "{name} asks whether to add VisualHub. Click Add, then pin its button to \
                          the toolbar and click it on a GitHub, GitLab or Bitbucket page."
@@ -210,7 +210,7 @@ impl Hub {
             }
             Installed::AddOn { signed: false } => {
                 card = card
-                    .child(widgets::h3(format!("Finish in {name}")))
+                    .child(widgets::h3(format!("在 {name} 中完成")))
                     .child(widgets::dim(format!(
                         "This copy of VisualHub has no signed add-on, so {name} adds it only if \
                          it allows unsigned add-ons: Firefox Developer Edition and Nightly do once \
@@ -224,7 +224,7 @@ impl Hub {
                     ))
                     .child(widgets::row().child(widgets::btn(
                         "show-addon-folder",
-                        "Show folder",
+                        "显示文件夹",
                         Act::run(|_, _, cx| {
                             if let Ok(xpi) = browsers::unsigned_xpi_path() {
                                 cx.reveal_path(&xpi);

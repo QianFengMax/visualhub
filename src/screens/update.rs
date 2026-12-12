@@ -35,7 +35,7 @@ impl Hub {
 
     /// Ask upstream whether a newer release exists, and say what it said.
     pub fn check_for_update(&mut self, cx: &mut Context<Self>) {
-        self.toast("Checking for updates…", false, cx);
+        self.toast("正在检查更新…", false, cx);
         self.run_update_check(false, cx);
     }
 
@@ -60,7 +60,7 @@ impl Hub {
             this.update(cx, |hub, cx| {
                 match status {
                     UpdateStatus::Available(update) => {
-                        log::info!("update {} available at {}", update.version, update.page);
+                        log::info!("更新 {} 可在 {} 获取", update.version, update.page);
                         // The launch-time check lands five seconds in, by
                         // which time the user may be in a dialog of their
                         // own. Theirs wins; a toast still says an update
@@ -69,7 +69,7 @@ impl Hub {
                             hub.modal = Some(Modal::Update { update });
                         } else {
                             hub.toast(
-                                format!("VisualHub {} is available", update.version),
+                                format!("VisualHub {} 已发布", update.version),
                                 false,
                                 cx,
                             );
@@ -77,13 +77,13 @@ impl Hub {
                     }
                     UpdateStatus::UpToDate if !quiet => {
                         hub.toast(
-                            format!("VisualHub {} is up to date", update::current_version()),
+                            format!("VisualHub {} 已是最新", update::current_version()),
                             false,
                             cx,
                         );
                     }
                     UpdateStatus::Failed(err) if !quiet => {
-                        hub.toast(format!("Couldn't check for updates: {err}"), true, cx);
+                        hub.toast(format!("无法检查更新：{err}"), true, cx);
                     }
                     _ => {}
                 }
@@ -193,18 +193,18 @@ impl Hub {
     pub fn cancel_update(&mut self, cx: &mut Context<Self>) {
         self.update_progress = None;
         self.close_modal(cx);
-        self.toast("Update cancelled", false, cx);
+        self.toast("更新已取消", false, cx);
     }
 
     /// Give up on an update, leaving the user where they were.
     fn update_failed(&mut self, err: &str, cx: &mut Context<Self>) {
-        log::error!("update failed: {err}");
+        log::error!("更新失败：{err}");
         update::clean_downloads();
         self.update_progress = None;
         if matches!(self.modal, Some(Modal::Update { .. })) {
             self.close_modal(cx);
         }
-        self.toast(format!("The update failed: {err}"), true, cx);
+        self.toast(format!("更新失败：{err}"), true, cx);
     }
 
     /// The update-available prompt and its download progress.
@@ -213,13 +213,13 @@ impl Hub {
         let progress = self.update_progress;
         let installer = update.install.clone();
 
-        let mut modal = crate::ui::Modal::new("Update available")
+        let mut modal = crate::ui::Modal::new("有可用更新")
             .width(DIALOG_WIDTH)
             .text_size(px(13.0))
             .p_4()
             .gap_3()
             .child(div().text_color(rgb(p.text)).child(format!(
-                "VisualHub {} is available. You have {}.",
+                "VisualHub {} 已发布。你当前是 {}。",
                 update.version,
                 update::current_version()
             )));
@@ -232,7 +232,7 @@ impl Hub {
         modal = match (&installer, progress) {
             (_, Some(Progress::Downloading { received, total })) => modal
                 .child(div().text_color(rgb(p.text_dim)).child(format!(
-                    "Downloading… {} of {}",
+                    "正在下载… {} / {}",
                     megabytes(received),
                     megabytes(total)
                 )))
@@ -241,13 +241,13 @@ impl Hub {
                 modal.child(div().text_color(rgb(p.text_dim)).child("Installing…")).child(bar(1.0))
             }
             (Some(installer), None) => modal.child(div().text_color(rgb(p.text_dim)).child(format!(
-                "It's a {} download. VisualHub will restart to finish installing it.",
+                "这是一次 {} 下载。VisualHub 将重启以完成安装。",
                 megabytes(installer.size)
             ))),
             (None, None) => modal.child(
                 div()
                     .text_color(rgb(p.text_dim))
-                    .child("Update this copy the way you installed it, or download the new version from its release page."),
+                    .child("按你安装此副本的方式更新，或从其发布页面下载新版本。"),
             ),
         };
 
@@ -274,12 +274,12 @@ impl Hub {
                         let update = update.clone();
                         modal
                             .action(
-                                Button::new("update-notes", "Release notes")
+                                Button::new("update-notes", "发布说明")
                                     .h(px(28.0))
                                     .on_click(move |_, _, cx| cx.open_url(&page)),
                             )
                             .action(
-                                Button::new("update-install", "Update and restart")
+                                Button::new("update-install", "更新并重启")
                                     .h(px(28.0))
                                     .primary()
                                     .on_click(cx.listener(move |hub, _, _, cx| {
@@ -288,7 +288,7 @@ impl Hub {
                             )
                     }
                     None => modal.action(
-                        Button::new("update-page", "Open release page")
+                        Button::new("update-page", "打开发布页面")
                             .h(px(28.0))
                             .primary()
                             .on_click(move |_, _, cx| cx.open_url(&page)),

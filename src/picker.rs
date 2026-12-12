@@ -258,7 +258,7 @@ impl Hub {
                 div()
                     .px_3()
                     .py_2()
-                    .child(widgets::faint("Nothing matches.")),
+                    .child(widgets::faint("没有匹配项。")),
             );
         }
         for i in matches {

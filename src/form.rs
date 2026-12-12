@@ -367,7 +367,7 @@ impl FormSpec {
     pub fn build(&self, values: &FormValues) -> Result<Act, String> {
         for field in &self.fields {
             if field.required && field.is_text() && values.s(&field.key).trim().is_empty() {
-                return Err(format!("{} is required.", field.label));
+                return Err(format!("{} 为必填项。", field.label));
             }
         }
         if let Some(custom) = &self.custom {
@@ -379,7 +379,7 @@ impl FormSpec {
             let path = self
                 .path
                 .clone()
-                .ok_or("This form has nowhere to send to.")?;
+                .ok_or("此表单没有可提交的目标。")?;
             let mut body = values.json(&self.fields)?;
             if let (Some(Value::Object(extra)), Value::Object(map)) = (&self.extra, &mut body) {
                 for (k, v) in extra {
@@ -451,7 +451,7 @@ impl FormValues {
                     }
                     match text.trim().parse::<i64>() {
                         Ok(n) => Value::from(n),
-                        Err(_) => return Err(format!("{} must be a number.", field.label)),
+                        Err(_) => return Err(format!("{} 必须是数字。", field.label)),
                     }
                 }
                 Kind::List => {
@@ -467,7 +467,7 @@ impl FormValues {
                         continue;
                     }
                     serde_json::from_str(&text)
-                        .map_err(|e| format!("{} is not valid JSON: {e}", field.label))?
+                        .map_err(|e| format!("{} 不是有效的 JSON：{e}", field.label))?
                 }
                 Kind::Dropdown(dropdown) => {
                     let mut chosen = picks(&self.s(&field.key));
@@ -862,7 +862,7 @@ impl Hub {
             .min_w_0();
         if chosen.is_empty() {
             shown = shown.child(widgets::dim(
-                dropdown.none.clone().unwrap_or_else(|| "None yet".into()),
+                dropdown.none.clone().unwrap_or_else(|| "暂无".into()),
             ));
         }
         for value in &chosen {
@@ -1028,7 +1028,7 @@ impl Hub {
             Kind::Dropdown(dropdown) => self.dropdown_field(&id, field, dropdown, cx),
             Kind::Secret => self.secret_input(&id, "", cx).w_full().into_any_element(),
             Kind::List => self
-                .input(&id, "comma, separated, values", cx)
+                .input(&id, "用逗号分隔的多个值", cx)
                 .w_full()
                 .into_any_element(),
             Kind::Text | Kind::Number => self.input(&id, "", cx).w_full().into_any_element(),

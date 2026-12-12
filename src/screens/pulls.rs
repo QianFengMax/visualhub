@@ -22,38 +22,38 @@ use serde_json::{json, Value};
 
 pub fn new_pull_form(repo: &str, base: &str, head: &str) -> Act {
     let target = repo.to_string();
-    FormSpec::new(format!("Open a {} in {repo}", crate::forge::pr()))
-        .submit(format!("Create {}", crate::forge::pr()))
+    FormSpec::new(format!("在 {repo} 中打开 {}", crate::forge::pr()))
+        .submit(format!("创建 {}", crate::forge::pr()))
         .width(640.0)
         .field(
-            Field::text("base", "Base branch")
+            Field::text("base", "基础分支")
                 .value(base)
                 .required()
-                .hint("The branch to merge into."),
+                .hint("要合并到的分支。"),
         )
         .field(
             Field::text(
-                "head",
+                "头部",
                 if crate::forge::is_gitlab() {
-                    "Source branch"
+                    "源分支"
                 } else {
-                    "Compare branch"
+                    "对比分支"
                 },
             )
             .value(head)
             .required()
-            .hint("branch, or owner:branch for a fork."),
+            .hint("分支；复刻则为 owner:branch。"),
         )
         .field(Field::text("title", "Title").required())
         .field(Field::multiline("body", "Description"))
-        .field(Field::bool("draft", "Create as draft", false))
+        .field(Field::bool("draft", "创建为草稿", false))
         .field(Field::bool(
             "maintainer_can_modify",
-            "Allow edits by maintainers",
+            "允许维护者编辑",
             true,
         ))
         .rest("POST", format!("/repos/{repo}/pulls"))
-        .ok(format!("{} opened", crate::forge::pr_title()))
+        .ok(format!("{} 已打开", crate::forge::pr_title()))
         .inval(format!("/repos/{repo}/pulls"))
         .then(move |hub, value, cx| {
             hub.go(
@@ -70,7 +70,7 @@ pub fn new_pull_form(repo: &str, base: &str, head: &str) -> Act {
 
 fn compare_form(repo: &str, default_branch: &str) -> Act {
     let repo = repo.to_string();
-    FormSpec::new("Compare changes")
+    FormSpec::new("对比更改")
         .submit("Compare")
         .field(Field::text("base", "Base").value(default_branch).required())
         .field(Field::text("head", "Compare").required())
@@ -86,21 +86,21 @@ fn compare_form(repo: &str, default_branch: &str) -> Act {
 
 /// A review: comment, approve, or request changes.
 pub fn review_form(repo: &str, number: u64) -> Act {
-    FormSpec::new("Finish your review")
-        .submit("Submit review")
+    FormSpec::new("完成评审")
+        .submit("提交评审")
         .width(600.0)
         .field(Field::multiline("body", "Summary"))
         .field(Field::choice(
-            "event",
+            "事件",
             "Verdict",
             &[
                 ("COMMENT", "Comment"),
                 ("APPROVE", "Approve"),
-                ("REQUEST_CHANGES", "Request changes"),
+                ("REQUEST_CHANGES", "请求更改"),
             ],
         ))
         .rest("POST", format!("/repos/{repo}/pulls/{number}/reviews"))
-        .ok("Review submitted")
+        .ok("评审已提交")
         .inval(format!("/repos/{repo}/issues/{number}"))
         .inval(format!("/repos/{repo}/pulls/{number}"))
         .act()
@@ -126,7 +126,7 @@ fn check_row(repo: &str, check: &Value) -> Row {
             if duration.is_empty() {
                 String::new()
             } else {
-                format!(" in {duration}")
+                format!(" 用时 {duration}")
             }
         ))
         .body(check.s("output.title"))
@@ -142,7 +142,7 @@ fn check_row(repo: &str, check: &Value) -> Row {
                 "POST",
                 format!("/repos/{repo}/actions/jobs/{}/rerun", check.i("id")),
             )
-            .ok("Job re-run requested")
+            .ok("已请求重跑任务")
             .inval(format!("/repos/{repo}/commits"))
             .act(),
         );
@@ -220,12 +220,12 @@ impl Checks {
 /// commit: from GraphQL's `statusCheckRollup.state`.
 pub fn ci_mark(state: &str) -> Option<(&'static str, u32, &'static str)> {
     match state {
-        "SUCCESS" => Some(("check", widgets::green(), "All checks have passed")),
-        "FAILURE" | "ERROR" => Some(("close", widgets::red(), "Some checks were not successful")),
+        "SUCCESS" => Some(("check", widgets::green(), "所有检查已通过")),
+        "FAILURE" | "ERROR" => Some(("close", widgets::red(), "部分检查未成功")),
         "PENDING" | "EXPECTED" => Some((
             "dot",
             widgets::yellow(),
-            "Some checks haven't completed yet",
+            "部分检查尚未完成",
         )),
         _ => None,
     }
@@ -241,7 +241,7 @@ pub fn ci_mark_el(
 ) -> Option<AnyElement> {
     let (mark, color, tip) = ci_mark(&checks.state)?;
     let tip = if checks.total > 0 {
-        format!("{tip}: {} of {} passed", checks.passed, checks.total)
+        format!("{tip}：{} / {} 通过", checks.passed, checks.total)
     } else {
         tip.to_string()
     };
@@ -313,29 +313,29 @@ fn check_summary(runs: &[Value]) -> (&'static str, u32, String, String) {
         (
             "dot",
             widgets::gray(),
-            "No checks reported".to_string(),
-            "This commit has no status checks.".to_string(),
+            "未报告检查".to_string(),
+            "此提交没有状态检查。".to_string(),
         )
     } else if bad > 0 {
         (
             "close",
             widgets::red(),
-            "Some checks were not successful".to_string(),
-            format!("{bad} failing, {pending} pending, {ok} successful checks"),
+            "部分检查未成功".to_string(),
+            format!("{bad} 失败，{pending} 待完成，{ok} 通过检查"),
         )
     } else if pending > 0 {
         (
             "clock",
             widgets::yellow(),
-            "Some checks haven't completed yet".to_string(),
-            format!("{pending} pending, {ok} successful checks"),
+            "部分检查尚未完成".to_string(),
+            format!("{pending} 待完成，{ok} 通过检查"),
         )
     } else {
         (
             "check",
             widgets::green(),
-            "All checks have passed".to_string(),
-            format!("{ok} successful check{}", if ok == 1 { "" } else { "s" }),
+            "所有检查已通过".to_string(),
+            format!("{ok} 项检查通过{}", if ok == 1 { "" } else { "s" }),
         )
     }
 }
@@ -344,8 +344,8 @@ fn check_summary(runs: &[Value]) -> (&'static str, u32, String, String) {
 /// it lists with them.
 fn status_as_run(s: &Value) -> Value {
     let (status, conclusion) = match s.s("state").as_str() {
-        "success" => ("completed", "success"),
-        "failure" | "error" => ("completed", "failure"),
+        "成功" => ("已完成", "成功"),
+        "失败" | "错误" => ("已完成", "失败"),
         _ => ("pending", ""),
     };
     json!({
@@ -376,13 +376,13 @@ impl Hub {
                 widgets::row()
                     .child(widgets::spacer())
                     .child(widgets::btn(
-                        "compare",
-                        "Compare branches",
+                        "比较",
+                        "对比分支",
                         compare_form(repo, default_branch),
                     ))
                     .child(widgets::go_btn(
                         "new-pr",
-                        format!("New {}", crate::forge::pr()),
+                        format!("新建 {}", crate::forge::pr()),
                         new_pull_form(repo, default_branch, ""),
                     )),
             )
@@ -408,7 +408,7 @@ impl Hub {
             })
         };
         let tabs = widgets::tabs(
-            "pr",
+            "PR",
             vec![
                 TabItem::new(
                     "Conversation",
@@ -431,8 +431,8 @@ impl Hub {
                     go(PullTab::Checks),
                 ),
                 TabItem::new(
-                    "Files changed",
-                    "file",
+                    "更改的文件",
+                    "文件",
                     tab == PullTab::Files,
                     go(PullTab::Files),
                 )
@@ -489,7 +489,7 @@ impl Hub {
         let mut col = widgets::col().gap_3();
         let body_acts = CommentActs {
             edit: Some(
-                FormSpec::new("Edit description")
+                FormSpec::new("编辑描述")
                     .width(680.0)
                     .field(
                         Field::multiline("body", "Description")
@@ -544,7 +544,7 @@ impl Hub {
                     let id = spec.id.clone();
                     col = col.child(widgets::btn(
                         "timeline-more",
-                        "Load more",
+                        "加载更多",
                         Act::run(move |hub, _, cx| {
                             let next = hub.page(&id) + 1;
                             hub.pages.insert(id.clone(), next);
@@ -573,7 +573,7 @@ impl Hub {
                 "review",
                 "eye",
                 palette().text_dim,
-                "Review changes",
+                "评审更改",
                 review_form(repo, number),
             )
             .into_any_element(),
@@ -582,17 +582,17 @@ impl Hub {
                     "close-pr",
                     "pr-closed",
                     widgets::red(),
-                    format!("Close {pr_word}"),
-                    state_req("closed", &format!("{pr_title} closed")),
+                    format!("关闭 {pr_word}"),
+                    state_req("closed", &format!("{pr_title} 已关闭")),
                 )
                 .into_any_element()
             } else if !pr.b("merged") {
                 widgets::icon_action(
                     "reopen-pr",
-                    "pr",
+                    "PR",
                     widgets::green(),
-                    format!("Reopen {pr_word}"),
-                    state_req("open", &format!("{pr_title} reopened")),
+                    format!("重新打开 {pr_word}"),
+                    state_req("open", &format!("{pr_title} 已重新打开")),
                 )
                 .into_any_element()
             } else {
@@ -637,11 +637,11 @@ impl Hub {
                         .gap_0()
                         .flex_1()
                         .child(widgets::h3(format!(
-                            "{} successfully merged and closed",
+                            "{} 已成功合并并关闭",
                             crate::forge::pr_title()
                         )))
                         .child(widgets::dim(format!(
-                            "Merged by {} {}",
+                            "由 {} 于 {} 合并",
                             pr.s("merged_by.login"),
                             time::ago(&pr.s("merged_at"))
                         ))),
@@ -652,12 +652,12 @@ impl Hub {
                 if exists.ready().map(|v| v.b("")).unwrap_or(false) {
                     row = row.child(widgets::btn(
                         "delete-head",
-                        "Delete branch",
+                        "删除分支",
                         Req::rest(
                             "DELETE",
                             format!("/repos/{head_repo}/git/refs/heads/{head_ref}"),
                         )
-                        .ok(format!("Deleted {head_ref}"))
+                        .ok(format!("已删除 {head_ref}"))
                         .inval(format!("/repos/{head_repo}/branches"))
                         .act(),
                     ));
@@ -671,7 +671,7 @@ impl Hub {
                     widgets::row()
                         .p_4()
                         .child(icon("pr-closed", 20.0, widgets::red()))
-                        .child(widgets::h3("Closed with unmerged commits")),
+                        .child(widgets::h3("已关闭，仍有未合并的提交")),
                 )
                 .into_any_element();
         }
@@ -704,64 +704,64 @@ impl Hub {
             "blocked" if !blocker.is_empty() => (
                 "alert",
                 widgets::yellow(),
-                "Merging is blocked",
+                "合并被阻止",
                 blocker.as_str(),
             ),
             "dirty" if gitlab => (
                 "close",
                 widgets::red(),
-                "This branch has conflicts that must be resolved",
-                "Resolve them on the command line or in GitLab's editor.",
+                "此分支存在必须解决的冲突",
+                "在命令行或 GitLab 的编辑器中解决。",
             ),
             "dirty" if bitbucket => (
                 "close",
                 widgets::red(),
-                "This branch has conflicts that must be resolved",
-                "Resolve them on the command line, then push.",
+                "此分支存在必须解决的冲突",
+                "在命令行解决后推送。",
             ),
             "draft" if gitlab => (
                 "pr-draft",
                 widgets::gray(),
-                "This merge request is still a draft",
-                "Draft merge requests can't be merged.",
+                "此合并请求仍是草稿",
+                "草稿合并请求无法合并。",
             ),
             "clean" | "has_hooks" => (
                 "check",
                 widgets::green(),
-                "No conflicts with base branch",
-                "Merging can be performed automatically.",
+                "与基础分支无冲突",
+                "可以自动合并。",
             ),
             "unstable" => (
                 "check",
                 widgets::green(),
-                "No conflicts with base branch",
-                "Merging can be performed automatically, though some checks failed.",
+                "与基础分支无冲突",
+                "可以自动合并，尽管部分检查失败。",
             ),
             "dirty" => (
                 "close",
                 widgets::red(),
-                "This branch has conflicts that must be resolved",
-                "Resolve them on the command line or in GitHub's web editor.",
+                "此分支存在必须解决的冲突",
+                "在命令行或 GitHub 网页编辑器中解决。",
             ),
             "blocked" => (
                 "alert",
                 widgets::yellow(),
-                "Merging is blocked",
-                "Branch protection requires approving reviews or passing checks.",
+                "合并被阻止",
+                "分支保护要求批准评审或检查通过。",
             ),
             "behind" => (
                 "alert",
                 widgets::yellow(),
-                "This branch is out-of-date with the base branch",
-                "Update it to bring in the latest changes from the base.",
+                "此分支落后于基础分支",
+                "更新它以引入基础分支的最新更改。",
             ),
             "draft" => (
                 "pr-draft",
                 widgets::gray(),
-                "This pull request is still a work in progress",
-                "Draft pull requests can't be merged.",
+                "此拉取请求仍在进行中",
+                "草稿拉取请求无法合并。",
             ),
-            _ => ("clock", widgets::gray(), "Checking mergeability…", ""),
+            _ => ("clock", widgets::gray(), "正在检查可否合并…", ""),
         };
         let mergeable = matches!(state.as_str(), "clean" | "has_hooks" | "unstable");
         // GitHub works mergeability out after the first ask, answering
@@ -778,26 +778,26 @@ impl Hub {
         };
         let method_label = match method.as_str() {
             "rebase" if bitbucket => "Fast-forward",
-            "squash" => "Squash and merge",
-            "rebase" => "Rebase and merge",
-            _ => "Create a merge commit",
+            "squash" => "压缩并合并",
+            "rebase" => "变基并合并",
+            _ => "创建合并提交",
         };
         let title_default = match method.as_str() {
             "squash" => format!("{} ({})", pr.s("title"), crate::forge::pr_ref(number)),
-            _ if bitbucket => format!("Merged in {} (pull request #{number})", pr.s("head.ref")),
+            _ if bitbucket => format!("在 {} 中合并（拉取请求 #{number}）", pr.s("head.ref")),
             _ if gitlab => format!(
-                "Merge branch '{}' into '{}'",
+                "将分支 '{}' 合并到 '{}'",
                 pr.s("head.ref"),
                 pr.s("base.ref")
             ),
-            _ => format!("Merge pull request #{number} from {}", pr.s("head.label")),
+            _ => format!("合并来自 {} 的拉取请求 #{number}", pr.s("head.label")),
         };
         let repo_path = format!("/repos/{repo}");
         let merge_form = FormSpec::new(method_label)
-            .submit("Confirm merge")
+            .submit("确认合并")
             .width(600.0)
-            .field(Field::text("commit_title", "Commit title").value(title_default))
-            .field(Field::multiline("commit_message", "Commit message").value(
+            .field(Field::text("commit_title", "提交标题").value(title_default))
+            .field(Field::multiline("commit_message", "提交信息").value(
                 if method == "squash" {
                     pr.s("body")
                 } else {
@@ -807,9 +807,9 @@ impl Hub {
             .field(Field::bool(
                 "delete_branch",
                 if gitlab {
-                    "Delete the source branch afterwards"
+                    "之后删除源分支"
                 } else {
-                    "Delete the head branch afterwards"
+                    "之后删除头分支"
                 },
                 (gitlab && pr.b("force_remove_source_branch"))
                     || (bitbucket && pr.b("close_source_branch")),
@@ -841,7 +841,7 @@ impl Hub {
                         }
                         Ok(merged)
                     })
-                    .ok(format!("{} merged", crate::forge::pr_title()))
+                    .ok(format!("{} 已合并", crate::forge::pr_title()))
                     // A merge moves the base branch: its commits, files
                     // and the repository page are all stale now.
                     .inval(repo_path.clone())
@@ -861,28 +861,28 @@ impl Hub {
         let mut methods = vec![
             MenuEntry::check(
                 if gitlab {
-                    "Merge — as the project merges (a merge commit, or fast-forward)"
+                    "合并 — 按项目设定的方式（合并提交或快进）"
                 } else {
-                    "Create a merge commit — all commits are added to the base branch"
+                    "创建合并提交 — 所有提交都加入基础分支"
                 },
                 method == "merge",
                 pick("merge"),
             ),
             MenuEntry::check(
-                "Squash and merge — the commits are combined into one",
+                "压缩并合并 — 提交合为一个",
                 method == "squash",
                 pick("squash"),
             ),
         ];
         if bitbucket {
             methods.push(MenuEntry::check(
-                "Fast-forward — the base branch moves up to the head, if it can",
+                "快进 — 可行时基础分支前移到头分支",
                 method == "rebase",
                 pick("rebase"),
             ));
         } else if !gitlab {
             methods.push(MenuEntry::check(
-                "Rebase and merge — the commits are rebased onto the base branch",
+                "变基并合并 — 提交变基到基础分支",
                 method == "rebase",
                 pick("rebase"),
             ));
@@ -895,7 +895,7 @@ impl Hub {
                 "mutation($id: ID!) { disablePullRequestAutoMerge(input: {pullRequestId: $id}) { clientMutationId } }",
                 json!({ "id": node }),
             )
-            .ok("Auto-merge disabled")
+            .ok("已禁用自动合并")
             .inval(pr_path.clone())
             .act()
         } else {
@@ -903,20 +903,20 @@ impl Hub {
                 "mutation($id: ID!, $m: PullRequestMergeMethod!) { enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: $m}) { clientMutationId } }",
                 json!({ "id": node, "m": method.to_uppercase() }),
             )
-            .ok("Auto-merge enabled")
+            .ok("已启用自动合并")
             .inval(pr_path.clone())
             .act()
         };
         let draft = pr.b("draft");
         let main: AnyElement = if draft {
             widgets::go_btn(
-                "ready",
-                "Ready for review",
+                "就绪",
+                "可供评审",
                 Req::gql(
                     "mutation($id: ID!) { markPullRequestReadyForReview(input: {pullRequestId: $id}) { clientMutationId } }",
                     json!({ "id": node }),
                 )
-                .ok("Marked ready for review")
+                .ok("已标记为可供评审")
                 .inval(pr_path.clone())
                 .inval(inval_issue.clone())
                 .act(),
@@ -942,7 +942,7 @@ impl Hub {
                     number,
                 })
             };
-            widgets::btn("resolve-conflicts", "Resolve conflicts", resolve)
+            widgets::btn("resolve-conflicts", "解决冲突", resolve)
                 .h(px(32.0))
                 .px_4()
                 .text_size(px(13.0))
@@ -952,7 +952,7 @@ impl Hub {
             widgets::row()
                 .gap_2()
                 .child(crate::ui::Spinner::new("merge-wait").size(14.0))
-                .child(widgets::dim("Checking whether this can merge…"))
+                .child(widgets::dim("正在检查能否合并…"))
                 .into_any_element()
         } else {
             widgets::split_btn("merge", method_label, merge_form, methods)
@@ -984,23 +984,23 @@ impl Hub {
                         d.child(widgets::btn(
                             "update-branch",
                             if gitlab {
-                                "Rebase source branch"
+                                "变基源分支"
                             } else {
-                                "Update branch"
+                                "更新分支"
                             },
                             Req::rest("PUT", format!("{pr_path}/update-branch"))
                                 .body(json!({ "expected_head_sha": sha }))
-                                .ok("Branch update queued")
+                                .ok("分支更新已排队")
                                 .inval(pr_path.clone())
                                 .act(),
                         ))
                         .child(widgets::btn(
                             "auto-merge",
                             match (gitlab, auto_merge_on) {
-                                (true, true) => "Cancel auto-merge",
-                                (true, false) => "Merge when pipeline succeeds",
-                                (false, true) => "Disable auto-merge",
-                                (false, false) => "Enable auto-merge",
+                                (true, true) => "取消自动合并",
+                                (true, false) => "流水线成功时合并",
+                                (false, true) => "禁用自动合并",
+                                (false, false) => "启用自动合并",
                             },
                             auto,
                         ))
@@ -1011,10 +1011,10 @@ impl Hub {
                     widgets::row()
                         .gap_1()
                         .child(widgets::dim(
-                            "You can also merge this with the command line.",
+                            "也可以用命令行合并。",
                         ))
                         .child(
-                            crate::ui::Link::new("merge-cli", "Copy the command")
+                            crate::ui::Link::new("merge-cli", "复制命令")
                                 .on_click(crate::hub::on(Act::Copy(cli))),
                         ),
                 )
@@ -1119,11 +1119,11 @@ impl Hub {
         if auto_merge_on {
             card = card.child(status(
                 "merge-auto",
-                "zap",
+                "闪电",
                 widgets::green(),
-                "Auto-merge is enabled".into(),
+                "自动合并已启用".into(),
                 format!(
-                    "{} will merge this once its requirements are met.",
+                    "{} 将在满足条件后合并此项。",
                     pr.s("auto_merge.enabled_by.login")
                 ),
                 None,
@@ -1144,7 +1144,7 @@ impl Hub {
             "mutation($id: ID!) { convertPullRequestToDraft(input: {pullRequestId: $id}) { clientMutationId } }",
             json!({ "id": node }),
         )
-        .ok("Converted to draft")
+        .ok("已转为草稿")
         .inval(pr_path.clone())
         .act();
         widgets::col()
@@ -1173,9 +1173,9 @@ impl Hub {
                     widgets::row()
                         .gap_1()
                         .child(widgets::spacer())
-                        .child(widgets::dim("Still in progress?"))
+                        .child(widgets::dim("仍在进行中？"))
                         .child(
-                            crate::ui::Link::new("to-draft", "Convert to draft")
+                            crate::ui::Link::new("to-draft", "转为草稿")
                                 .on_click(crate::hub::on(to_draft)),
                         ),
                 )
@@ -1196,7 +1196,7 @@ impl Hub {
             .iter()
             .map(|u| u.s("login"))
             .collect();
-        let mut reviewer_picker = Picker::new("Request up to 15 reviewers", "Filter people…", true);
+        let mut reviewer_picker = Picker::new("最多请求 15 位评审人", "筛选成员…", true);
         match self
             .fetch(&format!("/repos/{repo}/assignees?per_page=100"), cx)
             .ready()
@@ -1248,7 +1248,7 @@ impl Hub {
             }
         }
         if states.is_empty() {
-            reviewers = reviewers.child(widgets::dim("No reviews"));
+            reviewers = reviewers.child(widgets::dim("暂无评审"));
         }
         for (login, state, avatar_url) in states {
             let avatar = self.avatar(&avatar_url, 20.0, cx);
@@ -1265,32 +1265,32 @@ impl Hub {
                     .child(icon(icon_name, 14.0, color)),
             );
         }
-        let base_form = FormSpec::new("Change base branch")
+        let base_form = FormSpec::new("更改基础分支")
             .field(
-                Field::text("base", "Base branch")
+                Field::text("base", "基础分支")
                     .value(pr.s("base.ref"))
                     .required(),
             )
             .rest("PATCH", pr_path.clone())
-            .ok("Base branch changed")
+            .ok("基础分支已更改")
             .inval(pr_path.clone())
             .act();
         let issue_side = self.issue_sidebar(repo, pr, true, cx);
         widgets::col()
             .gap_3()
             .child(side_section(
-                "reviewers",
+                "评审人",
                 "Reviewers",
                 Some(reviewer_picker.act()),
                 reviewers.into_any_element(),
             ))
             .child(issue_side)
-            .child(widgets::ibtn("change-base", "branch", "Change base branch", base_form).w_full())
+            .child(widgets::ibtn("change-base", "branch", "更改基础分支", base_form).w_full())
             .child(
                 widgets::ibtn(
                     "checkout",
                     "copy",
-                    "Copy checkout command",
+                    "复制检出命令",
                     Act::Copy(if crate::forge::is_bitbucket() {
                         let branch = pr.s("head.ref");
                         format!("git fetch origin {branch} && git switch {branch}")
@@ -1321,7 +1321,7 @@ impl Hub {
         };
         let repo_s = repo.to_string();
         let spec = ListSpec::new(format!("/repos/{repo}/pulls/{number}/commits"), move |c| {
-            commit_row(&repo_s, c).action("Review its changes", review(&repo_s, c.s("sha")))
+            commit_row(&repo_s, c).action("评审其更改", review(&repo_s, c.s("sha")))
         });
         let list = self.list(&spec, cx);
         let first = self
@@ -1334,13 +1334,13 @@ impl Hub {
             .child(
                 widgets::row()
                     .child(widgets::dim(
-                        "Step through the changes one commit at a time, rather than all at once.",
+                        "逐个提交查看更改，而不是一次看全部。",
                     ))
                     .child(widgets::spacer())
                     .child(
                         widgets::btn(
                             "review-by-commit",
-                            "Review commit by commit",
+                            "逐提交评审",
                             first
                                 .clone()
                                 .map(|sha| review(repo, sha))
@@ -1408,9 +1408,9 @@ impl Hub {
         let (commits, loading, more) = self.pr_commits(repo, number, cx);
         let sha = self.choice(key, "");
         let choose = |sha: String| Act::choose(key.to_string(), sha);
-        let mut picker = Picker::new("Show changes from", "Filter commits…", false).item(
-            PickItem::new("All commits", sha.is_empty(), choose(String::new()))
-                .detail(format!("{n} commits, as one diff")),
+        let mut picker = Picker::new("显示更改来源", "筛选提交…", false).item(
+            PickItem::new("所有提交", sha.is_empty(), choose(String::new()))
+                .detail(format!("{n} 个提交，作为单个差异")),
         );
         for (i, c) in commits.iter().enumerate() {
             let short: String = c.s("sha").chars().take(7).collect();
@@ -1481,9 +1481,9 @@ impl Hub {
             comments: sha.is_empty() || crate::forge::is_github(),
         };
         let hint = if target.comments {
-            "Click a line to leave a review comment on it, or shift-click two lines to comment on the lines between."
+            "点击一行即可留下评审评论，或按住 Shift 点击两行，评论其间的行。"
         } else {
-            "Comments go on the whole diff here: pick All commits to leave one."
+            "此处的评论针对整个差异：选择“所有提交”即可留言。"
         };
         let header = widgets::row()
             .child(commit_bar(
@@ -1498,7 +1498,7 @@ impl Hub {
             .child(div().flex_1().min_w_0().child(widgets::dim(hint)))
             .child(widgets::primary(
                 "review-top",
-                "Review changes",
+                "评审更改",
                 review_form(repo, number),
             ));
         let (files, loading) = if sha.is_empty() {
@@ -1545,9 +1545,9 @@ impl Hub {
             } else {
                 widgets::card()
                     .child(widgets::empty(if sha.is_empty() {
-                        "No files changed."
+                        "没有更改的文件。"
                     } else {
-                        "This commit changes no files."
+                        "此提交未更改任何文件。"
                     }))
                     .into_any_element()
             };
@@ -1579,7 +1579,7 @@ impl Hub {
         let p = palette();
         let search_id = format!("pr-file-search:{repo}#{number}");
         let query = self.field_text(&search_id).trim().to_lowercase();
-        let search = self.input(&search_id, "Filter files…", cx).w_full();
+        let search = self.input(&search_id, "筛选文件…", cx).w_full();
         let tree = FileTree::build(&paths, |path| {
             query.is_empty() || path.to_lowercase().contains(&query)
         });
@@ -1600,7 +1600,7 @@ impl Hub {
             .track_scroll(&self.scroller("pr-file-list"))
             .py_1();
         if entries.is_empty() && !loading {
-            picker = picker.child(div().p_3().child(widgets::faint("No files match.")));
+            picker = picker.child(div().p_3().child(widgets::faint("没有匹配的文件。")));
         }
         for (n, entry) in entries.into_iter().enumerate() {
             let indent = px(10.0 + entry.depth as f32 * 14.0);
@@ -1715,9 +1715,9 @@ impl Hub {
                         div()
                             .font_weight(FontWeight::SEMIBOLD)
                             .child(if sha.is_empty() {
-                                format!("{} files", pr.i("changed_files"))
+                                format!("{} 个文件", pr.i("changed_files"))
                             } else {
-                                format!("{} files", files.len())
+                                format!("{} 个文件", files.len())
                             }),
                     )
                     .child(widgets::spacer())
@@ -1749,7 +1749,7 @@ impl Hub {
             .child(step(
                 "file-prev",
                 "chevron-left",
-                "Previous file",
+                "上一个文件",
                 position
                     .checked_sub(1)
                     .and_then(|n| order.get(n))
@@ -1759,7 +1759,7 @@ impl Hub {
             .child(step(
                 "file-next",
                 "chevron-right",
-                "Next file",
+                "下一个文件",
                 order.get(position + 1).map(|&i| &files[i]),
             ));
         let short: String = sha.chars().take(12).collect();
@@ -1842,7 +1842,7 @@ impl Hub {
             let summary = match (run.s("conclusion").as_str(), took.is_empty()) {
                 ("", _) => run.s("status").replace('_', " "),
                 (c, true) => c.to_string(),
-                (c, false) => format!("{c} in {took}"),
+                (c, false) => format!("{c}，耗时 {took}"),
             };
             let app = run.s("app.name");
             let row = check_row(repo, run);
@@ -1967,9 +1967,9 @@ impl Hub {
         };
         let short: String = sha.chars().take(7).collect();
         let head = widgets::dim(if sub.is_empty() {
-            format!("On {short}")
+            format!("于 {short}")
         } else {
-            format!("{sub} on {short}")
+            format!("{sub} 于 {short}")
         });
         (
             title,
@@ -1988,7 +1988,7 @@ impl Hub {
             move |c| check_row(&repo_s, c),
         )
         .items("check_runs")
-        .empty("No check runs for this commit.");
+        .empty("此提交没有检查运行。");
         let statuses = ListSpec::new(format!("/repos/{repo}/commits/{sha}/status"), |s| {
             let (icon_name, color) = match s.s("state").as_str() {
                 "success" => ("check-circle", widgets::green()),
@@ -2002,14 +2002,14 @@ impl Hub {
         })
         .items("statuses")
         .unpaged()
-        .empty("No commit statuses.");
+        .empty("没有提交状态。");
         let runs = self.list(&runs, cx);
         let statuses = self.list(&statuses, cx);
         widgets::col()
             .gap_3()
-            .child(widgets::h2("Check runs"))
+            .child(widgets::h2("检查运行"))
             .child(runs)
-            .child(widgets::h2("Commit statuses"))
+            .child(widgets::h2("提交状态"))
             .child(statuses)
             .into_any_element()
     }
@@ -2025,7 +2025,7 @@ impl Hub {
         let cmp = ready!(self.fetch(&path, cx));
         let status = cmp.s("status");
         let summary = format!(
-            "{} is {} commits ahead and {} behind {}",
+            "{} 领先 {} 个提交，落后 {} 个（相对 {}）",
             head,
             cmp.i("ahead_by"),
             cmp.i("behind_by"),
@@ -2050,11 +2050,11 @@ impl Hub {
         widgets::page()
             .child(
                 widgets::row()
-                    .child(widgets::title(format!("Comparing {base}...{head}")))
+                    .child(widgets::title(format!("正在对比 {base}...{head}")))
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "create-pr",
-                        format!("Create {}", crate::forge::pr()),
+                        format!("创建 {}", crate::forge::pr()),
                         new_pull_form(repo, base, head),
                     )),
             )
@@ -2064,12 +2064,12 @@ impl Hub {
                     .child(widgets::dim(summary)),
             )
             .child(widgets::h2(format!(
-                "{} commits",
+                "{} 个提交",
                 cmp.list("commits").len()
             )))
             .child(commits)
             .child(widgets::h2(format!(
-                "{} files changed",
+                "{} 个文件已更改",
                 cmp.list("files").len()
             )))
             .child(files)
@@ -2092,9 +2092,9 @@ fn commit_bar(
     let choose = |sha: String| Act::choose(key.to_string(), sha);
     let short = |c: &Value| c.s("sha").chars().take(7).collect::<String>();
     let label = match at {
-        Some(i) => format!("Commit {} of {n}", i + 1),
-        None if one => "One commit".to_string(),
-        None => "All commits".to_string(),
+        Some(i) => format!("第 {} / {n} 个提交", i + 1),
+        None if one => "一个提交".to_string(),
+        None => "所有提交".to_string(),
     };
     let step =
         |id: &'static str, icon_name: &'static str, tip: &'static str, to: Option<&Value>| {
@@ -2126,10 +2126,10 @@ fn commit_bar(
         .child(step(
             "pr-commit-prev",
             "chevron-left",
-            "Previous commit",
+            "上一个提交",
             prev,
         ))
-        .child(step("pr-commit-next", "chevron-right", "Next commit", next));
+        .child(step("pr-commit-next", "chevron-right", "下一个提交", next));
     if let Some(c) = at.map(|i| &commits[i]) {
         let headline = first_line(&c.s("commit.message"));
         bar = bar.child(
@@ -2138,7 +2138,7 @@ fn commit_bar(
                 .px_2()
                 .gap_2()
                 .max_w(px(360.0))
-                .tooltip(headline.clone(), Some("Open this commit".into()))
+                .tooltip(headline.clone(), Some("打开此提交".into()))
                 .child(
                     div()
                         .font_family(widgets::MONO)
@@ -2189,22 +2189,22 @@ pub fn commit_row(repo: &str, c: &Value) -> Row {
     let mut row = Row::new(first_line(&c.s("commit.message")))
         .avatar(c.s("author.avatar_url"))
         .meta(format!(
-            "{who} committed {}",
+            "{who} 提交了 {}",
             time::ago(&c.s("commit.author.date"))
         ))
         .commit(
             repo,
             sha.clone(),
-            format!("committed {}", time::ago(&c.s("commit.author.date"))),
+            format!("提交了 {}", time::ago(&c.s("commit.author.date"))),
         )
         .right(sha.chars().take(7).collect::<String>())
         .open(Act::Go(Route::Commit {
             repo: repo.to_string(),
             sha: sha.clone(),
         }))
-        .action("Copy SHA", Act::Copy(sha.clone()))
+        .action("复制 SHA", Act::Copy(sha.clone()))
         .action(
-            "Browse files",
+            "浏览文件",
             Act::Go(Route::Tree {
                 repo: repo.to_string(),
                 git_ref: sha,
@@ -2312,7 +2312,7 @@ impl Hub {
                             .border_color(rgb(p.divider))
                             .child(authors)
                             .child(widgets::dim(format!(
-                                "committed {}",
+                                "提交了 {}",
                                 time::ago(&c.s("commit.author.date"))
                             )))
                             .children(ci_mark_el("commit-checks", &checks, true))
@@ -2320,12 +2320,12 @@ impl Hub {
                                 d.child(widgets::tag("Verified", widgets::green()))
                             })
                             .child(widgets::spacer())
-                            .child(widgets::dim(format!("parents {parents}")))
+                            .child(widgets::dim(format!("父提交 {parents}")))
                             .child(widgets::mono(sha.to_string()))
                             .child(widgets::btn("copy-sha", "Copy", Act::Copy(sha.to_string())))
                             .child(widgets::btn(
                                 "browse",
-                                "Browse files",
+                                "浏览文件",
                                 Act::Go(Route::Tree {
                                     repo: repo.to_string(),
                                     git_ref: sha.to_string(),
@@ -2336,7 +2336,7 @@ impl Hub {
                     ),
             )
             .child(widgets::dim(format!(
-                "Showing {} changed files with {} additions and {} deletions",
+                "显示 {} 个更改的文件，{} 处新增，{} 处删除",
                 c.list("files").len(),
                 c.i("stats.additions"),
                 c.i("stats.deletions")
@@ -2348,7 +2348,7 @@ impl Hub {
             .child(div().h(px(8.0)))
             .child(widgets::btn(
                 "back-to-repo",
-                "Back to repository",
+                "返回仓库",
                 Act::Go(Route::Repo {
                     repo: repo.to_string(),
                     tab: RepoTab::Commits,

@@ -8,8 +8,8 @@ use crate::widgets;
 use gpui::{AnyElement, Context, IntoElement as _, ParentElement as _, Styled as _};
 
 const TYPES: [(&str, &str); 9] = [
-    ("", "All packages"),
-    ("npm", "npm"),
+    ("", "所有软件包"),
+    ("Npm", "Npm"),
     ("maven", "Maven"),
     ("pypi", "PyPI"),
     ("nuget", "NuGet"),
@@ -34,7 +34,7 @@ impl Hub {
                 Row::new(r.s("path"))
                     .icon("package", widgets::gray())
                     .meta(format!(
-                        "{} tags  ·  created {}",
+                        "{} 个标签  ·  创建于 {}",
                         r.i("tags_count"),
                         time::ago(&r.s("created_at"))
                     ))
@@ -47,17 +47,17 @@ impl Hub {
                                 r.i("id")
                             ),
                         )
-                        .ok("Container repository deleted")
+                        .ok("容器仓库已删除")
                         .inval(inval.clone())
                         .act()
                         .confirm(
-                            "Delete this container repository?",
-                            "All of its tags are deleted.",
+                            "删除此容器仓库？",
+                            "其所有标签将被删除。",
                             "Delete",
                         ),
                     )
             })
-            .empty("No container images.");
+            .empty("无容器镜像。");
             self.list(&spec, cx)
         } else {
             let mut path = format!("{base}/packages?order_by=created_at&sort=desc");
@@ -92,17 +92,17 @@ impl Hub {
                         "DELETE",
                         format!("/api/v4/projects/{project}/packages/{}", p.i("id")),
                     )
-                    .ok("Package deleted")
+                    .ok("软件包已删除")
                     .inval(inval.clone())
                     .act()
                     .confirm(
-                        format!("Delete {} {}?", p.s("name"), p.s("version")),
-                        "Its files are deleted.",
+                        format!("删除 {} {}？", p.s("name"), p.s("version")),
+                        "其文件将被删除。",
                         "Delete",
                     ),
                 )
             })
-            .empty("No packages of this kind.");
+            .empty("无此类软件包。");
             self.list(&spec, cx)
         };
         widgets::col()

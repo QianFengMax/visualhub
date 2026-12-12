@@ -184,7 +184,7 @@ fn node(id: &str) -> Option<(String, i64)> {
 }
 
 fn mutation(c: &Client, query: &str, vars: &Value) -> Result<Value> {
-    let pr = || node(&vars.s("id")).ok_or_else(|| missing("pull request by that id"));
+    let pr = || node(&vars.s("id")).ok_or_else(|| missing("该 ID 对应的拉取请求"));
     if query.contains("markPullRequestReadyForReview")
         || query.contains("convertPullRequestToDraft")
     {
@@ -202,7 +202,7 @@ fn mutation(c: &Client, query: &str, vars: &Value) -> Result<Value> {
     if query.contains("PullRequestAutoMerge") {
         return Err(missing("auto-merge"));
     }
-    Err(missing("GraphQL query like that one"))
+    Err(missing("类似该查询的 GraphQL 查询"))
 }
 
 #[cfg(test)]

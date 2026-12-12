@@ -55,7 +55,7 @@ pub fn ci_word(status: &str) -> String {
         "pending" => "Pending".into(),
         "created" => "Created".into(),
         "scheduled" => "Scheduled".into(),
-        "waiting_for_resource" => "Waiting for resource".into(),
+        "waiting_for_resource" => "等待资源".into(),
         "preparing" => "Preparing".into(),
         other => other.replace('_', " "),
     }
@@ -72,7 +72,7 @@ impl Hub {
                     .p_6()
                     .gap_3()
                     .child(widgets::dim(format!(
-                        "{what} isn't something {} has, or it's only on the site.",
+                        "{what}不是 {} 具有的功能，或仅在网站上提供。",
                         crate::forge::name()
                     )))
                     .child(gpui::div().child(widgets::btn(

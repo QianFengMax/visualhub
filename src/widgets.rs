@@ -21,6 +21,17 @@ pub const MONO: &str = "Menlo";
 #[cfg(not(any(target_os = "windows", target_os = "macos")))]
 pub const MONO: &str = "DejaVu Sans Mono";
 
+/// The UI font, named outright so Chinese copy has glyphs to draw with.
+/// DirectWrite falls back to a system face for characters the UI font
+/// lacks, but naming a face that covers CJK keeps the metrics consistent
+/// across labels, buttons and menus.
+#[cfg(target_os = "windows")]
+pub const UI: &str = "Microsoft YaHei UI";
+#[cfg(target_os = "macos")]
+pub const UI: &str = "PingFang SC";
+#[cfg(not(any(target_os = "windows", target_os = "macos")))]
+pub const UI: &str = "Noto Sans CJK SC";
+
 /// Body text size. A touch larger than the kit's panel text: these pages
 /// are read, not glanced at.
 pub const TEXT: f32 = 13.0;
@@ -516,7 +527,7 @@ pub fn bar_chart(id: &str, title: &str, bars: Vec<(String, i64)>, height: f32) -
         .border_color(rgb(p.divider));
     for (i, (label, value)) in bars.iter().enumerate() {
         let frac = (*value as f32 / max as f32).max(if *value > 0 { 0.02 } else { 0.0 });
-        let tip = format!("{label}: {value}");
+        let tip = format!("{label}：{value}");
         plot = plot.child(
             div()
                 .id(ElementId::Name(format!("{id}-bar-{i}").into()))
@@ -546,7 +557,7 @@ pub fn bar_chart(id: &str, title: &str, bars: Vec<(String, i64)>, height: f32) -
             row()
                 .child(h3(title.to_string()))
                 .child(spacer())
-                .child(dim(format!("total {total}  ·  peak {max}"))),
+                .child(dim(format!("总计 {total}  ·  峰值 {max}"))),
         )
         .child(plot)
         .child(row().child(faint(first)).child(spacer()).child(faint(last)))

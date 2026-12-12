@@ -17,20 +17,20 @@ const PERMISSIONS: [(&str, &str); 3] = [("read", "Read"), ("write", "Write"), ("
 
 /// The kinds of branch restriction, as Bitbucket names them.
 const RESTRICTIONS: [(&str, &str); 8] = [
-    ("push", "Only some people may push"),
-    ("force", "No force pushes"),
-    ("delete", "No deleting"),
-    ("restrict_merges", "Only some people may merge"),
-    ("require_approvals_to_merge", "Approvals needed to merge"),
+    ("push", "仅部分人员可推送"),
+    ("force", "禁止强制推送"),
+    ("delete", "禁止删除"),
+    ("restrict_merges", "仅部分人员可合并"),
+    ("require_approvals_to_merge", "合并所需批准数"),
     (
         "require_passing_builds_to_merge",
-        "Passing builds needed to merge",
+        "合并所需构建通过数",
     ),
     (
         "require_no_changes_requested",
-        "No changes requested to merge",
+        "无人请求更改方可合并",
     ),
-    ("require_tasks_to_be_completed", "Tasks done to merge"),
+    ("require_tasks_to_be_completed", "任务完成方可合并"),
 ];
 
 fn restriction_name(kind: &str) -> String {
@@ -56,9 +56,9 @@ impl Hub {
         let names = [
             ("general", "General"),
             ("access", "Access"),
-            ("branches", "Branch restrictions"),
+            ("branches", "分支限制"),
             ("hooks", "Webhooks"),
-            ("keys", "Deploy keys"),
+            ("keys", "部署密钥"),
             ("pipelines", "Pipelines"),
         ];
         let chips = widgets::chips(
@@ -86,7 +86,7 @@ impl Hub {
     fn bb_general(&mut self, repo: &str, info: &Value) -> AnyElement {
         let p = palette();
         let api = repo_api(repo);
-        let edit = FormSpec::new("Repository details")
+        let edit = FormSpec::new("仓库详情")
             .width(640.0)
             .field(
                 Field::text("description", "Description")
@@ -104,14 +104,14 @@ impl Hub {
                     "fork_policy",
                     "Forking",
                     &[
-                        ("allow_forks", "Allow forks"),
-                        ("no_public_forks", "Only private forks"),
-                        ("no_forks", "No forks"),
+                        ("allow_forks", "允许复刻"),
+                        ("no_public_forks", "仅私有复刻"),
+                        ("no_forks", "禁止复刻"),
                     ],
                 )
                 .value(info.s("fork_policy")),
             )
-            .field(Field::text("mainbranch", "Main branch").value(info.s("default_branch")))
+            .field(Field::text("mainbranch", "主分支").value(info.s("default_branch")))
             .rest("PUT", api.clone())
             .map(|mut body, v| {
                 let branch = v.s("mainbranch").trim().to_string();
@@ -123,16 +123,16 @@ impl Hub {
                 }
                 body
             })
-            .ok("Settings saved")
+            .ok("设置已保存")
             .inval(api.clone())
             .inval(format!("/repos/{repo}"))
             .act();
-        let rename = FormSpec::new("Rename repository")
+        let rename = FormSpec::new("重命名仓库")
             .danger()
-            .note("Its address changes with its name; clones need their remote updated.")
+            .note("地址会随名称改变；克隆需更新其远程地址。")
             .field(Field::text("name", "Name").value(info.s("name")).required())
             .rest("PUT", api.clone())
-            .ok("Repository renamed")
+            .ok("仓库已重命名")
             .then(|hub, value, cx| {
                 hub.go(
                     Route::Repo {
@@ -143,19 +143,19 @@ impl Hub {
                 )
             })
             .act();
-        let delete = FormSpec::new(format!("Delete {repo}"))
-            .submit("Delete repository")
+        let delete = FormSpec::new(format!("删除 {repo}"))
+            .submit("删除仓库")
             .danger()
-            .note("This deletes the repository with its pull requests, pipelines and downloads.")
-            .field(Field::text("confirm", format!("Type “{repo}” to confirm").as_str()).required())
+            .note("这将删除该仓库及其拉取请求、流水线和下载内容。")
+            .field(Field::text("confirm", format!("输入“{repo}”以确认").as_str()).required())
             .build_with({
                 let (repo, api) = (repo.to_string(), api.clone());
                 move |v| {
                     if v.s("confirm").trim() != repo {
-                        return Err("The name does not match.".into());
+                        return Err("名称不匹配。".into());
                     }
                     Ok(Req::rest("DELETE", api.clone())
-                        .ok("Repository deleted")
+                        .ok("仓库已删除")
                         .inval("/user/repos")
                         .then(|hub, _, cx| hub.go(Route::Repos, cx))
                         .act())
@@ -191,22 +191,22 @@ impl Hub {
                     )))
                     .child(div().child(widgets::primary(
                         "bb-edit-settings",
-                        "Edit settings",
+                        "编辑设置",
                         edit,
                     ))),
             )
-            .child(widgets::h2("Danger zone"))
+            .child(widgets::h2("危险区域"))
             .child(
                 widgets::card()
                     .border_color(rgb(widgets::red()))
                     .child(row(
                         "Rename",
-                        "Change the repository's name, and with it its address.",
+                        "修改仓库名称，其地址也会随之改变。",
                         widgets::danger("bb-rename", "Rename…", rename).into_any_element(),
                     ))
                     .child(row(
-                        "Delete this repository",
-                        "There's no going back.",
+                        "删除此仓库",
+                        "此操作不可撤销。",
                         widgets::danger("bb-delete", "Delete…", delete).into_any_element(),
                     )),
             )
@@ -223,62 +223,62 @@ impl Hub {
             let path = format!("{u}/{}", enc(&who.s("account_id")));
             Row::new(name.clone())
                 .avatar(who.s("links.avatar.href"))
-                .meta(format!("{} access", entry.s("permission")))
+                .meta(format!("{} 权限", entry.s("permission")))
                 .action(
-                    "Change permission…",
-                    FormSpec::new(format!("Access for {name}"))
+                    "更改权限…",
+                    FormSpec::new(format!("{name} 的访问权限"))
                         .field(
                             Field::choice("permission", "Permission", &PERMISSIONS)
                                 .value(entry.s("permission")),
                         )
                         .rest("PUT", path.clone())
-                        .ok("Permission changed")
+                        .ok("权限已更改")
                         .inval(u.clone())
                         .act(),
                 )
                 .danger(
                     "Remove",
                     Req::rest("DELETE", path)
-                        .ok("Access removed")
+                        .ok("已移除访问权限")
                         .inval(u.clone())
                         .act()
                         .confirm(
-                            format!("Remove {name}?"),
-                            "They keep whatever access their workspace and groups give them.",
+                            format!("移除 {name}？"),
+                            "他们将保留工作区和用户组赋予的访问权限。",
                             "Remove",
                         ),
                 )
         })
-        .empty("No one has access granted to them directly.");
+        .empty("无人被直接授予访问权限。");
         let groups = format!("{api}/permissions-config/groups");
         let g = groups.clone();
         let group_spec = ListSpec::new(groups, move |entry| {
             let name = entry.s("group.name");
             Row::new(name.clone())
                 .icon("people", widgets::gray())
-                .meta(format!("{} access", entry.s("permission")))
+                .meta(format!("{} 权限", entry.s("permission")))
                 .danger(
                     "Remove",
                     Req::rest("DELETE", format!("{g}/{}", enc(&entry.s("group.slug"))))
-                        .ok("Group removed")
+                        .ok("用户组已移除")
                         .inval(g.clone())
                         .act(),
                 )
         })
-        .empty("No groups have access.");
-        let add = FormSpec::new("Give someone access")
-            .submit("Give access")
+        .empty("没有用户组拥有访问权限。");
+        let add = FormSpec::new("授予某人访问权限")
+            .submit("授予访问权限")
             .field(
-                Field::text("account", "Account ID")
+                Field::text("account", "账户 ID")
                     .required()
-                    .hint("Their Atlassian account ID, from their profile's address."),
+                    .hint("其 Atlassian 账户 ID，取自其个人资料地址。"),
             )
             .field(Field::choice("permission", "Permission", &PERMISSIONS).value("write"))
             .build_with(move |v| {
                 Ok(
                     Req::rest("PUT", format!("{users}/{}", enc(v.s("account").trim())))
                         .body(json!({ "permission": v.s("permission") }))
-                        .ok("Access given")
+                        .ok("已授予访问权限")
                         .inval(users.clone())
                         .act(),
                 )
@@ -292,7 +292,7 @@ impl Hub {
                 widgets::row()
                     .child(widgets::h3("People"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("bb-add-access", "Give access", add)),
+                    .child(widgets::go_btn("bb-add-access", "授予访问权限", add)),
             )
             .child(people)
             .child(widgets::h3("Groups"))
@@ -305,7 +305,7 @@ impl Hub {
         let b = base.clone();
         let spec = ListSpec::new(base.clone(), move |r| {
             let pattern = if r.s("branch_match_kind") == "branching_model" {
-                format!("{} branches", r.s("branch_type").replace('_', " "))
+                format!("{} 个分支", r.s("branch_type").replace('_', " "))
             } else {
                 r.s("pattern")
             };
@@ -320,24 +320,24 @@ impl Hub {
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("{b}/{}", r.i("id")))
-                        .ok("Restriction deleted")
+                        .ok("限制已删除")
                         .inval(b.clone())
                         .act(),
                 )
         })
-        .empty("No branch restrictions.");
-        let add = FormSpec::new("Add a branch restriction")
-            .submit("Add restriction")
+        .empty("没有分支限制。");
+        let add = FormSpec::new("添加分支限制")
+            .submit("添加限制")
             .field(Field::choice("kind", "Restriction", &RESTRICTIONS).value("force"))
             .field(
                 Field::text("pattern", "Branches")
                     .value("main")
                     .required()
-                    .hint("A branch name or a glob, such as release/*."),
+                    .hint("分支名称或通配符，例如 release/*。"),
             )
             .field(
-                Field::number("value", "How many")
-                    .hint("For approvals and passing builds: how many are needed."),
+                Field::number("value", "数量")
+                    .hint("对批准和构建通过：需要多少个。"),
             )
             .rest("POST", base.clone())
             .map(|_, v| {
@@ -351,7 +351,7 @@ impl Hub {
                 }
                 body
             })
-            .ok("Restriction added")
+            .ok("限制已添加")
             .inval(base)
             .act();
         let list = self.list(&spec, cx);
@@ -362,7 +362,7 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "bb-add-restriction",
-                        "Add restriction",
+                        "添加限制",
                         add,
                     )),
             )
@@ -383,7 +383,7 @@ impl Hub {
                 h.s("description")
             })
             .icon(
-                "webhook",
+                "Webhook",
                 if active {
                     widgets::green()
                 } else {
@@ -395,24 +395,24 @@ impl Hub {
                 if active { "Deactivate" } else { "Activate" },
                 Req::rest("PUT", path.clone())
                     .body(json!({ "active": !active, "url": h.s("url"), "description": h.s("description"), "events": events }))
-                    .ok("Webhook updated")
+                    .ok("Webhook 已更新")
                     .inval(b.clone())
                     .act(),
             )
             .danger(
                 "Delete",
                 Req::rest("DELETE", path)
-                    .ok("Webhook deleted")
+                    .ok("Webhook 已删除")
                     .inval(b.clone())
                     .act()
-                    .confirm("Delete this webhook?", "It stops hearing about this repository.", "Delete"),
+                    .confirm("删除此 Webhook？", "它将不再接收此仓库的事件。", "Delete"),
             )
         })
-        .empty("No webhooks.");
-        let add = FormSpec::new("Add webhook")
-            .submit("Add webhook")
+        .empty("暂无 Webhook。");
+        let add = FormSpec::new("添加 Webhook")
+            .submit("添加 Webhook")
             .field(Field::text("description", "Title").required())
-            .field(Field::text("url", "URL").required())
+            .field(Field::text("URL", "URL").required())
             .field(
                 Field::list("events", "Events")
                     .value(HOOK_EVENTS)
@@ -420,7 +420,7 @@ impl Hub {
             )
             .field(Field::bool("active", "Active", true))
             .rest("POST", base.clone())
-            .ok("Webhook added")
+            .ok("Webhook 已添加")
             .inval(base)
             .act();
         let list = self.list(&spec, cx);
@@ -429,7 +429,7 @@ impl Hub {
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("bb-add-hook", "Add webhook", add)),
+                    .child(widgets::go_btn("bb-add-hook", "添加 Webhook", add)),
             )
             .child(list)
             .into_any_element()
@@ -449,23 +449,23 @@ impl Hub {
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("{b}/{}", k.i("id")))
-                        .ok("Deploy key deleted")
+                        .ok("部署密钥已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete this deploy key?",
-                            "Anything using it loses access.",
+                            "删除此部署密钥？",
+                            "使用它的任何对象将失去访问权限。",
                             "Delete",
                         ),
                 )
         })
-        .empty("No deploy keys.");
-        let add = FormSpec::new("Add deploy key")
-            .submit("Add key")
+        .empty("暂无部署密钥。");
+        let add = FormSpec::new("添加部署密钥")
+            .submit("添加密钥")
             .field(Field::text("label", "Label").required())
             .field(Field::multiline("key", "Key").required())
             .rest("POST", base.clone())
-            .ok("Deploy key added")
+            .ok("部署密钥已添加")
             .inval(base)
             .act();
         let list = self.list(&spec, cx);
@@ -474,7 +474,7 @@ impl Hub {
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("bb-add-key", "Add deploy key", add)),
+                    .child(widgets::go_btn("bb-add-key", "添加部署密钥", add)),
             )
             .child(list)
             .into_any_element()
@@ -487,9 +487,9 @@ impl Hub {
         let toggle = Req::rest("PUT", config_path.clone())
             .body(json!({ "enabled": !enabled.unwrap_or(false) }))
             .ok(if enabled == Some(true) {
-                "Pipelines turned off"
+                "流水线已关闭"
             } else {
-                "Pipelines turned on"
+                "流水线已开启"
             })
             .inval(config_path)
             .act();
@@ -507,23 +507,23 @@ impl Hub {
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("{b}/{}", enc(&v.s("uuid"))))
-                        .ok("Variable deleted")
+                        .ok("变量已删除")
                         .inval(b.clone())
                         .act(),
                 )
         })
-        .empty("No repository variables.");
-        let add = FormSpec::new("Add variable")
-            .submit("Add variable")
+        .empty("没有仓库变量。");
+        let add = FormSpec::new("添加变量")
+            .submit("添加变量")
             .field(Field::text("key", "Name").required())
             .field(Field::multiline("value", "Value").required())
             .field(Field::bool(
-                "secured",
-                "Secured: hidden in logs and here",
+                "安全",
+                "加密：在日志和此处均隐藏",
                 true,
             ))
             .rest("POST", base.clone())
-            .ok("Variable added")
+            .ok("已添加变量")
             .inval(base)
             .act();
         let list = self.list(&spec, cx);
@@ -531,15 +531,15 @@ impl Hub {
             .gap_3()
             .child(widgets::card().child(widgets::setting_row(
                 "Pipelines",
-                "Run the steps in bitbucket-pipelines.yml on pushes and pull requests.",
+                "在推送和拉取请求时运行 bitbucket-pipelines.yml 中的步骤。",
                 widgets::switch("bb-pipelines-on", enabled.unwrap_or(false), toggle),
                 true,
             )))
             .child(
                 widgets::row()
-                    .child(widgets::h3("Repository variables"))
+                    .child(widgets::h3("仓库变量"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("bb-add-variable", "Add variable", add)),
+                    .child(widgets::go_btn("bb-add-variable", "添加变量", add)),
             )
             .child(list)
             .into_any_element()

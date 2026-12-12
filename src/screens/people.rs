@@ -31,7 +31,7 @@ const PROFILE: &str = "query($l: String!) {
 }";
 
 fn gists_spec(path: String) -> ListSpec {
-    ListSpec::new(path, super::gists::gist_row).empty("No gists.")
+    ListSpec::new(path, super::gists::gist_row).empty("无代码片段。")
 }
 
 impl Hub {
@@ -62,19 +62,19 @@ impl Hub {
         };
         let follow = match following {
             Some(true) => widgets::btn(
-                "follow",
+                "关注",
                 "Unfollow",
                 Req::rest("DELETE", format!("/user/following/{login}"))
-                    .ok(format!("Unfollowed {login}"))
+                    .ok(format!("已取消关注 {login}"))
                     .inval("/user/following")
                     .inval(format!("/users/{login}"))
                     .act(),
             ),
             _ => widgets::primary(
-                "follow",
+                "关注",
                 "Follow",
                 Req::rest("PUT", format!("/user/following/{login}"))
-                    .ok(format!("Following {login}"))
+                    .ok(format!("正在关注 {login}"))
                     .inval("/user/following")
                     .inval(format!("/users/{login}"))
                     .act(),
@@ -89,7 +89,7 @@ impl Hub {
                     .ok("Blocked")
                     .inval("/user/blocks")
                     .act()
-                    .confirm(format!("Block {login}?"), "They won't be able to follow you, open issues on your repositories or comment on your content.", "Block"),
+                    .confirm(format!("屏蔽 {login}？"), "他们将无法关注你、在你的仓库中创建议题，或评论你的内容。", "Block"),
             )),
             None => None,
         };
@@ -115,7 +115,7 @@ impl Hub {
             });
         info = if is_me {
             info.child(
-                widgets::btn("edit-profile", "Edit profile", Act::Go(Route::Settings)).w_full(),
+                widgets::btn("edit-profile", "编辑个人资料", Act::Go(Route::Settings)).w_full(),
             )
         } else {
             info.child(follow.w_full())
@@ -162,7 +162,7 @@ impl Hub {
                 ))
             })
             .child(widgets::faint(format!(
-                "Joined {}",
+                "加入于 {}",
                 time::date(&user.s("created_at"))
             )));
         if let Some(orgs) = self
@@ -196,13 +196,13 @@ impl Hub {
             .children(block)
             .when(!gitlab, |d| {
                 d.child(widgets::btn(
-                    "sponsor",
+                    "赞助",
                     "Sponsor",
                     Act::Url(format!("{}/sponsors/{login}", crate::api::WEB)),
                 ))
                 .child(widgets::btn(
-                    "report",
-                    "Report abuse",
+                    "报告",
+                    "举报滥用",
                     Act::Url(format!(
                         "{}/contact/report-abuse?report={login}",
                         crate::api::WEB
@@ -213,7 +213,7 @@ impl Hub {
         let tab_key = format!("user.tab:{login}");
         let tab = self.choice(&tab_key, "overview");
         let tabs = widgets::tabs(
-            "user",
+            "用户",
             vec![
                 widgets::TabItem::new(
                     "Overview",
@@ -223,34 +223,34 @@ impl Hub {
                 ),
                 widgets::TabItem::new(
                     crate::forge::repos_title(),
-                    "repo",
+                    "仓库",
                     tab == "repos",
                     Act::choose(&tab_key, "repos"),
                 )
                 .count((!gitlab).then(|| user.i("public_repos"))),
                 widgets::TabItem::new(
                     "Stars",
-                    "star",
+                    "星标",
                     tab == "stars",
                     Act::choose(&tab_key, "stars"),
                 ),
                 widgets::TabItem::new(
                     crate::forge::gists_title(),
-                    "gist",
+                    "代码片段",
                     tab == "gists",
                     Act::choose(&tab_key, "gists"),
                 )
                 .count((!gitlab).then(|| user.i("public_gists"))),
                 widgets::TabItem::new(
                     "Followers",
-                    "people",
+                    "人员",
                     tab == "followers",
                     Act::choose(&tab_key, "followers"),
                 )
                 .count(Some(user.i("followers"))),
                 widgets::TabItem::new(
                     "Following",
-                    "people",
+                    "人员",
                     tab == "following",
                     Act::choose(&tab_key, "following"),
                 )
@@ -260,12 +260,12 @@ impl Hub {
         let body = match tab.as_str() {
             "repos" => {
                 let spec = ListSpec::new(format!("/users/{login}/repos?sort=pushed"), repo_row)
-                    .empty("No public repositories.");
+                    .empty("没有公开仓库。");
                 self.list(&spec, cx)
             }
             "stars" => {
                 let spec = ListSpec::new(format!("/users/{login}/starred"), repo_row)
-                    .empty("No stars yet.");
+                    .empty("还没有星标。");
                 self.list(&spec, cx)
             }
             "gists" => {
@@ -274,13 +274,13 @@ impl Hub {
             }
             "followers" => {
                 let spec = ListSpec::new(format!("/users/{login}/followers"), user_row)
-                    .empty("No followers yet.")
+                    .empty("还没有关注者。")
                     .people();
                 self.list(&spec, cx)
             }
             "following" => {
                 let spec = ListSpec::new(format!("/users/{login}/following"), user_row)
-                    .empty("Not following anyone.")
+                    .empty("未关注任何人。")
                     .people();
                 self.list(&spec, cx)
             }
@@ -393,7 +393,7 @@ impl Hub {
                                 .bg(rgb(fill))
                                 .tooltip(crate::ui::tip(
                                     format!(
-                                        "{n} contributions on {}",
+                                        "在 {} 上有 {n} 次贡献",
                                         time::date(&format!("{}T00:00:00Z", day.s("date")))
                                     ),
                                     None,
@@ -404,7 +404,7 @@ impl Hub {
                 }
                 col = col
                     .child(widgets::h3(format!(
-                        "{} contributions in the last year",
+                        "过去一年 {} 次贡献",
                         calendar.i("totalContributions")
                     )))
                     .child(
@@ -419,7 +419,7 @@ impl Hub {
             }
         }
         let activity = self.activity_timeline(login, cx);
-        col.child(widgets::h3("Recent activity"))
+        col.child(widgets::h3("最近活动"))
             .child(activity)
             .into_any_element()
     }
@@ -441,7 +441,7 @@ impl Hub {
                 widgets::loading()
             } else {
                 widgets::card()
-                    .child(widgets::empty("No recent public activity."))
+                    .child(widgets::empty("没有最近的公开活动。"))
                     .into_any_element()
             };
         }
@@ -570,7 +570,7 @@ impl Hub {
             let id = spec.id.clone();
             timeline = timeline.child(div().flex().justify_center().pt_3().child(widgets::btn(
                 "activity-more",
-                "Show older activity",
+                "显示更早的活动",
                 Act::run(move |hub, _, cx| {
                     let next = hub.page(&id) + 1;
                     hub.pages.insert(id.clone(), next);
@@ -612,15 +612,15 @@ impl Hub {
         if admin {
             names.extend([
                 ("invites", "Invitations", "mail"),
-                ("outside", "Outside collaborators", "person"),
+                ("outside", "外部协作者", "person"),
                 ("hooks", "Webhooks", "webhook"),
                 ("variables", "Variables", "code"),
                 ("secrets", "Secrets", "lock"),
-                ("blocked", "Blocked users", "x-circle"),
+                ("blocked", "已屏蔽用户", "x-circle"),
             ]);
         }
         let tabs = widgets::tabs(
-            "org",
+            "组织",
             names
                 .iter()
                 .map(|(v, l, i)| widgets::TabItem::new(*l, i, tab == *v, Act::choose(&tab_key, *v)))
@@ -629,16 +629,16 @@ impl Hub {
         let o = login.to_string();
         let body = match tab.as_str() {
             "people" => {
-                let invite = FormSpec::new(format!("Invite a member to {login}"))
-                    .submit("Send invitation")
-                    .field(Field::text("who", "Login or email").required())
+                let invite = FormSpec::new(format!("邀请成员加入 {login}"))
+                    .submit("发送邀请")
+                    .field(Field::text("who", "登录名或邮箱").required())
                     .field(Field::choice(
-                        "role",
+                        "角色",
                         "Role",
                         &[
                             ("direct_member", "Member"),
                             ("admin", "Owner"),
-                            ("billing_manager", "Billing manager"),
+                            ("billing_manager", "账单管理员"),
                         ],
                     ))
                     .build_with({
@@ -656,7 +656,7 @@ impl Hub {
                                 };
                                 client.json("POST", &format!("/orgs/{o}/invitations"), Some(&body))
                             })
-                            .ok("Invitation sent")
+                            .ok("邀请已发送")
                             .inval(inval)
                             .act())
                         }
@@ -669,27 +669,27 @@ impl Hub {
                     if admin {
                         row = row
                             .action(
-                                "Change role…",
-                                FormSpec::new(format!("Role for {user}"))
+                                "更改角色…",
+                                FormSpec::new(format!("{user} 的角色"))
                                     .field(Field::choice(
-                                        "role",
+                                        "角色",
                                         "Role",
                                         &[("member", "Member"), ("admin", "Owner")],
                                     ))
                                     .rest("PUT", format!("/orgs/{o}/memberships/{user}"))
-                                    .ok("Role changed")
+                                    .ok("角色已更改")
                                     .inval(format!("/orgs/{o}/members"))
                                     .act(),
                             )
                             .danger(
-                                "Remove from organization",
+                                "从组织移除",
                                 Req::rest("DELETE", format!("/orgs/{o}/members/{user}"))
-                                    .ok("Member removed")
+                                    .ok("已移除成员")
                                     .inval(format!("/orgs/{o}/members"))
                                     .act()
                                     .confirm(
-                                        format!("Remove {user}?"),
-                                        "They lose access to the organization's repositories.",
+                                        format!("移除 {user}？"),
+                                        "他们将失去对该组织仓库的访问权限。",
                                         "Remove",
                                     ),
                             );
@@ -697,21 +697,21 @@ impl Hub {
                     if user == me2 {
                         row = row
                             .action(
-                                "Make membership public",
+                                "公开成员身份",
                                 Req::rest("PUT", format!("/orgs/{o}/public_members/{user}"))
-                                    .ok("Membership is public")
+                                    .ok("成员身份已公开")
                                     .act(),
                             )
                             .action(
-                                "Make membership private",
+                                "设为私有成员身份",
                                 Req::rest("DELETE", format!("/orgs/{o}/public_members/{user}"))
-                                    .ok("Membership is private")
+                                    .ok("成员身份已设为私有")
                                     .act(),
                             );
                     }
                     row
                 })
-                .empty("No members you can see.")
+                .empty("暂无可见成员。")
                 .people();
                 let list = self.list(&spec, cx);
                 widgets::col()
@@ -720,19 +720,19 @@ impl Hub {
                         d.child(
                             widgets::row()
                                 .child(widgets::spacer())
-                                .child(widgets::go_btn("invite-member", "Invite member", invite)),
+                                .child(widgets::go_btn("invite-member", "邀请成员", invite)),
                         )
                     })
                     .child(list)
                     .into_any_element()
             }
             "teams" => {
-                let create = FormSpec::new("Create a team")
-                    .submit("Create team")
-                    .field(Field::text("name", "Team name").required())
+                let create = FormSpec::new("创建团队")
+                    .submit("创建团队")
+                    .field(Field::text("name", "团队名称").required())
                     .field(Field::text("description", "Description"))
                     .field(Field::choice(
-                        "privacy",
+                        "隐私",
                         "Visibility",
                         &[("closed", "Visible"), ("secret", "Secret")],
                     ))
@@ -745,7 +745,7 @@ impl Hub {
                         ],
                     ))
                     .rest("POST", format!("/orgs/{login}/teams"))
-                    .ok("Team created")
+                    .ok("团队已创建")
                     .inval(format!("/orgs/{login}/teams"))
                     .act();
                 let spec = ListSpec::new(format!("/orgs/{login}/teams"), move |t| {
@@ -758,14 +758,14 @@ impl Hub {
                             slug,
                         }))
                 })
-                .empty("No teams.");
+                .empty("没有团队。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("new-team", "New team", create)),
+                            .child(widgets::go_btn("new-team", "新建团队", create)),
                     )
                     .child(list)
                     .into_any_element()
@@ -786,14 +786,14 @@ impl Hub {
                         i.s("inviter.login")
                     ))
                     .danger(
-                        "Cancel invitation",
+                        "取消邀请",
                         Req::rest("DELETE", format!("/orgs/{o}/invitations/{}", i.i("id")))
-                            .ok("Invitation cancelled")
+                            .ok("邀请已取消")
                             .inval(format!("/orgs/{o}/invitations"))
                             .act(),
                     )
                 })
-                .empty("No pending invitations.");
+                .empty("暂无待处理的邀请。");
                 self.list(&spec, cx)
             }
             "outside" => {
@@ -802,9 +802,9 @@ impl Hub {
                         let user = u.s("login");
                         user_row(u)
                             .action(
-                                "Convert to member",
+                                "转为成员",
                                 Req::rest("PUT", format!("/orgs/{o}/outside_collaborators/{user}"))
-                                    .ok("Converted to member")
+                                    .ok("已转为成员")
                                     .inval(format!("/orgs/{o}"))
                                     .act(),
                             )
@@ -819,7 +819,7 @@ impl Hub {
                                 .act(),
                             )
                     })
-                    .empty("No outside collaborators.")
+                    .empty("没有外部协作者。")
                     .people();
                 self.list(&spec, cx)
             }
@@ -828,7 +828,7 @@ impl Hub {
             "secrets" => {
                 let base = format!("/orgs/{login}/actions/secrets");
                 let add = super::repo_extra::secret_form(
-                    "New organization secret",
+                    "新建组织密钥",
                     format!("{base}/public-key"),
                     base.clone(),
                     base.clone(),
@@ -840,36 +840,36 @@ impl Hub {
                     Row::new(name.clone())
                         .icon("lock", widgets::gray())
                         .meta(format!(
-                            "{} repositories  ·  updated {}",
+                            "{} 个仓库  ·  更新于 {}",
                             s.s("visibility"),
                             time::ago(&s.s("updated_at"))
                         ))
                         .danger(
                             "Delete",
                             Req::rest("DELETE", format!("{b}/{name}"))
-                                .ok("Secret deleted")
+                                .ok("密钥已删除")
                                 .inval(b.clone())
                                 .act(),
                         )
                 })
                 .items("secrets")
-                .empty("No organization secrets.");
+                .empty("没有组织密钥。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::faint(
-                                "New organization secrets are available to private repositories.",
+                                "新建的组织密钥对私有仓库可用。",
                             ))
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("org-secret", "New secret", add)),
+                            .child(widgets::go_btn("org-secret", "新建密钥", add)),
                     )
                     .child(list)
                     .into_any_element()
             }
             "blocked" => {
-                let block = FormSpec::new("Block a user")
+                let block = FormSpec::new("屏蔽用户")
                     .field(Field::text("login", "Login").required())
                     .build_with({
                         let o = o.clone();
@@ -878,7 +878,7 @@ impl Hub {
                                 "PUT",
                                 format!("/orgs/{o}/blocks/{}", v.s("login").trim()),
                             )
-                            .ok("User blocked")
+                            .ok("用户已屏蔽")
                             .inval(format!("/orgs/{o}/blocks"))
                             .act())
                         }
@@ -893,7 +893,7 @@ impl Hub {
                             .act(),
                     )
                 })
-                .empty("No blocked users.")
+                .empty("没有已屏蔽的用户。")
                 .people();
                 let list = self.list(&spec, cx);
                 widgets::col()
@@ -901,21 +901,21 @@ impl Hub {
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::danger("block-user", "Block user", block)),
+                            .child(widgets::danger("block-user", "屏蔽用户", block)),
                     )
                     .child(list)
                     .into_any_element()
             }
             _ => {
                 let spec = ListSpec::new(format!("/orgs/{login}/repos?sort=pushed"), repo_row)
-                    .empty("No repositories.");
+                    .empty("暂无仓库。");
                 self.list(&spec, cx)
             }
         };
-        let settings = FormSpec::new(format!("{login} settings"))
+        let settings = FormSpec::new(format!("{login} 设置"))
             .width(600.0)
             .field(
-                Field::text("name", "Display name")
+                Field::text("name", "显示名称")
                     .value(org.s("name"))
                     .keep_empty(),
             )
@@ -925,7 +925,7 @@ impl Hub {
                     .keep_empty(),
             )
             .field(
-                Field::text("email", "Public email")
+                Field::text("email", "公开电子邮件")
                     .value(org.s("email"))
                     .keep_empty(),
             )
@@ -935,32 +935,32 @@ impl Hub {
                     .value(org.s("location"))
                     .keep_empty(),
             )
-            .field(Field::text("billing_email", "Billing email").value(org.s("billing_email")))
+            .field(Field::text("billing_email", "账单邮箱").value(org.s("billing_email")))
             .field(
                 Field::choice(
                     "default_repository_permission",
-                    "Base permission",
+                    "基础权限",
                     &[
                         ("read", "Read"),
                         ("write", "Write"),
                         ("admin", "Admin"),
-                        ("none", "No permission"),
+                        ("none", "无权限"),
                     ],
                 )
                 .value(org.s("default_repository_permission")),
             )
             .field(Field::bool(
                 "members_can_create_repositories",
-                "Members can create repositories",
+                "成员可创建仓库",
                 org.b("members_can_create_repositories"),
             ))
             .field(Field::bool(
                 "web_commit_signoff_required",
-                "Require sign off on web commits",
+                "要求网页提交附签署确认",
                 org.b("web_commit_signoff_required"),
             ))
             .rest("PATCH", format!("/orgs/{login}"))
-            .ok("Organization saved")
+            .ok("组织已保存")
             .inval(format!("/orgs/{login}"))
             .act();
         widgets::page()
@@ -1000,7 +1000,7 @@ impl Hub {
                                         )
                                     })
                                     .child(widgets::dim(format!(
-                                        "{} public repositories  ·  {} followers",
+                                        "{} 个公开仓库  ·  {} 位关注者",
                                         org.i("public_repos"),
                                         org.i("followers")
                                     ))),
@@ -1009,7 +1009,7 @@ impl Hub {
                     .when(member || admin, |d| {
                         d.child(widgets::go_btn(
                             "org-new-repo",
-                            "New repository",
+                            "新建仓库",
                             Act::Go(Route::NewRepo {
                                 owner: Some(login.to_string()),
                             }),
@@ -1047,10 +1047,10 @@ impl Hub {
         let b = base.clone();
         let body = match tab.as_str() {
             "repos" => {
-                let add = FormSpec::new("Add a repository")
-                    .field(Field::text("repo", "Repository (owner/name)").required())
+                let add = FormSpec::new("添加仓库")
+                    .field(Field::text("repo", "仓库（owner/name）").required())
                     .field(Field::choice(
-                        "permission",
+                        "权限",
                         "Role",
                         &[
                             ("pull", "Read"),
@@ -1066,7 +1066,7 @@ impl Hub {
                             Ok(
                                 Req::rest("PUT", format!("{b}/repos/{}", v.s("repo").trim()))
                                     .body(json!({ "permission": v.s("permission") }))
-                                    .ok("Repository added")
+                                    .ok("仓库已添加")
                                     .inval(format!("{b}/repos"))
                                     .act(),
                             )
@@ -1076,21 +1076,21 @@ impl Hub {
                 let spec = ListSpec::new(format!("{base}/repos"), move |r| {
                     let full = r.s("full_name");
                     repo_row(r).danger(
-                        "Remove from team",
+                        "从团队移除",
                         Req::rest("DELETE", format!("{b}/repos/{full}"))
-                            .ok("Repository removed")
+                            .ok("仓库已移除")
                             .inval(format!("{b}/repos"))
                             .act(),
                     )
                 })
-                .empty("This team has no repositories.");
+                .empty("此团队没有仓库。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("team-add-repo", "Add repository", add)),
+                            .child(widgets::go_btn("team-add-repo", "添加仓库", add)),
                     )
                     .child(list)
                     .into_any_element()
@@ -1106,15 +1106,15 @@ impl Hub {
                             slug: t.s("slug"),
                         }))
                 })
-                .empty("No child teams.");
+                .empty("没有子团队。");
                 self.list(&spec, cx)
             }
             _ => {
                 let add =
-                    FormSpec::new("Add a member")
+                    FormSpec::new("添加成员")
                         .field(Field::text("login", "Login").required())
                         .field(Field::choice(
-                            "role",
+                            "角色",
                             "Role",
                             &[("member", "Member"), ("maintainer", "Maintainer")],
                         ))
@@ -1126,7 +1126,7 @@ impl Hub {
                                     format!("{b}/memberships/{}", v.s("login").trim()),
                                 )
                                 .body(json!({ "role": v.s("role") }))
-                                .ok("Member added")
+                                .ok("已添加成员")
                                 .inval(format!("{b}/members"))
                                 .act())
                             }
@@ -1135,14 +1135,14 @@ impl Hub {
                 let spec = ListSpec::new(format!("{base}/members"), move |u| {
                     let login = u.s("login");
                     user_row(u).danger(
-                        "Remove from team",
+                        "从团队移除",
                         Req::rest("DELETE", format!("{b}/memberships/{login}"))
-                            .ok("Member removed")
+                            .ok("已移除成员")
                             .inval(format!("{b}/members"))
                             .act(),
                     )
                 })
-                .empty("No members.")
+                .empty("没有成员。")
                 .people();
                 let list = self.list(&spec, cx);
                 widgets::col()
@@ -1150,13 +1150,13 @@ impl Hub {
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("team-add-member", "Add member", add)),
+                            .child(widgets::go_btn("team-add-member", "添加成员", add)),
                     )
                     .child(list)
                     .into_any_element()
             }
         };
-        let edit = FormSpec::new("Edit team")
+        let edit = FormSpec::new("编辑团队")
             .field(Field::text("name", "Name").value(team.s("name")).required())
             .field(
                 Field::text("description", "Description")
@@ -1165,19 +1165,19 @@ impl Hub {
             )
             .field(
                 Field::choice(
-                    "privacy",
+                    "隐私",
                     "Visibility",
                     &[("closed", "Visible"), ("secret", "Secret")],
                 )
                 .value(team.s("privacy")),
             )
             .rest("PATCH", base.clone())
-            .ok("Team saved")
+            .ok("团队已保存")
             .inval(base.clone())
             .act();
         let org_back = org.to_string();
         let delete = Req::rest("DELETE", base.clone())
-            .ok("Team deleted")
+            .ok("团队已删除")
             .inval(format!("/orgs/{org}/teams"))
             .then(move |hub, _, cx| {
                 hub.go(
@@ -1189,9 +1189,9 @@ impl Hub {
             })
             .act()
             .confirm(
-                "Delete this team?",
-                "Members lose the access the team granted them.",
-                "Delete team",
+                "删除此团队？",
+                "成员将失去团队授予的访问权限。",
+                "删除团队",
             );
         widgets::page()
             .child(
@@ -1207,25 +1207,25 @@ impl Hub {
                 d.child(widgets::dim(team.s("description")))
             })
             .child(widgets::tabs(
-                "team",
+                "团队",
                 vec![
                     widgets::TabItem::new(
                         "Members",
-                        "person",
+                        "人员",
                         tab == "members",
                         Act::choose(&tab_key, "members"),
                     )
                     .count(Some(team.i("members_count"))),
                     widgets::TabItem::new(
                         "Repositories",
-                        "repo",
+                        "仓库",
                         tab == "repos",
                         Act::choose(&tab_key, "repos"),
                     )
                     .count(Some(team.i("repos_count"))),
                     widgets::TabItem::new(
-                        "Child teams",
-                        "people",
+                        "子团队",
+                        "人员",
                         tab == "children",
                         Act::choose(&tab_key, "children"),
                     ),

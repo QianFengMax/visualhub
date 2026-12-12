@@ -28,7 +28,7 @@ impl Hub {
             ("general", "General"),
             ("access", "Access"),
             ("hooks", "Webhooks"),
-            ("keys", "Deploy keys"),
+            ("keys", "部署密钥"),
         ];
         let chips = widgets::chips(
             names
@@ -54,7 +54,7 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::btn(
                         "dc-settings-site",
-                        "Branch permissions and more on the site",
+                        "分支权限等更多设置在站点上",
                         Act::Url(site),
                     )),
             )
@@ -65,7 +65,7 @@ impl Hub {
     fn dc_general(&mut self, repo: &str, info: &Value) -> AnyElement {
         let p = palette();
         let api = format!("/repos/{repo}");
-        let edit = FormSpec::new("Repository details")
+        let edit = FormSpec::new("仓库详情")
             .width(640.0)
             .field(
                 Field::text("description", "Description")
@@ -73,17 +73,17 @@ impl Hub {
                     .keep_empty(),
             )
             .field(Field::bool("private", "Private", info.b("private")))
-            .field(Field::text("default_branch", "Default branch").value(info.s("default_branch")))
+            .field(Field::text("default_branch", "默认分支").value(info.s("default_branch")))
             .rest("PATCH", api.clone())
-            .ok("Settings saved")
+            .ok("设置已保存")
             .inval(api.clone())
             .act();
-        let rename = FormSpec::new("Rename repository")
+        let rename = FormSpec::new("重命名仓库")
             .danger()
-            .note("Its address changes with its name; clones need their remote updated.")
+            .note("地址会随名称改变；克隆需更新其远程地址。")
             .field(Field::text("name", "Name").value(info.s("name")).required())
             .rest("PATCH", api.clone())
-            .ok("Repository renamed")
+            .ok("仓库已重命名")
             .then(|hub, value, cx| {
                 hub.go(
                     Route::Repo {
@@ -94,19 +94,19 @@ impl Hub {
                 )
             })
             .act();
-        let delete = FormSpec::new(format!("Delete {repo}"))
-            .submit("Delete repository")
+        let delete = FormSpec::new(format!("删除 {repo}"))
+            .submit("删除仓库")
             .danger()
-            .note("This deletes the repository with its pull requests.")
-            .field(Field::text("confirm", format!("Type “{repo}” to confirm").as_str()).required())
+            .note("这将删除该仓库及其拉取请求。")
+            .field(Field::text("confirm", format!("输入“{repo}”以确认").as_str()).required())
             .build_with({
                 let (repo, api) = (repo.to_string(), api.clone());
                 move |v| {
                     if v.s("confirm").trim() != repo {
-                        return Err("The name does not match.".into());
+                        return Err("名称不匹配。".into());
                     }
                     Ok(Req::rest("DELETE", api.clone())
-                        .ok("Repository deleted")
+                        .ok("仓库已删除")
                         .inval("/user/repos")
                         .then(|hub, _, cx| hub.go(Route::Repos, cx))
                         .act())
@@ -142,22 +142,22 @@ impl Hub {
                     )))
                     .child(div().child(widgets::primary(
                         "dc-edit-settings",
-                        "Edit settings",
+                        "编辑设置",
                         edit,
                     ))),
             )
-            .child(widgets::h2("Danger zone"))
+            .child(widgets::h2("危险区域"))
             .child(
                 widgets::card()
                     .border_color(rgb(widgets::red()))
                     .child(row(
                         "Rename",
-                        "Change the repository's name, and with it its address.",
+                        "修改仓库名称，其地址也会随之改变。",
                         widgets::danger("dc-rename", "Rename…", rename).into_any_element(),
                     ))
                     .child(row(
-                        "Delete this repository",
-                        "There's no going back.",
+                        "删除此仓库",
+                        "此操作不可撤销。",
                         widgets::danger("dc-delete", "Delete…", delete).into_any_element(),
                     )),
             )
@@ -178,39 +178,39 @@ impl Hub {
             let path = format!("{b}/{}", enc(&login));
             Row::new(name.clone())
                 .avatar(u.s("avatar_url"))
-                .meta(format!("{login}  ·  {} access", u.s("role_name")))
+                .meta(format!("{login}  ·  {} 权限", u.s("role_name")))
                 .action(
-                    "Change permission…",
-                    FormSpec::new(format!("Access for {name}"))
+                    "更改权限…",
+                    FormSpec::new(format!("{name} 的访问权限"))
                         .field(Field::choice("permission", "Permission", &PERMISSIONS))
                         .rest("PUT", path.clone())
-                        .ok("Permission changed")
+                        .ok("权限已更改")
                         .inval(b.clone())
                         .act(),
                 )
                 .danger(
                     "Remove",
                     Req::rest("DELETE", path)
-                        .ok("Access removed")
+                        .ok("已移除访问权限")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            format!("Remove {name}?"),
-                            "They keep whatever access their project and groups give them.",
+                            format!("移除 {name}？"),
+                            "他们仍保留其项目和群组所赋予的访问权限。",
                             "Remove",
                         ),
                 )
         })
-        .empty("No one has access granted on this repository itself.");
-        let add = FormSpec::new("Give someone access")
-            .submit("Give access")
+        .empty("尚无人直接获得此仓库的访问权限。");
+        let add = FormSpec::new("授予某人访问权限")
+            .submit("授予访问权限")
             .field(Field::text("login", "Username").required())
             .field(Field::choice("permission", "Permission", &PERMISSIONS).value("push"))
             .build_with(move |v| {
                 Ok(
                     Req::rest("PUT", format!("{base}/{}", enc(v.s("login").trim())))
                         .body(json!({ "permission": v.s("permission") }))
-                        .ok("Access given")
+                        .ok("已授予访问权限")
                         .inval(base.clone())
                         .act(),
                 )
@@ -223,7 +223,7 @@ impl Hub {
                 widgets::row()
                     .child(widgets::h3("People"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("dc-add-access", "Give access", add)),
+                    .child(widgets::go_btn("dc-add-access", "授予访问权限", add)),
             )
             .child(people)
             .into_any_element()
@@ -245,29 +245,29 @@ impl Hub {
                 .action(
                     "Test",
                     Req::rest("POST", format!("{b}/{id}/tests"))
-                        .ok("Test sent")
+                        .ok("测试已发送")
                         .act(),
                 )
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("{b}/{id}"))
-                        .ok("Webhook deleted")
+                        .ok("Webhook 已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete this webhook?",
-                            "It stops hearing about the repository.",
+                            "删除此 Webhook？",
+                            "它将不再接收该仓库的事件。",
                             "Delete",
                         ),
                 )
         })
-        .empty("No webhooks.");
-        let add = FormSpec::new("Add webhook")
-            .field(Field::text("url", "URL").required())
+        .empty("暂无 Webhook。");
+        let add = FormSpec::new("添加 Webhook")
+            .field(Field::text("URL", "URL").required())
             .field(Field::text("secret", "Secret").keep_empty())
             .rest("POST", base.clone())
             .map(|_, v| json!({ "config": { "url": v.s("url"), "secret": v.s("secret") }, "active": true }))
-            .ok("Webhook added")
+            .ok("Webhook 已添加")
             .inval(base.clone())
             .act();
         let list = self.list(&spec, cx);
@@ -275,9 +275,9 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::dim("Pushes, and pull requests opened, changed, merged, declined and commented on."))
+                    .child(widgets::dim("推送，以及拉取请求的打开、变更、合并、拒绝和评论。"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("dc-add-hook", "Add webhook", add)),
+                    .child(widgets::go_btn("dc-add-hook", "添加 Webhook", add)),
             )
             .child(list)
             .into_any_element()
@@ -292,37 +292,37 @@ impl Hub {
                 .meta(format!(
                     "{}  ·  {}",
                     if k.b("read_only") {
-                        "read"
+                        "读取"
                     } else {
-                        "read and write"
+                        "读写"
                     },
                     crate::json::clip(&k.s("key"), 48)
                 ))
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("{b}/{}", k.i("id")))
-                        .ok("Key deleted")
+                        .ok("密钥已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete this key?",
-                            "Anything using it will lose access.",
+                            "删除此密钥？",
+                            "正在使用它的对象将失去访问权限。",
                             "Delete",
                         ),
                 )
         })
-        .empty("No deploy keys.");
-        let add = FormSpec::new("Add deploy key")
+        .empty("暂无部署密钥。");
+        let add = FormSpec::new("添加部署密钥")
             .field(Field::text("title", "Title").required())
             .field(
                 Field::multiline("key", "Key")
                     .required()
-                    .hint("Begins with ssh-ed25519, ssh-rsa or ecdsa-sha2-…"),
+                    .hint("以 ssh-ed25519、ssh-rsa 或 ecdsa-sha2-… 开头"),
             )
-            .field(Field::bool("write", "Allow pushes", false))
+            .field(Field::bool("write", "允许推送", false))
             .rest("POST", base.clone())
             .map(|_, v| json!({ "title": v.s("title"), "key": v.s("key"), "read_only": !v.b("write") }))
-            .ok("Key added")
+            .ok("密钥已添加")
             .inval(base.clone())
             .act();
         let list = self.list(&spec, cx);
@@ -331,7 +331,7 @@ impl Hub {
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("dc-add-key", "Add deploy key", add)),
+                    .child(widgets::go_btn("dc-add-key", "添加部署密钥", add)),
             )
             .child(list)
             .into_any_element()

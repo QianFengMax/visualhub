@@ -194,7 +194,7 @@ pub fn grp(group: &str) -> String {
 pub fn missing(what: &str) -> anyhow::Error {
     anyhow::Error::new(Status {
         code: 404,
-        message: format!("GitLab has no {what}."),
+        message: format!("GitLab 没有 {what}。"),
     })
 }
 
@@ -259,7 +259,7 @@ pub fn user_by_login(c: &Client, login: &str) -> Result<Value> {
             found.list("").first().cloned().ok_or_else(|| {
                 anyhow::Error::new(Status {
                     code: 404,
-                    message: format!("No GitLab user is called {login}."),
+                    message: format!("没有名为 {login} 的 GitLab 用户。"),
                 })
             })
         })
@@ -351,9 +351,9 @@ pub fn rest(c: &Client, method: &str, path: &str, body: Option<&Value>) -> Resul
         }
         ["rate_limit"] => Ok(json!({})),
         ["notifications", ..] => Err(missing(
-            "notifications inbox (its to-do list has its own page)",
+            "通知收件箱（其待办列表有独立页面）",
         )),
-        _ => Err(missing(&format!("equivalent of {}", ask.parts.join("/")))),
+        _ => Err(missing(&format!("等同于 {}", ask.parts.join("/")))),
     }
 }
 

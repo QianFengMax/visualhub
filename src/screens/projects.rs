@@ -114,17 +114,17 @@ impl Hub {
             owners.push((org.s("id"), org.s("login")));
         }
         let names: Vec<String> = owners.iter().map(|o| o.1.clone()).collect();
-        let create = FormSpec::new("New project")
-            .submit("Create project")
+        let create = FormSpec::new("新建项目")
+            .submit("创建项目")
             .field(Field::pick("owner", "Owner", names))
-            .field(Field::text("title", "Project name").required())
+            .field(Field::text("title", "项目名称").required())
             .build_with(move |v| {
                 let owner = owners.iter().find(|o| o.1 == v.s("owner")).map(|o| o.0.clone()).unwrap_or_default();
                 Ok(Req::gql(
                     "mutation($o: ID!, $t: String!) { createProjectV2(input: {ownerId: $o, title: $t}) { projectV2 { id } } }",
                     json!({ "o": owner, "t": v.s("title") }),
                 )
-                .ok("Project created")
+                .ok("项目已创建")
                 .inval("/projects")
                 .then(|hub, value, cx| hub.go(Route::Project { id: value.s("createProjectV2.projectV2.id") }, cx))
                 .act())
@@ -134,10 +134,10 @@ impl Hub {
             widgets::row()
                 .child(widgets::title("Projects"))
                 .child(widgets::spacer())
-                .child(widgets::go_btn("new-project", "New project", create)),
+                .child(widgets::go_btn("new-project", "新建项目", create)),
         );
         let mut sections: Vec<(String, Vec<Value>)> = vec![(
-            "Your projects".into(),
+            "你的项目".into(),
             data.list("viewer.projectsV2.nodes").to_vec(),
         )];
         for org in data.list("viewer.organizations.nodes") {
@@ -149,7 +149,7 @@ impl Hub {
         for (s, (title, list)) in sections.into_iter().enumerate() {
             let mut card = widgets::card();
             if list.is_empty() {
-                card = card.child(widgets::empty("No projects."));
+                card = card.child(widgets::empty("没有项目。"));
             }
             for (i, p) in list.iter().enumerate() {
                 card = card.child(self.render_row(&format!("proj{s}-{i}"), project_row(p), cx));
@@ -174,7 +174,7 @@ impl Hub {
         let mut card = widgets::card();
         let list = data.list("repository.projectsV2.nodes").to_vec();
         if list.is_empty() {
-            card = card.child(widgets::empty("No projects are linked to this repository."));
+            card = card.child(widgets::empty("没有项目链接到此仓库。"));
         }
         for (i, p) in list.iter().enumerate() {
             card = card.child(self.render_row(&format!("rproj{i}"), project_row(p), cx));
@@ -183,7 +183,7 @@ impl Hub {
             .gap_3()
             .child(widgets::row().child(widgets::spacer()).child(widgets::btn(
                 "all-projects",
-                "All your projects",
+                "你的全部项目",
                 Act::Go(Route::Projects),
             )))
             .child(card)
@@ -218,10 +218,10 @@ impl Hub {
         let view_key = format!("project.view:{id}");
         let view = self.choice(&view_key, if group.is_some() { "board" } else { "table" });
 
-        let edit = FormSpec::new("Project settings")
+        let edit = FormSpec::new("项目设置")
             .width(640.0)
             .field(Field::text("title", "Name").value(project.s("title")).required())
-            .field(Field::text("desc", "Short description").value(project.s("shortDescription")).keep_empty())
+            .field(Field::text("desc", "简短描述").value(project.s("shortDescription")).keep_empty())
             .field(Field::multiline("readme", "README").value(project.s("readme")).keep_empty())
             .field(Field::bool("public", "Public", project.b("public")))
             .gql(
@@ -231,7 +231,7 @@ impl Hub {
                     move |v| json!({ "p": pid, "t": v.s("title"), "d": v.s("desc"), "r": v.s("readme"), "pub": v.b("public") })
                 },
             )
-            .ok("Project saved")
+            .ok("项目已保存")
             .inval(scope.clone())
             .inval("/projects")
             .act();
@@ -240,17 +240,17 @@ impl Hub {
             "mutation($p: ID!, $c: Boolean!) { updateProjectV2(input: {projectId: $p, closed: $c}) { clientMutationId } }",
             json!({ "p": pid, "c": !closed }),
         )
-        .ok(if closed { "Project reopened" } else { "Project closed" })
+        .ok(if closed { "项目已重新打开" } else { "项目已关闭" })
         .inval(scope.clone())
         .inval("/projects")
         .act();
         let delete = Req::gql("mutation($p: ID!) { deleteProjectV2(input: {projectId: $p}) { clientMutationId } }", json!({ "p": pid }))
-            .ok("Project deleted")
+            .ok("项目已删除")
             .inval("/projects")
             .then(|hub, _, cx| hub.go(Route::Projects, cx))
             .act()
-            .confirm("Delete this project?", "Its items, views and fields are removed. Issues and pull requests stay where they are.", "Delete project");
-        let add_draft = FormSpec::new("Add a draft item")
+            .confirm("删除此项目？", "其条目、视图和字段将被移除。议题和拉取请求保留在原处。", "删除项目");
+        let add_draft = FormSpec::new("添加草稿条目")
             .field(Field::text("title", "Title").required())
             .field(Field::multiline("body", "Body"))
             .gql(
@@ -260,11 +260,11 @@ impl Hub {
                     move |v| json!({ "p": pid, "t": v.s("title"), "b": v.s("body") })
                 },
             )
-            .ok("Item added")
+            .ok("条目已添加")
             .inval(scope.clone())
             .act();
-        let add_issue = FormSpec::new("Add an issue or pull request")
-            .field(Field::text("url", "Issue or pull request").required().hint("A github.com URL, or owner/repo#123"))
+        let add_issue = FormSpec::new("添加议题或拉取请求")
+            .field(Field::text("URL", "议题或拉取请求").required().hint("github.com 链接，或 owner/repo#123"))
             .build_with({
                 let (pid, scope) = (pid.clone(), scope.clone());
                 move |v| {
@@ -272,8 +272,8 @@ impl Hub {
                     let (repo, number) = match crate::hub::route_for_url(text.trim()) {
                         Some(Route::Issue { repo, number }) | Some(Route::Pull { repo, number, .. }) => (repo, number),
                         _ => match text.trim().split_once('#') {
-                            Some((r, n)) if r.contains('/') => (r.to_string(), n.parse::<u64>().map_err(|_| "Not a number after #.".to_string())?),
-                            _ => return Err("Use a URL or owner/repo#123.".into()),
+                            Some((r, n)) if r.contains('/') => (r.to_string(), n.parse::<u64>().map_err(|_| "# 后不是数字。".to_string())?),
+                            _ => return Err("请使用链接或 owner/repo#123。".into()),
                         },
                     };
                     let pid = pid.clone();
@@ -284,7 +284,7 @@ impl Hub {
                             json!({ "p": pid, "c": issue.s("node_id") }),
                         )
                     })
-                    .ok("Added to the project")
+                    .ok("已添加到项目")
                     .inval(scope.clone())
                     .act())
                 }
@@ -319,8 +319,8 @@ impl Hub {
                     .child(widgets::title(project.s("title")))
                     .when(closed, |d| d.child(widgets::tag("Closed", widgets::gray())))
                     .child(widgets::spacer())
-                    .child(widgets::btn("add-draft", "Add draft", add_draft))
-                    .child(widgets::btn("add-issue", "Add issue / PR", add_issue))
+                    .child(widgets::btn("add-draft", "添加草稿", add_draft))
+                    .child(widgets::btn("add-issue", "添加议题 / PR", add_issue))
                     .child(widgets::btn("project-settings", "Settings", edit))
                     .child(widgets::btn(
                         "close-project",
@@ -336,7 +336,7 @@ impl Hub {
                 widgets::row()
                     .child(widgets::chips(header_chips))
                     .child(widgets::spacer())
-                    .child(widgets::dim(format!("{} items", items.len()))),
+                    .child(widgets::dim(format!("{} 个条目", items.len()))),
             )
             .child(body)
             .into_any_element()
@@ -360,7 +360,7 @@ impl Hub {
             .collect();
         columns.push((
             String::new(),
-            format!("No {field_name}"),
+            format!("没有 {field_name}"),
             0x8B949E,
             Vec::new(),
         ));
@@ -436,7 +436,7 @@ impl Hub {
     ) -> AnyElement {
         let mut card = widgets::card();
         if items.is_empty() {
-            card = card.child(widgets::empty("This project has no items yet."));
+            card = card.child(widgets::empty("此项目还没有条目。"));
         }
         let field_id = group.map(|g| g.s("id")).unwrap_or_default();
         let options = group
@@ -524,12 +524,12 @@ fn item_menu(
     let mut entries = Vec::new();
     for o in options {
         entries.push(MenuEntry::item(
-            format!("Move to {}", o.s("name")),
+            format!("移至 {}", o.s("name")),
             Req::gql(
                 "mutation($p: ID!, $i: ID!, $f: ID!, $o: String!) { updateProjectV2ItemFieldValue(input: {projectId: $p, itemId: $i, fieldId: $f, value: {singleSelectOptionId: $o}}) { clientMutationId } }",
                 json!({ "p": pid, "i": item_id, "f": field_id, "o": o.s("id") }),
             )
-            .ok(format!("Moved to {}", o.s("name")))
+            .ok(format!("已移至 {}", o.s("name")))
             .inval(scope.to_string())
             .act(),
         ));
@@ -540,15 +540,15 @@ fn item_menu(
     if item.s("type") == "DRAFT_ISSUE" {
         let draft = item.s("content.id");
         entries.push(MenuEntry::item(
-            "Edit draft",
-            FormSpec::new("Edit draft")
+            "编辑草稿",
+            FormSpec::new("编辑草稿")
                 .field(Field::text("title", "Title").value(item.s("content.title")).required())
                 .field(Field::multiline("body", "Body").value(item.s("content.body")).keep_empty())
                 .gql(
                     "mutation($d: ID!, $t: String!, $b: String) { updateProjectV2DraftIssue(input: {draftIssueId: $d, title: $t, body: $b}) { clientMutationId } }",
                     move |v| json!({ "d": draft, "t": v.s("title"), "b": v.s("body") }),
                 )
-                .ok("Draft saved")
+                .ok("草稿已保存")
                 .inval(scope.to_string())
                 .act(),
         ));
@@ -559,17 +559,17 @@ fn item_menu(
             "mutation($p: ID!, $i: ID!) { archiveProjectV2Item(input: {projectId: $p, itemId: $i}) { clientMutationId } }",
             json!({ "p": pid, "i": item_id }),
         )
-        .ok("Item archived")
+        .ok("条目已归档")
         .inval(scope.to_string())
         .act(),
     ));
     entries.push(MenuEntry::item(
-        "Remove from project",
+        "从项目移除",
         Req::gql(
             "mutation($p: ID!, $i: ID!) { deleteProjectV2Item(input: {projectId: $p, itemId: $i}) { deletedItemId } }",
             json!({ "p": pid, "i": item_id }),
         )
-        .ok("Item removed")
+        .ok("条目已移除")
         .inval(scope.to_string())
         .act(),
     ));

@@ -218,7 +218,7 @@ fn file_at(client: &Client, repo: &str, path: &str, sha: &str) -> Result<Option<
 fn tree(client: &Client, repo: &str, commit: &str) -> Result<HashMap<String, (String, String)>> {
     let t = client.get(&format!("/repos/{repo}/git/trees/{commit}?recursive=1"))?;
     if t.b("truncated") {
-        bail!("This repository is too large to merge here; resolve the conflicts on the command line.");
+        bail!("此仓库过大，无法在此合并；请在命令行解决冲突。");
     }
     Ok(t.list("tree")
         .iter()
@@ -246,7 +246,7 @@ pub fn load(client: &Client, repo: &str, number: u64) -> Result<Session> {
         ))?
         .s("merge_base_commit.sha");
     if ancestor.is_empty() {
-        bail!("GitHub couldn't find where the branches parted.");
+        bail!("GitHub 找不到分支分叉的位置。");
     }
     // Whole trees rather than compare's file lists, which stop at 300.
     let (anc, head, base) = (
@@ -420,7 +420,7 @@ fn commit(client: &Client, plan: &Plan) -> Result<String> {
             Some(&json!({ "base_tree": head_tree, "tree": tree })),
         )?
         .s("sha");
-    let message = format!("Merge branch '{}' into {}", plan.base_ref, plan.head_ref);
+    let message = format!("将分支 '{}' 合并到 {}", plan.base_ref, plan.head_ref);
     let commit = client
         .json("POST", &format!("/repos/{}/git/commits", plan.head_repo), Some(&json!({ "message": message, "tree": new_tree, "parents": [plan.head_sha, plan.base_sha] })))?
         .s("sha");
@@ -434,7 +434,7 @@ fn commit(client: &Client, plan: &Plan) -> Result<String> {
             ),
             Some(&json!({ "sha": commit, "force": false })),
         )
-        .map_err(|e| anyhow!("Couldn't move {} to the merge: {e:#}", plan.head_ref))?;
+        .map_err(|e| anyhow!("无法将 {} 移到合并：{e:#}", plan.head_ref))?;
     Ok(commit)
 }
 
@@ -568,7 +568,7 @@ impl Hub {
                     Ok(_) => {
                         hub.conflicts.remove(&key(&repo, number));
                         hub.invalidate(&format!("/repos/{repo}"));
-                        hub.toast("Merge committed — the conflicts are resolved", false, cx);
+                        hub.toast("合并已提交 — 冲突已解决", false, cx);
                         hub.go(
                             Route::Pull {
                                 repo: repo.clone(),
@@ -607,8 +607,8 @@ impl Hub {
             }
             Some(SessionLoad::Loading) => {
                 return widgets::page()
-                    .child(widgets::title("Resolving conflicts"))
-                    .child(widgets::dim("Merging every file both branches changed…"))
+                    .child(widgets::title("正在解决冲突"))
+                    .child(widgets::dim("正在合并两个分支都改动的文件…"))
                     .child(widgets::loading())
                     .into_any_element()
             }
@@ -616,11 +616,11 @@ impl Hub {
                 let e = e.clone();
                 let (r, n) = (repo.to_string(), number);
                 return widgets::page()
-                    .child(widgets::title("Resolving conflicts"))
+                    .child(widgets::title("正在解决冲突"))
                     .child(widgets::error_box(&e))
                     .child(widgets::btn(
                         "conflicts-retry",
-                        "Try again",
+                        "重试",
                         Act::run(move |hub, _, cx| {
                             hub.conflicts.remove(&key(&r, n));
                             cx.notify();
@@ -651,7 +651,7 @@ impl Hub {
                 widgets::col()
                     .flex_1()
                     .gap_1()
-                    .child(widgets::title("Resolving conflicts"))
+                    .child(widgets::title("正在解决冲突"))
                     .child(
                         widgets::row()
                             .gap_1()
@@ -661,16 +661,16 @@ impl Hub {
                             .child(widgets::tag(incoming.clone(), widgets::gray()))
                             .when(auto > 0, |d| {
                                 d.child(widgets::faint(format!(
-                                    "  ·  {auto} more file{} merged cleanly",
+                                    "  ·  另有 {auto} 个文件{}已顺利合并",
                                     if auto == 1 { "" } else { "s" }
                                 )))
                             }),
                     ),
             )
             .child(widgets::faint(if left == 0 {
-                "All conflicts resolved".to_string()
+                "所有冲突已解决".to_string()
             } else {
-                format!("{left} conflict{} left", if left == 1 { "" } else { "s" })
+                format!("剩余 {left} 个冲突{}", if left == 1 { "" } else { "s" })
             }))
             .child(
                 widgets::go_btn(
@@ -678,7 +678,7 @@ impl Hub {
                     if committing {
                         "Committing…"
                     } else {
-                        "Commit merge"
+                        "提交合并"
                     },
                     Act::run(move |hub, _, cx| hub.commit_resolution(&r, n, cx)),
                 )
@@ -743,7 +743,7 @@ impl Hub {
                                         "Resolved".to_string()
                                     } else {
                                         format!(
-                                            "{open} of {total} conflict{} left",
+                                            "剩余 {open} / {total} 个冲突{}",
                                             if *total == 1 { "" } else { "s" }
                                         )
                                     }),
@@ -787,7 +787,7 @@ impl Hub {
             let Some(f) = s.files.get(index) else {
                 return widgets::card()
                     .child(widgets::empty(
-                        "No files with conflicts — commit the merge to finish.",
+                        "没有冲突的文件 — 提交合并即可完成。",
                     ))
                     .into_any_element();
             };
@@ -835,9 +835,9 @@ impl Hub {
                     d.child(widgets::btn(
                         "conflict-edit",
                         if editing {
-                            "Back to choices"
+                            "返回选择"
                         } else {
-                            "Edit file"
+                            "编辑文件"
                         },
                         Act::run({
                             let (r, n) = (repo.to_string(), number);
@@ -868,9 +868,9 @@ impl Hub {
                 widgets::btn(
                     ElementId::Name(format!("bin-{label}").into()),
                     if chosen {
-                        format!("✓ Keep {label}")
+                        format!("✓ 保留 {label}")
                     } else {
-                        format!("Keep {label}")
+                        format!("保留 {label}")
                     },
                     set(Box::new(move |f| f.binary_pick = Some(which))),
                 )
@@ -880,7 +880,7 @@ impl Hub {
                     widgets::col()
                         .p_4()
                         .gap_3()
-                        .child(widgets::dim("This file isn't text the editor can merge. Keep one branch's version whole."))
+                        .child(widgets::dim("此文件不是编辑器可合并的文本。请整份保留一个分支的版本。"))
                         .child(widgets::row().child(pick("current", Pick::Current)).child(pick("incoming", Pick::Incoming))),
                 )
                 .into_any_element();
@@ -902,7 +902,7 @@ impl Hub {
                 .text_size(px(12.0));
             return card
                 .child(div().p_2().child(widgets::faint(format!(
-                    "Remove every {}… / {} / {}… block to resolve this file.",
+                    "删除每个 {}… / {} / {}… 块以解决此文件。",
                     "<".repeat(7),
                     "=".repeat(7),
                     ">".repeat(7)
@@ -956,7 +956,7 @@ impl Hub {
                                     hub.open.insert(fold_key.clone());
                                     cx.notify();
                                 })))
-                                .child(format!("⋯ {} unchanged lines", lines.len() - 6)),
+                                .child(format!("⋯ {} 行未更改", lines.len() - 6)),
                         );
                         for l in &lines[lines.len() - 3..] {
                             body = body.child(line_el(l, None));
@@ -991,7 +991,7 @@ impl Hub {
                                         .child(
                                             crate::ui::Link::new(
                                                 ("accept-current", ci),
-                                                "Accept current change",
+                                                "接受当前更改",
                                             )
                                             .on_click(on(choose(Some(Pick::Current)))),
                                         )
@@ -999,7 +999,7 @@ impl Hub {
                                         .child(
                                             crate::ui::Link::new(
                                                 ("accept-incoming", ci),
-                                                "Accept incoming change",
+                                                "接受传入更改",
                                             )
                                             .on_click(on(choose(Some(Pick::Incoming)))),
                                         )
@@ -1007,13 +1007,13 @@ impl Hub {
                                         .child(
                                             crate::ui::Link::new(
                                                 ("accept-both", ci),
-                                                "Accept both changes",
+                                                "接受两者更改",
                                             )
                                             .on_click(on(choose(Some(Pick::Both)))),
                                         ),
                                 )
                                 .child(line_el(
-                                    &format!("{} {current} (current change)", "<".repeat(7)),
+                                    &format!("{} {current}（当前更改）", "<".repeat(7)),
                                     Some(cur_head),
                                 ));
                             for l in c {
@@ -1024,15 +1024,15 @@ impl Hub {
                                 body = body.child(line_el(l, Some(inc_bg)));
                             }
                             body = body.child(line_el(
-                                &format!("{} {incoming} (incoming change)", ">".repeat(7)),
+                                &format!("{} {incoming}（传入更改）", ">".repeat(7)),
                                 Some(inc_head),
                             ));
                         }
                         Some(which) => {
                             let label = match which {
-                                Pick::Current => "Kept the current change",
-                                Pick::Incoming => "Kept the incoming change",
-                                Pick::Both => "Kept both changes",
+                                Pick::Current => "保留了当前更改",
+                                Pick::Incoming => "保留了传入更改",
+                                Pick::Both => "保留了两者更改",
                             };
                             body = body.child(
                                 widgets::row()
@@ -1155,6 +1155,6 @@ mod tests {
             *pick = Some(Pick::Both);
         }
         assert_eq!(file.unresolved(), 0);
-        assert_eq!(file.text("head", "main"), "a\nB\nX\nc\n");
+        assert_eq!(file.text("头部", "主分支"), "a\nB\nX\nc\n");
     }
 }

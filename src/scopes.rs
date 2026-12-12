@@ -23,26 +23,26 @@ use std::time::Duration;
 /// Every scope the app uses, with what it's for.
 pub const SCOPES: &[(&str, &str)] = &[
     (
-        "repo",
-        "Repositories, issues, pull requests and notifications",
+        "仓库",
+        "仓库、议题、拉取请求与通知",
     ),
-    ("workflow", "Editing Actions workflows"),
-    ("admin:org", "Organizations and teams"),
+    ("workflow", "编辑 Actions 工作流"),
+    ("admin:org", "组织与团队"),
     ("gist", "Gists"),
     (
-        "user",
-        "Profile, emails, blocked users and interaction limits",
+        "用户",
+        "资料、电子邮件、已屏蔽用户与交互限制",
     ),
-    ("delete_repo", "Deleting repositories"),
-    ("admin:public_key", "SSH keys"),
-    ("admin:ssh_signing_key", "SSH signing keys"),
-    ("admin:gpg_key", "GPG keys"),
-    ("admin:repo_hook", "Repository webhooks"),
+    ("delete_repo", "删除仓库"),
+    ("admin:public_key", "SSH 密钥"),
+    ("admin:ssh_signing_key", "SSH 签名密钥"),
+    ("admin:gpg_key", "GPG 密钥"),
+    ("admin:repo_hook", "仓库 Webhook"),
     ("project", "Projects"),
     ("codespace", "Codespaces"),
     ("read:packages", "Packages"),
-    ("delete:packages", "Deleting packages"),
-    ("write:discussion", "Team discussions"),
+    ("delete:packages", "删除软件包"),
+    ("write:discussion", "团队讨论"),
 ];
 
 /// Scopes that a broader one already grants.
@@ -120,7 +120,7 @@ impl ScopeFix {
     /// The device code `gh` asked for, once it has printed it.
     fn code(&self) -> Option<String> {
         self.output.lock().unwrap().iter().find_map(|line| {
-            let (_, rest) = line.split_once("one-time code:")?;
+            let (_, rest) = line.split_once("一次性代码：")?;
             Some(rest.trim().to_string())
         })
     }
@@ -159,7 +159,7 @@ impl Hub {
         command
             .args([
                 "auth",
-                "refresh",
+                "刷新",
                 "--hostname",
                 "github.com",
                 "--scopes",
@@ -189,7 +189,7 @@ impl Hub {
                 fix.output
                     .lock()
                     .unwrap()
-                    .push(format!("Couldn't start gh: {e}"));
+                    .push(format!("无法启动 gh：{e}"));
                 fix.step = Step::Finished { ok: false };
                 cx.notify();
                 return;
@@ -263,7 +263,7 @@ impl Hub {
                 .background_executor()
                 .spawn(async move {
                     let token =
-                        api::gh_cli_token().ok_or_else(|| anyhow::anyhow!("gh has no token"))?;
+                        api::gh_cli_token().ok_or_else(|| anyhow::anyhow!("gh 没有令牌"))?;
                     let client = Client::new(&crate::forge::Account::new(
                         crate::forge::Forge::GitHub,
                         "github.com",
@@ -271,7 +271,7 @@ impl Hub {
                     ));
                     let reply = client.raw("GET", "/user", None, None)?;
                     if reply.status != 200 {
-                        anyhow::bail!("GitHub refused the new token ({}).", reply.status);
+                        anyhow::bail!("GitHub 拒绝了新令牌（{}）。", reply.status);
                     }
                     let me: Value = serde_json::from_str(&reply.body)?;
                     Ok((client, me, reply.scopes.unwrap_or_default()))
@@ -284,7 +284,7 @@ impl Hub {
                         let still = missing(&hub.scopes);
                         if still.is_empty() {
                             hub.scope_fix = None;
-                            hub.toast("GitHub access updated", false, cx);
+                            hub.toast("GitHub 访问权限已更新", false, cx);
                         } else if let Some(fix) = &mut hub.scope_fix {
                             fix.missing = still;
                             fix.step = Step::Ask;
@@ -336,7 +336,7 @@ impl Hub {
              Create a token with everything ticked, then sign out and paste it in."
         };
 
-        let mut modal = crate::ui::Modal::new("More access needed")
+        let mut modal = crate::ui::Modal::new("需要更多访问权限")
             .width(600.0)
             .text_size(px(13.0))
             .p_4()
@@ -359,7 +359,7 @@ impl Hub {
                         m.child(
                             widgets::row()
                                 .gap_3()
-                                .child(widgets::dim("Enter this code on GitHub:"))
+                                .child(widgets::dim("在 GitHub 上输入此代码："))
                                 .child(
                                     div()
                                         .font_family(widgets::MONO)
@@ -370,7 +370,7 @@ impl Hub {
                                 .child(div().flex_1())
                                 .child(widgets::primary(
                                     "copy-open",
-                                    "Copy code and open GitHub",
+                                    "复制代码并打开 GitHub",
                                     copy_open,
                                 )),
                         )
@@ -401,7 +401,7 @@ impl Hub {
                     term = term.child(
                         div()
                             .text_color(rgb(p.text_dim))
-                            .child("Waiting for GitHub…"),
+                            .child("正在等待 GitHub…"),
                     );
                 }
                 modal = modal.child(term);
@@ -409,14 +409,14 @@ impl Hub {
                     modal = modal.child(
                         div()
                             .text_color(rgb(widgets::red()))
-                            .child("gh didn't finish. You can try again, or run the command above in a terminal yourself."),
+                            .child("gh 没有完成。你可以重试，或自己在终端中运行上面的命令。"),
                     );
                 }
             }
         }
 
         let running = matches!(fix.step, Step::Running);
-        let close_label = if running { "Cancel" } else { "Not now" };
+        let close_label = if running { "Cancel" } else { "暂不" };
         modal = modal
             .action(div().flex_1().when(running, |d| {
                 d.child(crate::ui::Spinner::new("scope-busy").size(16.0))
@@ -429,9 +429,9 @@ impl Hub {
         if from_cli {
             if !running {
                 let label = if matches!(fix.step, Step::Ask) {
-                    "Grant access with gh"
+                    "用 gh 授予访问权限"
                 } else {
-                    "Try again"
+                    "重试"
                 };
                 modal = modal.action(
                     Button::new("scope-run", label)
@@ -444,12 +444,12 @@ impl Hub {
             modal = modal
                 .action(widgets::btn(
                     "scope-new-token",
-                    "Create a token",
+                    "创建令牌",
                     Act::Url(new_token_url()),
                 ))
                 .action(widgets::primary(
                     "scope-sign-out",
-                    "Sign out to paste it",
+                    "退出登录后粘贴",
                     Act::run(|hub, _, cx| {
                         hub.scope_fix = None;
                         hub.sign_out(cx);
@@ -474,7 +474,7 @@ pub fn settings_note(hub: &Hub) -> Option<AnyElement> {
             .gap_2()
             .child(widgets::icon_text(
                 "alert",
-                format!("Missing scopes: {}", missing.join(", ")),
+                format!("缺少权限范围：{}", missing.join(", ")),
                 widgets::yellow(),
             ))
             .child(widgets::btn(

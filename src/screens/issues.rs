@@ -24,13 +24,13 @@ use serde_json::{json, Value};
 pub fn new_issue_form(repo: &str) -> Act {
     let repo = repo.to_string();
     let target = repo.clone();
-    FormSpec::new(format!("New issue in {repo}"))
-        .submit("Submit new issue")
+    FormSpec::new(format!("在 {repo} 中新建议题"))
+        .submit("提交新议题")
         .width(640.0)
         .field(Field::text("title", "Title").required())
-        .field(Field::multiline("body", "Description").hint("Markdown is supported."))
+        .field(Field::multiline("body", "Description").hint("支持 Markdown。"))
         .field(Field::dropdown(
-            "labels",
+            "标签",
             "Labels",
             format!("/repos/{repo}/labels?per_page=100"),
             |l| {
@@ -46,21 +46,21 @@ pub fn new_issue_form(repo: &str) -> Act {
             |u| DropOption::new(u.s("login"), u.s("login")).avatar(u.s("avatar_url")),
         ))
         .field(Field::dropdown_one(
-            "milestone",
+            "里程碑",
             "Milestone",
             format!("/repos/{repo}/milestones?state=open&per_page=100"),
-            "No milestone",
+            "无里程碑",
             |m| {
                 let due = if m.has("due_on") {
-                    format!("Due {}", time::date(&m.s("due_on")))
+                    format!("截止 {}", time::date(&m.s("due_on")))
                 } else {
-                    "No due date".to_string()
+                    "无截止日期".to_string()
                 };
                 DropOption::new(m.i("number"), m.s("title")).detail(due)
             },
         ))
         .rest("POST", format!("/repos/{repo}/issues"))
-        .ok("Issue created")
+        .ok("议题已创建")
         .inval(format!("/repos/{repo}/issues"))
         .then(move |hub, value, cx| {
             hub.go(
@@ -84,7 +84,7 @@ pub fn search_spec(query: &str, show_repo: bool) -> ListSpec {
         move |item| issue_row(item, show_repo),
     )
     .items("items")
-    .empty("No results matched.")
+    .empty("没有匹配的结果。")
 }
 
 impl Hub {
@@ -116,8 +116,8 @@ impl Hub {
             ("mentioned", "Mentioned", "mentions:@me"),
         ];
         if kind == "pr" {
-            filters.push(("review", "Review requests", "review-requested:@me"));
-            filters.push(("reviewed", "Reviewed by you", "reviewed-by:@me"));
+            filters.push(("review", "评审请求", "review-requested:@me"));
+            filters.push(("reviewed", "你已评审", "reviewed-by:@me"));
         }
         let qualifier = filters
             .iter()
@@ -218,7 +218,7 @@ impl Hub {
                     .gap_3()
                     .child(header.child(widgets::go_btn(
                         "new-issue",
-                        "New issue",
+                        "新建议题",
                         new_issue_form(repo),
                     )))
                     .child(list)
@@ -280,12 +280,12 @@ impl Hub {
             .filter(move |item| is_pr || !item.has("pull_request"))
             .empty(if kind == "pr" {
                 if crate::forge::is_gitlab() {
-                    "No merge requests match."
+                    "没有匹配的合并请求。"
                 } else {
-                    "No pull requests match."
+                    "没有匹配的拉取请求。"
                 }
             } else {
-                "No issues match."
+                "没有匹配的议题。"
             })
         } else {
             let mut query = format!("repo:{repo} is:{kind} {applied}");
@@ -313,14 +313,14 @@ impl Hub {
         let search = self
             .input(
                 &query_field,
-                "Filter, e.g. author:octocat bug in:title — Enter",
+                "筛选，例如 author:octocat bug in:title — 回车",
                 cx,
             )
             .w(px(360.0));
 
         let labels_menu = {
             let mut entries = vec![MenuEntry::check(
-                "Any label",
+                "任意标签",
                 label.is_empty(),
                 Act::choose(&label_key, ""),
             )];
@@ -343,8 +343,8 @@ impl Hub {
         let sorts = [
             ("created-desc", "Newest"),
             ("created-asc", "Oldest"),
-            ("comments-desc", "Most commented"),
-            ("updated-desc", "Recently updated"),
+            ("comments-desc", "评论最多"),
+            ("updated-desc", "最近更新"),
         ];
         let sort_menu = Act::menu(
             sorts
@@ -405,9 +405,9 @@ impl Hub {
                     .child(widgets::btn(
                         ElementId::Name(format!("{kind}-labels").into()),
                         if label.is_empty() {
-                            "Label ▾".to_string()
+                            "标签 ▾".to_string()
                         } else {
-                            format!("Label: {label} ▾")
+                            format!("标签：{label} ▾")
                         },
                         labels_menu,
                     ))
@@ -486,7 +486,7 @@ impl Hub {
             ("Merged", widgets::purple_fill())
         } else if state == "closed" {
             if !is_pr && issue.s("state_reason") == "not_planned" {
-                ("Closed as not planned", widgets::gray_fill())
+                ("已关闭（不计划）", widgets::gray_fill())
             } else if is_pr {
                 ("Closed", widgets::red_fill())
             } else {
@@ -499,9 +499,9 @@ impl Hub {
         };
         let kind = if is_pr { "pulls" } else { "issues" };
         let edit = FormSpec::new(if is_pr {
-            format!("Edit {}", crate::forge::pr())
+            format!("编辑 {}", crate::forge::pr())
         } else {
-            "Edit issue".to_string()
+            "编辑议题".to_string()
         })
         .width(680.0)
         .field(
@@ -521,7 +521,7 @@ impl Hub {
         .act();
         let byline = if is_pr {
             format!(
-                "{} wants to merge {} commits into {} from {}  ·  opened {}",
+                "{} 想要将 {} 个提交从 {} 合并到 {}  ·  开启于 {}",
                 common::shown_name(issue.at("user")),
                 issue.i("commits"),
                 issue.s("base.ref"),
@@ -530,7 +530,7 @@ impl Hub {
             )
         } else {
             format!(
-                "{} opened this issue {}  ·  {} comments",
+                "{} 开启了此议题 {}  ·  {} 条评论",
                 common::shown_name(issue.at("user")),
                 time::ago(&issue.s("created_at")),
                 issue.i("comments")
@@ -562,7 +562,7 @@ impl Hub {
                     .child(widgets::btn("edit-issue", "Edit", edit))
                     .child(widgets::btn(
                         "copy-issue-link",
-                        "Copy link",
+                        "复制链接",
                         Act::Copy(issue.s("html_url")),
                     )),
             )
@@ -588,7 +588,7 @@ impl Hub {
         let mut col = widgets::col().gap_3();
         let body_acts = CommentActs {
             edit: Some(
-                FormSpec::new("Edit description")
+                FormSpec::new("编辑描述")
                     .width(680.0)
                     .field(
                         Field::multiline("body", "Description")
@@ -632,7 +632,7 @@ impl Hub {
                     let id = spec.id.clone();
                     col = col.child(widgets::btn(
                         "timeline-more",
-                        "Load more",
+                        "加载更多",
                         Act::run(move |hub, _, cx| {
                             let next = hub.page(&id) + 1;
                             hub.pages.insert(id.clone(), next);
@@ -679,16 +679,16 @@ impl Hub {
                     "close-issue",
                     "issue-closed",
                     widgets::purple(),
-                    "Close as completed",
-                    close("completed", "Issue closed"),
+                    "以已完成关闭",
+                    close("completed", "议题已关闭"),
                 )
                 .into_any_element(),
                 widgets::icon_action(
                     "close-np",
                     "issue-skip",
                     widgets::gray(),
-                    "Close as not planned",
-                    close("not_planned", "Issue closed"),
+                    "以不计划关闭",
+                    close("not_planned", "议题已关闭"),
                 )
                 .into_any_element(),
             ]
@@ -697,8 +697,8 @@ impl Hub {
                 "reopen-issue",
                 "issue",
                 widgets::green(),
-                "Reopen issue",
-                close("reopened", "Issue reopened"),
+                "重新开启议题",
+                close("reopened", "议题已重新开启"),
             )
             .into_any_element()]
         };
@@ -708,7 +708,7 @@ impl Hub {
             &inval,
         );
         if issue.b("locked") {
-            col = col.child(widgets::dim("🔒 This conversation is locked."));
+            col = col.child(widgets::dim("🔒 此对话已锁定。"));
         }
         col.child(self.composer(&field, submit, extra, cx))
             .into_any_element()
@@ -752,8 +752,8 @@ impl Hub {
                 let state = event.s("state");
                 let (icon_name, color, verb) = match state.as_str() {
                     "approved" => ("check-circle", widgets::green(), "approved these changes"),
-                    "changes_requested" => ("x-circle", widgets::red(), "requested changes"),
-                    "dismissed" => ("skip", widgets::gray(), "review was dismissed"),
+                    "changes_requested" => ("x-circle", widgets::red(), "请求了更改"),
+                    "dismissed" => ("skip", widgets::gray(), "评审被驳回"),
                     _ => ("eye", widgets::gray(), "reviewed"),
                 };
                 let when = event.s("submitted_at");
@@ -809,7 +809,7 @@ impl Hub {
                         "commit",
                         widgets::gray(),
                         who,
-                        format!("committed  {message}"),
+                        format!("提交了  {message}"),
                         &event.s("author.date"),
                         Some(sha_btn),
                     ));
@@ -818,7 +818,7 @@ impl Hub {
                     "commit",
                     widgets::gray(),
                     &author,
-                    format!("committed  {message}"),
+                    format!("提交了  {message}"),
                     &event.s("author.date"),
                     Some(sha_btn),
                     cx,
@@ -827,12 +827,12 @@ impl Hub {
             "labeled" | "unlabeled" => {
                 let chip = widgets::label_chip(&event.s("label.name"), &event.s("label.color"));
                 let verb = if kind == "labeled" {
-                    "added the label"
+                    "添加了标签"
                 } else {
-                    "removed the label"
+                    "移除了标签"
                 };
                 self.timeline_event(
-                    "label",
+                    "标签",
                     widgets::gray(),
                     &actor,
                     verb,
@@ -844,18 +844,18 @@ impl Hub {
             "assigned" | "unassigned" => {
                 let who = event.s("assignee.login");
                 let text = if kind == "assigned" {
-                    format!("assigned {who}")
+                    format!("指派给 {who}")
                 } else {
-                    format!("unassigned {who}")
+                    format!("取消指派 {who}")
                 };
                 self.timeline_event("person", widgets::gray(), &actor, text, &when, None, cx)
             }
             "closed" => {
                 let reason = event.s("state_reason");
                 let text = if reason == "not_planned" {
-                    "closed this as not planned".to_string()
+                    "以不计划关闭了此议题".to_string()
                 } else {
-                    "closed this".to_string()
+                    "关闭了此议题".to_string()
                 };
                 self.timeline_event(
                     "issue-closed",
@@ -868,10 +868,10 @@ impl Hub {
                 )
             }
             "reopened" => self.timeline_event(
-                "issue",
+                "议题",
                 widgets::green(),
                 &actor,
-                "reopened this",
+                "重新开启了此议题",
                 &when,
                 None,
                 cx,
@@ -881,7 +881,7 @@ impl Hub {
                 widgets::purple(),
                 &actor,
                 format!(
-                    "merged commit {}",
+                    "合并了提交 {}",
                     event.s("commit_id").chars().take(7).collect::<String>()
                 ),
                 &when,
@@ -889,11 +889,11 @@ impl Hub {
                 cx,
             ),
             "renamed" => self.timeline_event(
-                "pencil",
+                "铅笔",
                 widgets::gray(),
                 &actor,
                 format!(
-                    "changed the title {} → {}",
+                    "将标题从 {} 改为 {}",
                     event.s("rename.from"),
                     event.s("rename.to")
                 ),
@@ -902,15 +902,15 @@ impl Hub {
                 cx,
             ),
             "milestoned" | "demilestoned" => self.timeline_event(
-                "milestone",
+                "里程碑",
                 widgets::gray(),
                 &actor,
                 format!(
-                    "{} the {} milestone",
+                    "{}了里程碑 {}",
                     if kind == "milestoned" {
-                        "added this to"
+                        "将此添加到"
                     } else {
-                        "removed this from"
+                        "将此移出"
                     },
                     event.s("milestone.title")
                 ),
@@ -923,9 +923,9 @@ impl Hub {
                 widgets::gray(),
                 &actor,
                 if kind == "locked" {
-                    "locked this conversation"
+                    "锁定了此对话"
                 } else {
-                    "unlocked this conversation"
+                    "解锁了此对话"
                 },
                 &when,
                 None,
@@ -943,10 +943,10 @@ impl Hub {
                 .h(px(20.0))
                 .into_any_element();
                 self.timeline_event(
-                    "link",
+                    "链接",
                     widgets::gray(),
                     &actor,
-                    "mentioned this in",
+                    "在此提及了",
                     &when,
                     Some(link),
                     cx,
@@ -971,7 +971,7 @@ impl Hub {
                     "commit",
                     widgets::gray(),
                     &actor,
-                    "referenced this in commit",
+                    "在提交中引用了此项",
                     &when,
                     Some(link),
                     cx,
@@ -984,9 +984,9 @@ impl Hub {
                     event.s("requested_team.name")
                 };
                 let text = if kind == "review_requested" {
-                    format!("requested a review from {who}")
+                    format!("向 {who} 请求评审")
                 } else {
-                    format!("removed the review request for {who}")
+                    format!("移除了对 {who} 的评审请求")
                 };
                 self.timeline_event("eye", widgets::gray(), &actor, text, &when, None, cx)
             }
@@ -994,7 +994,7 @@ impl Hub {
                 "branch",
                 widgets::gray(),
                 &actor,
-                "deleted the head branch",
+                "删除了头分支",
                 &when,
                 None,
                 cx,
@@ -1003,7 +1003,7 @@ impl Hub {
                 "branch",
                 widgets::gray(),
                 &actor,
-                "restored the head branch",
+                "恢复了头分支",
                 &when,
                 None,
                 cx,
@@ -1012,7 +1012,7 @@ impl Hub {
                 "branch",
                 widgets::gray(),
                 &actor,
-                "force-pushed the head branch",
+                "强制推送了头分支",
                 &when,
                 None,
                 cx,
@@ -1021,7 +1021,7 @@ impl Hub {
                 "eye",
                 widgets::green(),
                 &actor,
-                "marked this ready for review",
+                "将此标记为可评审",
                 &when,
                 None,
                 cx,
@@ -1030,16 +1030,16 @@ impl Hub {
                 "pr-draft",
                 widgets::gray(),
                 &actor,
-                "converted this to a draft",
+                "将此转为草稿",
                 &when,
                 None,
                 cx,
             ),
             "pinned" | "unpinned" => self.timeline_event(
-                "pin",
+                "置顶",
                 widgets::gray(),
                 &actor,
-                format!("{kind} this issue"),
+                format!("{kind}了此议题"),
                 &when,
                 None,
                 cx,
@@ -1048,25 +1048,25 @@ impl Hub {
                 "arrow-right",
                 widgets::gray(),
                 &actor,
-                "transferred this issue",
+                "转移了此议题",
                 &when,
                 None,
                 cx,
             ),
             "connected" | "disconnected" => self.timeline_event(
-                "link",
+                "链接",
                 widgets::gray(),
                 &actor,
-                format!("{kind} a pull request"),
+                format!("{kind}了拉取请求"),
                 &when,
                 None,
                 cx,
             ),
             "marked_as_duplicate" => self.timeline_event(
-                "copy",
+                "复制",
                 widgets::gray(),
                 &actor,
-                "marked this as a duplicate",
+                "将此标记为重复",
                 &when,
                 None,
                 cx,
@@ -1075,19 +1075,19 @@ impl Hub {
             | "project_v2_item_status_changed"
             | "added_to_project"
             | "moved_columns_in_project" => self.timeline_event(
-                "project",
+                "项目",
                 widgets::gray(),
                 &actor,
-                "updated this in a project",
+                "在项目中更新了此项",
                 &when,
                 None,
                 cx,
             ),
             "deployed" => self.timeline_event(
-                "rocket",
+                "火箭",
                 widgets::gray(),
                 &actor,
-                "deployed this",
+                "部署了此项",
                 &when,
                 None,
                 cx,
@@ -1104,17 +1104,17 @@ impl Hub {
                 } else if text.contains("commit") {
                     "commit"
                 } else if text.contains("label") {
-                    "label"
+                    "标签"
                 } else if text.contains("assigned") || text.contains("review") {
-                    "person"
+                    "人员"
                 } else if text.starts_with("closed") {
                     "issue-closed"
                 } else if text.starts_with("merged") {
                     "pr-merged"
                 } else if text.contains("milestone") {
-                    "milestone"
+                    "里程碑"
                 } else if text.starts_with("mentioned") {
-                    "link"
+                    "链接"
                 } else {
                     "dot"
                 };
@@ -1149,7 +1149,7 @@ impl Hub {
             .iter()
             .map(|a| a.s("login"))
             .collect();
-        let mut assignee_picker = Picker::new("Assign up to 10 people", "Filter people…", true);
+        let mut assignee_picker = Picker::new("最多指派 10 人", "筛选成员…", true);
         match self
             .fetch(&format!("/repos/{repo}/assignees?per_page=100"), cx)
             .ready()
@@ -1178,8 +1178,8 @@ impl Hub {
         if current.is_empty() {
             let me = self.login();
             assignees = assignees.child(
-                widgets::row().child(widgets::dim("No one —")).child(
-                    crate::ui::Link::new("assign-self", "assign yourself").on_click(on(
+                widgets::row().child(widgets::dim("无人 —")).child(
+                    crate::ui::Link::new("assign-self", "指派给自己").on_click(on(
                         with_inval(
                             Req::rest("POST", format!("{path}/assignees"))
                                 .body(json!({ "assignees": [me] })),
@@ -1197,7 +1197,7 @@ impl Hub {
         // Labels.
         let current_labels: Vec<String> =
             issue.list("labels").iter().map(|l| l.s("name")).collect();
-        let mut label_picker = Picker::new("Apply labels", "Filter labels…", true);
+        let mut label_picker = Picker::new("应用标签", "筛选标签…", true);
         match self
             .fetch(&format!("/repos/{repo}/labels?per_page=100"), cx)
             .ready()
@@ -1226,7 +1226,7 @@ impl Hub {
         }
         let mut labels = div().flex().flex_row().flex_wrap().gap_1();
         if current_labels.is_empty() {
-            labels = labels.child(widgets::dim("None yet"));
+            labels = labels.child(widgets::dim("暂无"));
         }
         for l in issue.list("labels") {
             labels = labels.child(widgets::label_chip(&l.s("name"), &l.s("color")));
@@ -1234,8 +1234,8 @@ impl Hub {
 
         // Milestone.
         let mut milestone_picker =
-            Picker::new("Set milestone", "Filter milestones…", false).item(PickItem::new(
-                "No milestone",
+            Picker::new("设置里程碑", "筛选里程碑…", false).item(PickItem::new(
+                "无里程碑",
                 !issue.has("milestone"),
                 with_inval(Req::rest("PATCH", path.clone()).body(json!({ "milestone": null })))
                     .act(),
@@ -1252,9 +1252,9 @@ impl Hub {
                 for m in ms.list("") {
                     let n = m.i("number");
                     let due = if m.has("due_on") {
-                        format!("Due {}", crate::time::date(&m.s("due_on")))
+                        format!("截止 {}", crate::time::date(&m.s("due_on")))
                     } else {
-                        "No due date".to_string()
+                        "无截止日期".to_string()
                     };
                     milestone_picker = milestone_picker.item(
                         PickItem::new(
@@ -1285,24 +1285,24 @@ impl Hub {
                 .child(crate::ui::ProgressBar::new(done).h(px(6.0)).w_full())
                 .into_any_element()
         } else {
-            widgets::dim("No milestone").into_any_element()
+            widgets::dim("无里程碑").into_any_element()
         };
 
         // Everything else.
         let locked = issue.b("locked");
         let lock = if locked {
-            with_inval(Req::rest("DELETE", format!("{path}/lock")).ok("Conversation unlocked"))
+            with_inval(Req::rest("DELETE", format!("{path}/lock")).ok("对话已解锁"))
                 .act()
         } else {
-            FormSpec::new("Lock conversation")
+            FormSpec::new("锁定对话")
                 .submit("Lock")
                 .field(Field::choice(
                     "lock_reason",
                     "Reason",
                     &[
-                        ("", "No reason"),
+                        ("", "无原因"),
                         ("off-topic", "Off-topic"),
-                        ("too heated", "Too heated"),
+                        ("过于激烈", "过于激烈"),
                         ("resolved", "Resolved"),
                         ("spam", "Spam"),
                     ],
@@ -1315,7 +1315,7 @@ impl Hub {
                         body
                     }
                 })
-                .ok("Conversation locked")
+                .ok("对话已锁定")
                 .inval(path.clone())
                 .inval(format!("/repos/{repo}/pulls/{number}"))
                 .act()
@@ -1326,7 +1326,7 @@ impl Hub {
                 "mutation($id: ID!) { pinIssue(input: {issueId: $id}) { clientMutationId } }",
                 json!({ "id": node }),
             )
-            .ok("Issue pinned"),
+            .ok("议题已置顶"),
         )
         .act();
         let unpin = with_inval(
@@ -1334,18 +1334,18 @@ impl Hub {
                 "mutation($id: ID!) { unpinIssue(input: {issueId: $id}) { clientMutationId } }",
                 json!({ "id": node }),
             )
-            .ok("Issue unpinned"),
+            .ok("议题已取消置顶"),
         )
         .act();
         let transfer_node = node.clone();
-        let transfer = FormSpec::new("Transfer issue")
+        let transfer = FormSpec::new("转移议题")
             .submit("Transfer")
-            .note("Move this issue to another repository you can write to. Labels and milestones that do not exist there are dropped.")
-            .field(Field::text("target", if crate::forge::is_gitlab() { "Destination project (group/name)" } else { "Destination repository (owner/name)" }).required())
+            .note("将此议题移至你有写入权限的另一仓库。目标仓库中不存在的标签和里程碑将被丢弃。")
+            .field(Field::text("target", if crate::forge::is_gitlab() { "目标项目（group/name）" } else { "目标仓库（owner/name）" }).required())
             .build_with(move |values| {
                 let target = values.s("target");
                 let Some((owner, name)) = target.split_once('/') else {
-                    return Err("Use the owner/name form.".into());
+                    return Err("请使用 owner/name 格式。".into());
                 };
                 let (owner, name, id) = (owner.trim().to_string(), name.trim().to_string(), transfer_node.clone());
                 Ok(Req::custom(move |client| {
@@ -1358,7 +1358,7 @@ impl Hub {
                         json!({ "i": id, "r": repo.s("repository.id") }),
                     )
                 })
-                .ok("Issue transferred")
+                .ok("议题已转移")
                 .then(|hub, value, cx| {
                     let url = value.s("transferIssue.issue.url");
                     hub.open_link(&url, cx);
@@ -1371,7 +1371,7 @@ impl Hub {
             "mutation($id: ID!) { deleteIssue(input: {issueId: $id}) { clientMutationId } }",
             json!({ "id": node }),
         )
-        .ok("Issue deleted")
+        .ok("议题已删除")
         .inval(format!("/repos/{repo}/issues"))
         .then(move |hub, _, cx| {
             hub.go(
@@ -1384,9 +1384,9 @@ impl Hub {
         })
         .act()
         .confirm(
-            "Delete this issue?",
-            "Deleting an issue removes it and its comments for good. Only admins can do this.",
-            "Delete issue",
+            "删除此议题？",
+            "删除议题会永久移除它及其评论。仅管理员可执行此操作。",
+            "删除议题",
         );
         let subscribe_url = if crate::forge::is_gitlab() {
             issue.s("html_url")
@@ -1402,9 +1402,9 @@ impl Hub {
                 "lock",
                 if locked { "unlock" } else { "lock" },
                 if locked {
-                    "Unlock conversation"
+                    "解锁对话"
                 } else {
-                    "Lock conversation"
+                    "锁定对话"
                 },
                 lock,
             )
@@ -1413,18 +1413,18 @@ impl Hub {
         if !is_pr {
             if !crate::forge::is_gitlab() {
                 actions = actions
-                    .child(widgets::ibtn("pin", "pin", "Pin issue", pin).w_full())
-                    .child(widgets::ibtn("unpin", "pin", "Unpin issue", unpin).w_full());
+                    .child(widgets::ibtn("pin", "pin", "置顶议题", pin).w_full())
+                    .child(widgets::ibtn("unpin", "pin", "取消置顶议题", unpin).w_full());
             }
             actions = actions
                 .child(
                     widgets::ibtn(
-                        "transfer",
+                        "转移",
                         "arrow-right",
                         if crate::forge::is_gitlab() {
-                            "Move issue"
+                            "移动议题"
                         } else {
-                            "Transfer issue"
+                            "转移议题"
                         },
                         transfer,
                     )
@@ -1434,7 +1434,7 @@ impl Hub {
                     widgets::ibtn(
                         "branch-for-issue",
                         "branch",
-                        "Create a branch for this issue",
+                        "为此议题创建分支",
                         crate::screens::repo::new_branch_form(
                             repo,
                             &format!("{number}-{}", slug(&issue.s("title"))),
@@ -1442,13 +1442,13 @@ impl Hub {
                     )
                     .w_full(),
                 )
-                .child(widgets::ibtn("delete-issue", "trash", "Delete issue", delete).w_full());
+                .child(widgets::ibtn("delete-issue", "trash", "删除议题", delete).w_full());
         }
         actions = actions.child(
             widgets::ibtn(
-                "subscribe",
+                "订阅",
                 "bell",
-                "Notification settings…",
+                "通知设置…",
                 Act::Url(subscribe_url),
             )
             .w_full(),
@@ -1463,13 +1463,13 @@ impl Hub {
                 assignees.into_any_element(),
             ))
             .child(side_section(
-                "labels",
+                "标签",
                 "Labels",
                 Some(label_picker.act()),
                 labels.into_any_element(),
             ))
             .child(side_section(
-                "milestone",
+                "里程碑",
                 "Milestone",
                 Some(milestone_picker.act()),
                 milestone,
@@ -1481,13 +1481,13 @@ impl Hub {
     /// The repository's labels, with create, edit and delete.
     fn labels_view(&mut self, repo: &str, cx: &mut Context<Self>) -> AnyElement {
         let path = format!("/repos/{repo}/labels");
-        let create = FormSpec::new("New label")
-            .submit("Create label")
+        let create = FormSpec::new("新建标签")
+            .submit("创建标签")
             .field(Field::text("name", "Name").required())
             .field(Field::text("description", "Description"))
-            .field(Field::text("color", "Colour (hex, no #)").value("ededed"))
+            .field(Field::text("color", "颜色（十六进制，不含 #）").value("ededed"))
             .rest("POST", path.clone())
-            .ok("Label created")
+            .ok("标签已创建")
             .inval(path.clone())
             .act();
         let repo_s = repo.to_string();
@@ -1500,7 +1500,7 @@ impl Hub {
                 .open(Act::choose(format!("issues.view:{repo_s}"), "list"))
                 .action(
                     "Edit",
-                    FormSpec::new(format!("Edit label {name}"))
+                    FormSpec::new(format!("编辑标签 {name}"))
                         .field(
                             Field::text("new_name", "Name")
                                 .value(name.clone())
@@ -1511,22 +1511,22 @@ impl Hub {
                                 .value(label.s("description"))
                                 .keep_empty(),
                         )
-                        .field(Field::text("color", "Colour (hex, no #)").value(label.s("color")))
+                        .field(Field::text("color", "颜色（十六进制，不含 #）").value(label.s("color")))
                         .rest("PATCH", lpath.clone())
-                        .ok("Label saved")
+                        .ok("标签已保存")
                         .inval(inval.clone())
                         .act(),
                 )
                 .danger(
                     "Delete",
                     Req::rest("DELETE", lpath)
-                        .ok("Label deleted")
+                        .ok("标签已删除")
                         .inval(inval)
                         .act()
                         .confirm(
-                            "Delete label?",
+                            "删除标签？",
                             format!(
-                                "“{name}” will be removed from every issue and {}.",
+                                "“{name}”将从每个议题和 {} 中移除。",
                                 crate::forge::pr()
                             ),
                             "Delete",
@@ -1536,7 +1536,7 @@ impl Hub {
             row.labels = vec![(name, label.s("color"))];
             row
         })
-        .empty("No labels.");
+        .empty("暂无标签。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -1544,7 +1544,7 @@ impl Hub {
                 widgets::row()
                     .child(widgets::h2("Labels"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("new-label", "New label", create)),
+                    .child(widgets::go_btn("new-label", "新建标签", create)),
             )
             .child(list)
             .into_any_element()
@@ -1555,13 +1555,13 @@ impl Hub {
         let state_key = format!("milestones.state:{repo}");
         let state = self.choice(&state_key, "open");
         let path = format!("/repos/{repo}/milestones");
-        let create = FormSpec::new("New milestone")
-            .submit("Create milestone")
+        let create = FormSpec::new("新建里程碑")
+            .submit("创建里程碑")
             .field(Field::text("title", "Title").required())
-            .field(Field::text("due_on", "Due date").hint("YYYY-MM-DDT00:00:00Z, optional"))
+            .field(Field::text("due_on", "截止日期").hint("YYYY-MM-DDT00:00:00Z，可选"))
             .field(Field::multiline("description", "Description"))
             .rest("POST", path.clone())
-            .ok("Milestone created")
+            .ok("里程碑已创建")
             .inval(path.clone())
             .act();
         let repo_s = repo.to_string();
@@ -1577,20 +1577,20 @@ impl Hub {
                 0
             };
             let due = if m.has("due_on") {
-                format!("Due {}", time::date(&m.s("due_on")))
+                format!("截止 {}", time::date(&m.s("due_on")))
             } else {
-                "No due date".into()
+                "无截止日期".into()
             };
             let title = m.s("title");
             let state_toggle = if m.s("state") == "open" {
                 ("Close", "closed")
             } else {
-                ("Reopen", "open")
+                ("Reopen", "打开")
             };
             Row::new(title.clone())
                 .icon("milestone", widgets::gray())
                 .meta(format!(
-                    "{due}  ·  {pct}% complete  ·  {open} open  ·  {closed} closed"
+                    "{due}  ·  {pct}% 已完成  ·  {open} 未关闭  ·  {closed} 已关闭"
                 ))
                 .body(m.s("description"))
                 .open(Act::run({
@@ -1607,16 +1607,16 @@ impl Hub {
                 }))
                 .action(
                     "Edit",
-                    FormSpec::new("Edit milestone")
+                    FormSpec::new("编辑里程碑")
                         .field(Field::text("title", "Title").value(m.s("title")).required())
-                        .field(Field::text("due_on", "Due date").value(m.s("due_on")))
+                        .field(Field::text("due_on", "截止日期").value(m.s("due_on")))
                         .field(
                             Field::multiline("description", "Description")
                                 .value(m.s("description"))
                                 .keep_empty(),
                         )
                         .rest("PATCH", mpath.clone())
-                        .ok("Milestone saved")
+                        .ok("里程碑已保存")
                         .inval(inval.clone())
                         .act(),
                 )
@@ -1624,24 +1624,24 @@ impl Hub {
                     state_toggle.0,
                     Req::rest("PATCH", mpath.clone())
                         .body(json!({ "state": state_toggle.1 }))
-                        .ok("Milestone updated")
+                        .ok("里程碑已更新")
                         .inval(inval.clone())
                         .act(),
                 )
                 .danger(
                     "Delete",
                     Req::rest("DELETE", mpath)
-                        .ok("Milestone deleted")
+                        .ok("里程碑已删除")
                         .inval(inval)
                         .act()
                         .confirm(
-                            "Delete milestone?",
-                            "Issues in it will be left without a milestone.",
+                            "删除里程碑？",
+                            "其中的议题将失去里程碑。",
                             "Delete",
                         ),
                 )
         })
-        .empty("No milestones.");
+        .empty("暂无里程碑。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -1660,7 +1660,7 @@ impl Hub {
                         ),
                     ]))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("new-milestone", "New milestone", create)),
+                    .child(widgets::go_btn("new-milestone", "新建里程碑", create)),
             )
             .child(list)
             .into_any_element()

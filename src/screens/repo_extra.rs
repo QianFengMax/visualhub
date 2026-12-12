@@ -35,12 +35,12 @@ pub fn secret_form(
     name: &str,
 ) -> Act {
     FormSpec::new(title.to_string())
-        .submit("Save secret")
+        .submit("保存密钥")
         .field(
             Field::text("name", "Name")
                 .value(name)
                 .required()
-                .hint("Letters, numbers and underscores."),
+                .hint("仅限字母、数字和下划线。"),
         )
         .field(Field::secret("value", "Value").required())
         .build_with(move |values| {
@@ -57,7 +57,7 @@ pub fn secret_form(
                 }
                 client.json("PUT", &format!("{put_base}/{name}"), Some(&body))
             })
-            .ok("Secret saved")
+            .ok("密钥已保存")
             .inval(invalidate.clone())
             .act())
         })
@@ -75,12 +75,12 @@ impl Hub {
                 Act::choose(&view_key, "dependabot"),
             ),
             (
-                "Code scanning".into(),
+                "代码扫描".into(),
                 view == "code",
                 Act::choose(&view_key, "code"),
             ),
             (
-                "Secret scanning".into(),
+                "密钥扫描".into(),
                 view == "secrets",
                 Act::choose(&view_key, "secrets"),
             ),
@@ -90,7 +90,7 @@ impl Hub {
                 Act::choose(&view_key, "advisories"),
             ),
             (
-                "Policy & features".into(),
+                "策略与功能".into(),
                 view == "policy",
                 Act::choose(&view_key, "policy"),
             ),
@@ -141,21 +141,21 @@ impl Hub {
                         row = if a.s("state") == "open" {
                             row.action(
                                 "Dismiss…",
-                                FormSpec::new("Dismiss alert")
+                                FormSpec::new("忽略告警")
                                     .submit("Dismiss")
                                     .field(Field::choice(
                                         "dismissed_reason",
                                         "Reason",
                                         &[
-                                            ("false positive", "False positive"),
-                                            ("won't fix", "Won't fix"),
-                                            ("used in tests", "Used in tests"),
+                                            ("误报", "误报"),
+                                            ("不修复", "不修复"),
+                                            ("测试中使用", "测试中使用"),
                                         ],
                                     ))
                                     .field(Field::multiline("dismissed_comment", "Comment"))
                                     .rest("PATCH", path)
                                     .extra(json!({ "state": "dismissed" }))
-                                    .ok("Alert dismissed")
+                                    .ok("告警已忽略")
                                     .inval(inval)
                                     .act(),
                             )
@@ -164,7 +164,7 @@ impl Hub {
                                 "Reopen",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "open" }))
-                                    .ok("Alert reopened")
+                                    .ok("告警已重新打开")
                                     .inval(inval)
                                     .act(),
                             )
@@ -172,7 +172,7 @@ impl Hub {
                         row
                     },
                 )
-                .empty("No code scanning alerts (or code scanning is not set up).");
+                .empty("暂无代码扫描告警（或尚未设置代码扫描）。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
@@ -200,23 +200,23 @@ impl Hub {
                             .open(Act::Url(a.s("html_url")));
                         row = if a.s("state") == "open" {
                             row.action(
-                                "Close as…",
-                                FormSpec::new("Close alert")
-                                    .submit("Close alert")
+                                "关闭并标记为…",
+                                FormSpec::new("关闭告警")
+                                    .submit("关闭告警")
                                     .field(Field::choice(
-                                        "resolution",
+                                        "解决",
                                         "Resolution",
                                         &[
                                             ("revoked", "Revoked"),
-                                            ("false_positive", "False positive"),
-                                            ("wont_fix", "Won't fix"),
-                                            ("used_in_tests", "Used in tests"),
+                                            ("false_positive", "误报"),
+                                            ("wont_fix", "不修复"),
+                                            ("used_in_tests", "测试中使用"),
                                         ],
                                     ))
                                     .field(Field::multiline("resolution_comment", "Comment"))
                                     .rest("PATCH", path)
                                     .extra(json!({ "state": "resolved" }))
-                                    .ok("Alert closed")
+                                    .ok("告警已关闭")
                                     .inval(inval)
                                     .act(),
                             )
@@ -225,7 +225,7 @@ impl Hub {
                                 "Reopen",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "open" }))
-                                    .ok("Alert reopened")
+                                    .ok("告警已重新打开")
                                     .inval(inval)
                                     .act(),
                             )
@@ -233,7 +233,7 @@ impl Hub {
                         row
                     },
                 )
-                .empty("No secret scanning alerts (or secret scanning is not enabled).");
+                .empty("暂无密钥扫描告警（或未启用密钥扫描）。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
@@ -242,17 +242,17 @@ impl Hub {
                     .into_any_element()
             }
             "advisories" => {
-                let create = FormSpec::new("New draft security advisory")
-                    .submit("Create draft advisory")
+                let create = FormSpec::new("新建安全公告草稿")
+                    .submit("创建公告草稿")
                     .width(640.0)
                     .field(Field::text("summary", "Title").required())
                     .field(Field::multiline("description", "Description").required())
-                    .field(Field::choice("severity", "Severity", &[("low", "Low"), ("medium", "Medium"), ("high", "High"), ("critical", "Critical")]))
-                    .field(Field::text("cve_id", "CVE ID"))
-                    .field(Field::choice("ecosystem", "Ecosystem", &[("npm", "npm"), ("pip", "pip"), ("rust", "Rust"), ("go", "Go"), ("maven", "Maven"), ("nuget", "NuGet"), ("rubygems", "RubyGems"), ("composer", "Composer"), ("actions", "Actions"), ("other", "Other")]))
-                    .field(Field::text("package", "Affected package").required())
-                    .field(Field::text("vulnerable", "Affected versions").hint("e.g. < 1.2.3"))
-                    .field(Field::text("patched", "Patched versions").hint("e.g. 1.2.3"))
+                    .field(Field::choice("severity", "Severity", &[("低", "Low"), ("中", "Medium"), ("高", "High"), ("严重", "Critical")]))
+                    .field(Field::text("cve_id", "CVE 编号"))
+                    .field(Field::choice("ecosystem", "Ecosystem", &[("Npm", "Npm"), ("Pip", "Pip"), ("Rust", "Rust"), ("Go", "Go"), ("Maven", "Maven"), ("NuGet", "NuGet"), ("RubyGems", "RubyGems"), ("Composer", "Composer"), ("actions", "Actions"), ("其他", "Other")]))
+                    .field(Field::text("package", "受影响软件包").required())
+                    .field(Field::text("vulnerable", "受影响版本").hint("e.g. < 1.2.3"))
+                    .field(Field::text("patched", "已修复版本").hint("e.g. 1.2.3"))
                     .rest("POST", format!("/repos/{repo}/security-advisories"))
                     .map(|_, v| {
                         let mut body = json!({
@@ -270,7 +270,7 @@ impl Hub {
                         }
                         body
                     })
-                    .ok("Draft advisory created")
+                    .ok("公告草稿已创建")
                     .inval(format!("/repos/{repo}/security-advisories"))
                     .act();
                 let spec = ListSpec::new(format!("/repos/{repo}/security-advisories"), move |a| {
@@ -289,14 +289,14 @@ impl Hub {
                                 "Publish",
                                 Req::rest("PATCH", path.clone())
                                     .body(json!({ "state": "published" }))
-                                    .ok("Advisory published")
+                                    .ok("公告已发布")
                                     .inval(inval.clone())
                                     .act(),
                             )
                             .action(
-                                "Request CVE",
+                                "申请 CVE",
                                 Req::rest("POST", format!("{path}/cve"))
-                                    .ok("CVE requested")
+                                    .ok("已申请 CVE")
                                     .inval(inval.clone())
                                     .act(),
                             )
@@ -304,14 +304,14 @@ impl Hub {
                                 "Close",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "closed" }))
-                                    .ok("Advisory closed")
+                                    .ok("公告已关闭")
                                     .inval(inval)
                                     .act(),
                             );
                     }
                     row
                 })
-                .empty("No security advisories.");
+                .empty("暂无安全公告。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
@@ -320,7 +320,7 @@ impl Hub {
                             .child(widgets::spacer())
                             .child(widgets::go_btn(
                                 "new-advisory",
-                                "New draft advisory",
+                                "新建公告草稿",
                                 create,
                             )),
                     )
@@ -333,7 +333,7 @@ impl Hub {
                     format!(
                         "/repos/{repo}/dependabot/alerts?state={}",
                         if state == "open" {
-                            "open"
+                            "打开"
                         } else {
                             "dismissed,fixed,auto_dismissed"
                         }
@@ -356,30 +356,30 @@ impl Hub {
                             .open(Act::Url(a.s("html_url")));
                         if a.has("security_vulnerability.first_patched_version.identifier") {
                             row = row.body(format!(
-                                "Patched in {}",
+                                "修复于 {}",
                                 a.s("security_vulnerability.first_patched_version.identifier")
                             ));
                         }
                         row = if a.s("state") == "open" {
                             row.action(
                                 "Dismiss…",
-                                FormSpec::new("Dismiss alert")
-                                    .submit("Dismiss alert")
+                                FormSpec::new("忽略告警")
+                                    .submit("忽略告警")
                                     .field(Field::choice(
                                         "dismissed_reason",
                                         "Reason",
                                         &[
-                                            ("fix_started", "A fix has already been started"),
-                                            ("no_bandwidth", "No bandwidth to fix this"),
-                                            ("tolerable_risk", "Risk is tolerable"),
-                                            ("inaccurate", "Alert is inaccurate"),
-                                            ("not_used", "Vulnerable code is not used"),
+                                            ("fix_started", "修复已开始"),
+                                            ("no_bandwidth", "暂无精力修复"),
+                                            ("tolerable_risk", "风险可接受"),
+                                            ("inaccurate", "告警不准确"),
+                                            ("not_used", "未使用易受攻击的代码"),
                                         ],
                                     ))
                                     .field(Field::multiline("dismissed_comment", "Comment"))
                                     .rest("PATCH", path)
                                     .extra(json!({ "state": "dismissed" }))
-                                    .ok("Alert dismissed")
+                                    .ok("告警已忽略")
                                     .inval(inval)
                                     .act(),
                             )
@@ -388,7 +388,7 @@ impl Hub {
                                 "Reopen",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "open" }))
-                                    .ok("Alert reopened")
+                                    .ok("告警已重新打开")
                                     .inval(inval)
                                     .act(),
                             )
@@ -396,7 +396,7 @@ impl Hub {
                         row
                     },
                 )
-                .empty("No Dependabot alerts (or Dependabot alerts are disabled).");
+                .empty("暂无 Dependabot 告警（或 Dependabot 告警已禁用）。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
@@ -471,7 +471,7 @@ impl Hub {
                 widgets::card().p_6().child(md).into_any_element()
             }
             Load::Loading => widgets::loading(),
-            Load::Failed(_) => widgets::empty("No security policy. Add a SECURITY.md to tell people how to report vulnerabilities."),
+            Load::Failed(_) => widgets::empty("暂无安全策略。添加 SECURITY.md 说明如何上报漏洞。"),
         };
         widgets::col()
             .gap_3()
@@ -479,24 +479,24 @@ impl Hub {
                 widgets::card()
                     .child(toggle(
                         "t-alerts",
-                        "Dependabot alerts",
+                        "Dependabot 告警",
                         alerts,
                         format!("/repos/{repo}/vulnerability-alerts"),
                     ))
                     .child(toggle(
                         "t-fixes",
-                        "Dependabot security updates",
+                        "Dependabot 安全更新",
                         fixes,
                         format!("/repos/{repo}/automated-security-fixes"),
                     ))
                     .child(toggle(
                         "t-report",
-                        "Private vulnerability reporting",
+                        "私有漏洞报告",
                         reporting,
                         format!("/repos/{repo}/private-vulnerability-reporting"),
                     )),
             )
-            .child(widgets::h2("Security policy"))
+            .child(widgets::h2("安全策略"))
             .child(policy_el)
             .into_any_element()
     }
@@ -513,7 +513,7 @@ impl Hub {
         let view = self.choice(
             &view_key,
             if gitlab || bitbucket {
-                "contributors"
+                "贡献者"
             } else {
                 "activity"
             },
@@ -524,12 +524,12 @@ impl Hub {
             ("stargazers", "Stars"),
         ];
         let bitbucket_names = [
-            ("contributors", "Recent contributors"),
+            ("contributors", "近期贡献者"),
             ("forks", "Forks"),
             ("watchers", "Watchers"),
         ];
         let github_names = [
-            ("activity", "Commit activity"),
+            ("activity", "提交活动"),
             ("contributors", "Contributors"),
             ("traffic", "Traffic"),
             ("community", "Community"),
@@ -555,7 +555,7 @@ impl Hub {
             "contributors" => {
                 let spec = ListSpec::new(format!("/repos/{repo}/contributors"), |c| {
                     user_row(c)
-                        .meta(format!("{} commits", c.i("contributions")))
+                        .meta(format!("{} 个提交", c.i("contributions")))
                         .body(String::new())
                 })
                 .people();
@@ -574,7 +574,7 @@ impl Hub {
                     widgets::bar_chart(
                         key,
                         &format!(
-                            "{title} — {} total, {} unique",
+                            "{title} — 共 {}，独立 {}",
                             v.i("count"),
                             v.i("uniques")
                         ),
@@ -593,28 +593,28 @@ impl Hub {
                 }
                 let paths = ListSpec::new(format!("/repos/{repo}/traffic/popular/paths"), |p| {
                     Row::new(p.s("title")).meta(p.s("path")).right(format!(
-                        "{} views · {} unique",
+                        "{} 次浏览 · {} 独立访客",
                         p.i("count"),
                         p.i("uniques")
                     ))
                 })
                 .unpaged()
-                .empty("No popular content yet.");
+                .empty("暂无热门内容。");
                 let referrers =
                     ListSpec::new(format!("/repos/{repo}/traffic/popular/referrers"), |r| {
                         Row::new(r.s("referrer")).right(format!(
-                            "{} views · {} unique",
+                            "{} 次浏览 · {} 独立访客",
                             r.i("count"),
                             r.i("uniques")
                         ))
                     })
                     .unpaged()
-                    .empty("No referring sites yet.");
+                    .empty("暂无引荐站点。");
                 let paths = self.list(&paths, cx);
                 let referrers = self.list(&referrers, cx);
-                col.child(widgets::h2("Popular content"))
+                col.child(widgets::h2("热门内容"))
                     .child(paths)
-                    .child(widgets::h2("Referring sites"))
+                    .child(widgets::h2("引荐站点"))
                     .child(referrers)
                     .into_any_element()
             }
@@ -625,18 +625,18 @@ impl Hub {
                         let items = [
                             ("Description", v.has("description")),
                             ("README", v.has("files.readme")),
-                            ("Code of conduct", v.has("files.code_of_conduct")),
-                            ("Contributing guide", v.has("files.contributing")),
+                            ("行为准则", v.has("files.code_of_conduct")),
+                            ("贡献指南", v.has("files.contributing")),
                             ("License", v.has("files.license")),
-                            ("Issue templates", v.has("files.issue_template")),
+                            ("议题模板", v.has("files.issue_template")),
                             (
-                                "Pull request template",
+                                "拉取请求模板",
                                 v.has("files.pull_request_template"),
                             ),
                         ];
                         let mut card = widgets::card().child(widgets::card_header().child(
                             widgets::h3(format!(
-                                "Community standards — {}% complete",
+                                "社区标准 — 已完成 {}%",
                                 v.i("health_percentage")
                             )),
                         ));
@@ -671,7 +671,7 @@ impl Hub {
                         let packages = v.list("sbom.packages");
                         let mut card = widgets::card().child(
                             widgets::card_header()
-                                .child(widgets::h3(format!("{} packages", packages.len()))),
+                                .child(widgets::h3(format!("{} 个软件包", packages.len()))),
                         );
                         for (i, pkg) in packages.iter().take(400).enumerate() {
                             card = card.child(
@@ -692,7 +692,7 @@ impl Hub {
                             .gap_2()
                             .child(widgets::row().child(widgets::spacer()).child(widgets::btn(
                                 "export-sbom",
-                                "Copy SBOM (SPDX JSON)",
+                                "复制 SBOM（SPDX JSON）",
                                 export,
                             )))
                             .child(card)
@@ -703,18 +703,18 @@ impl Hub {
             }
             "forks" => {
                 let spec = ListSpec::new(format!("/repos/{repo}/forks?sort=stargazers"), repo_row)
-                    .empty("No forks.");
+                    .empty("暂无复刻。");
                 self.list(&spec, cx)
             }
             "stargazers" => {
                 let spec = ListSpec::new(format!("/repos/{repo}/stargazers"), user_row)
-                    .empty("No stargazers yet.")
+                    .empty("暂无星标。")
                     .people();
                 self.list(&spec, cx)
             }
             "watchers" => {
                 let spec = ListSpec::new(format!("/repos/{repo}/subscribers"), user_row)
-                    .empty("No watchers.")
+                    .empty("暂无关注者。")
                     .people();
                 self.list(&spec, cx)
             }
@@ -736,11 +736,11 @@ impl Hub {
                     Load::Ready(v) if v.b("computing") => widgets::col()
                         .gap_2()
                         .child(widgets::empty(
-                            "GitHub is still computing these statistics.",
+                            "GitHub 仍在计算这些统计数据。",
                         ))
                         .child(widgets::btn(
                             "retry-stats",
-                            "Try again",
+                            "重试",
                             Act::run({
                                 let repo = repo.to_string();
                                 move |hub, _, cx| {
@@ -756,14 +756,14 @@ impl Hub {
                             .iter()
                             .map(|w| {
                                 let secs = w.i("week");
-                                (format!("Week of {}", date_from_secs(secs)), w.i("total"))
+                                (format!("{} 当周", date_from_secs(secs)), w.i("total"))
                             })
                             .collect();
                         widgets::col()
                             .gap_3()
                             .child(widgets::card().p_4().child(widgets::bar_chart(
-                                "commits",
-                                "Commits per week, past year",
+                                "提交",
+                                "每周提交数（近一年）",
                                 bars,
                                 140.0,
                             )))
@@ -771,12 +771,12 @@ impl Hub {
                                 widgets::row()
                                     .gap_6()
                                     .child(widgets::dim(format!(
-                                        "{} open issues and pull requests",
+                                        "{} 个打开的议题和拉取请求",
                                         info.i("open_issues_count")
                                     )))
-                                    .child(widgets::dim(format!("{} KB on disk", info.i("size"))))
+                                    .child(widgets::dim(format!("磁盘占用 {} KB", info.i("size"))))
                                     .child(widgets::dim(format!(
-                                        "Created {}",
+                                        "创建于 {}",
                                         time::date(&info.s("created_at"))
                                     ))),
                             )
@@ -807,14 +807,14 @@ impl Hub {
             ("teams", "Teams"),
             ("invites", "Invitations"),
             ("hooks", "Webhooks"),
-            ("keys", "Deploy keys"),
+            ("keys", "部署密钥"),
             ("secrets", "Secrets"),
             ("variables", "Variables"),
             ("environments", "Environments"),
             ("pages", "Pages"),
             ("rules", "Rulesets"),
             ("autolinks", "Autolinks"),
-            ("actions", "Actions permissions"),
+            ("actions", "Actions 权限"),
         ];
         let chips = widgets::chips(
             names
@@ -825,11 +825,11 @@ impl Hub {
         let r = repo.to_string();
         let body = match view.as_str() {
             "access" => {
-                let invite = FormSpec::new("Add a collaborator")
-                    .submit("Send invitation")
-                    .field(Field::text("username", "GitHub login").required())
+                let invite = FormSpec::new("添加协作者")
+                    .submit("发送邀请")
+                    .field(Field::text("username", "GitHub 用户名").required())
                     .field(Field::choice(
-                        "permission",
+                        "权限",
                         "Role",
                         &[
                             ("pull", "Read"),
@@ -847,7 +847,7 @@ impl Hub {
                                 format!("/repos/{r}/collaborators/{}", enc(v.s("username").trim())),
                             )
                             .body(json!({ "permission": v.s("permission") }))
-                            .ok("Invitation sent")
+                            .ok("邀请已发送")
                             .inval(format!("/repos/{r}/invitations"))
                             .inval(format!("/repos/{r}/collaborators"))
                             .act())
@@ -861,10 +861,10 @@ impl Hub {
                     user_row(u)
                         .meta(u.s("role_name"))
                         .action(
-                            "Change role…",
-                            FormSpec::new(format!("Role for {login}"))
+                            "更改角色…",
+                            FormSpec::new(format!("{login} 的角色"))
                                 .field(Field::choice(
-                                    "permission",
+                                    "权限",
                                     "Role",
                                     &[
                                         ("pull", "Read"),
@@ -875,24 +875,24 @@ impl Hub {
                                     ],
                                 ))
                                 .rest("PUT", path.clone())
-                                .ok("Role updated")
+                                .ok("角色已更新")
                                 .inval(inval.clone())
                                 .act(),
                         )
                         .danger(
                             "Remove",
                             Req::rest("DELETE", path)
-                                .ok("Collaborator removed")
+                                .ok("协作者已移除")
                                 .inval(inval)
                                 .act()
                                 .confirm(
-                                    "Remove collaborator?",
-                                    format!("{login} will lose access to this repository."),
+                                    "移除协作者？",
+                                    format!("{login} 将失去对此仓库的访问权限。"),
                                     "Remove",
                                 ),
                         )
                 })
-                .empty("No collaborators.")
+                .empty("暂无协作者。")
                 .people();
                 let list = self.list(&spec, cx);
                 widgets::col()
@@ -900,17 +900,17 @@ impl Hub {
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-collab", "Add people", invite)),
+                            .child(widgets::go_btn("add-collab", "添加成员", invite)),
                     )
                     .child(list)
                     .into_any_element()
             }
             "teams" => {
                 let owner = repo.split('/').next().unwrap_or("").to_string();
-                let add = FormSpec::new("Add a team")
-                    .field(Field::text("slug", "Team slug").required())
+                let add = FormSpec::new("添加团队")
+                    .field(Field::text("slug", "团队 slug").required())
                     .field(Field::choice(
-                        "permission",
+                        "权限",
                         "Role",
                         &[
                             ("pull", "Read"),
@@ -928,7 +928,7 @@ impl Hub {
                                 format!("/orgs/{owner}/teams/{}/repos/{r}", v.s("slug")),
                             )
                             .body(json!({ "permission": v.s("permission") }))
-                            .ok("Team added")
+                            .ok("团队已添加")
                             .inval(format!("/repos/{r}/teams"))
                             .act())
                         }
@@ -946,20 +946,20 @@ impl Hub {
                         .danger(
                             "Remove",
                             Req::rest("DELETE", format!("/orgs/{owner}/teams/{slug}/repos/{r}"))
-                                .ok("Team removed")
+                                .ok("团队已移除")
                                 .inval(format!("/repos/{r}/teams"))
                                 .act(),
                         )
                         .inline()
                 })
-                .empty("No teams have access (teams exist only for organization repositories).");
+                .empty("暂无可访问的团队（团队仅存在于组织仓库）。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-team", "Add team", add)),
+                            .child(widgets::go_btn("add-team", "添加团队", add)),
                     )
                     .child(list)
                     .into_any_element()
@@ -976,10 +976,10 @@ impl Hub {
                             i.s("inviter.login")
                         ))
                         .action(
-                            "Change role…",
-                            FormSpec::new("Invitation role")
+                            "更改角色…",
+                            FormSpec::new("邀请角色")
                                 .field(Field::choice(
-                                    "permissions",
+                                    "权限",
                                     "Role",
                                     &[
                                         ("read", "Read"),
@@ -990,34 +990,34 @@ impl Hub {
                                     ],
                                 ))
                                 .rest("PATCH", format!("/repos/{r}/invitations/{id}"))
-                                .ok("Invitation updated")
+                                .ok("邀请已更新")
                                 .inval(format!("/repos/{r}/invitations"))
                                 .act(),
                         )
                         .danger(
-                            "Cancel invitation",
+                            "取消邀请",
                             Req::rest("DELETE", format!("/repos/{r}/invitations/{id}"))
-                                .ok("Invitation cancelled")
+                                .ok("邀请已取消")
                                 .inval(format!("/repos/{r}/invitations"))
                                 .act(),
                         )
                 })
-                .empty("No pending invitations.");
+                .empty("暂无待处理的邀请。");
                 self.list(&spec, cx)
             }
             "hooks" => self.webhooks(&format!("/repos/{repo}/hooks"), cx),
             "keys" => {
-                let add = FormSpec::new("Add deploy key")
-                    .submit("Add key")
+                let add = FormSpec::new("添加部署密钥")
+                    .submit("添加密钥")
                     .field(Field::text("title", "Title").required())
-                    .field(Field::multiline("key", "Public key").required())
+                    .field(Field::multiline("key", "公钥").required())
                     .field(Field::bool(
                         "read_only",
-                        "Read-only (no write access)",
+                        "只读（无写入权限）",
                         true,
                     ))
                     .rest("POST", format!("/repos/{repo}/keys"))
-                    .ok("Deploy key added")
+                    .ok("部署密钥已添加")
                     .inval(format!("/repos/{repo}/keys"))
                     .act();
                 let spec = ListSpec::new(format!("/repos/{repo}/keys"), move |k| {
@@ -1036,24 +1036,24 @@ impl Hub {
                         .danger(
                             "Delete",
                             Req::rest("DELETE", format!("/repos/{r}/keys/{}", k.i("id")))
-                                .ok("Deploy key deleted")
+                                .ok("部署密钥已删除")
                                 .inval(format!("/repos/{r}/keys"))
                                 .act()
                                 .confirm(
-                                    "Delete deploy key?",
-                                    "Anything using it will lose access.",
+                                    "删除部署密钥？",
+                                    "正在使用它的对象将失去访问权限。",
                                     "Delete",
                                 ),
                         )
                 })
-                .empty("No deploy keys.");
+                .empty("暂无部署密钥。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-key", "Add deploy key", add)),
+                            .child(widgets::go_btn("add-key", "添加部署密钥", add)),
                     )
                     .child(list)
                     .into_any_element()
@@ -1063,7 +1063,7 @@ impl Hub {
                 let scope = self.choice(&scope_key, "actions");
                 let base = format!("/repos/{repo}/{scope}/secrets");
                 let add = secret_form(
-                    "New secret",
+                    "新建密钥",
                     format!("{base}/public-key"),
                     base.clone(),
                     base.clone(),
@@ -1074,26 +1074,26 @@ impl Hub {
                     let name = s.s("name");
                     Row::new(name.clone())
                         .icon("lock", widgets::gray())
-                        .meta(format!("Updated {}", time::ago(&s.s("updated_at"))))
+                        .meta(format!("更新于 {}", time::ago(&s.s("updated_at"))))
                         .action(
                             "Update…",
-                            secret_form("Update secret", k.clone(), b.clone(), b.clone(), &name),
+                            secret_form("更新密钥", k.clone(), b.clone(), b.clone(), &name),
                         )
                         .danger(
                             "Delete",
                             Req::rest("DELETE", format!("{b}/{name}"))
-                                .ok("Secret deleted")
+                                .ok("密钥已删除")
                                 .inval(b.clone())
                                 .act()
                                 .confirm(
-                                    "Delete secret?",
-                                    format!("Workflows using {name} will no longer receive it."),
+                                    "删除密钥？",
+                                    format!("使用 {name} 的工作流将不再收到它。"),
                                     "Delete",
                                 ),
                         )
                 })
                 .items("secrets")
-                .empty("No secrets.");
+                .empty("暂无密钥。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
@@ -1105,21 +1105,21 @@ impl Hub {
                                 ("Codespaces".into(), scope == "codespaces", Act::choose(&scope_key, "codespaces")),
                             ]))
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-secret", "New secret", add)),
+                            .child(widgets::go_btn("add-secret", "新建密钥", add)),
                     )
-                    .child(widgets::faint("Values are encrypted on this machine with the repository's public key before they are sent."))
+                    .child(widgets::faint("发送前，值会先用仓库公钥在本机加密。"))
                     .child(list)
                     .into_any_element()
             }
             "variables" => self.variables(&format!("/repos/{repo}/actions/variables"), cx),
             "environments" => {
-                let add = FormSpec::new("New environment")
-                    .submit("Configure environment")
+                let add = FormSpec::new("新建环境")
+                    .submit("配置环境")
                     .field(Field::text("name", "Name").required())
-                    .field(Field::number("wait_timer", "Wait timer (minutes)"))
+                    .field(Field::number("wait_timer", "等待时间（分钟）"))
                     .field(
-                        Field::list("reviewers", "Required reviewers")
-                            .hint("User IDs, comma separated (optional)."),
+                        Field::list("reviewers", "必需评审人")
+                            .hint("用户 ID，以逗号分隔（可选）。"),
                     )
                     .build_with({
                         let r = r.clone();
@@ -1142,7 +1142,7 @@ impl Hub {
                                 format!("/repos/{r}/environments/{}", enc(v.s("name").trim())),
                             )
                             .body(body)
-                            .ok("Environment saved")
+                            .ok("环境已保存")
                             .inval(format!("/repos/{r}/environments"))
                             .act())
                         }
@@ -1159,14 +1159,14 @@ impl Hub {
                     Row::new(name.clone())
                         .icon("deploy", widgets::gray())
                         .meta(if rules.is_empty() {
-                            "No protection rules".to_string()
+                            "暂无保护规则".to_string()
                         } else {
                             rules.join(", ")
                         })
                         .action(
                             "Secrets…",
                             secret_form(
-                                &format!("New secret for {name}"),
+                                &format!("为 {name} 新建密钥"),
                                 format!("{base}/secrets/public-key"),
                                 format!("{base}/secrets"),
                                 base.clone(),
@@ -1174,39 +1174,39 @@ impl Hub {
                             ),
                         )
                         .action(
-                            "Add variable…",
-                            FormSpec::new(format!("New variable for {name}"))
+                            "添加变量…",
+                            FormSpec::new(format!("为 {name} 新建变量"))
                                 .field(Field::text("name", "Name").required())
                                 .field(Field::multiline("value", "Value").required())
                                 .rest("POST", format!("{base}/variables"))
-                                .ok("Variable created")
+                                .ok("变量已创建")
                                 .inval(base.clone())
                                 .act(),
                         )
                         .danger(
                             "Delete",
                             Req::rest("DELETE", base)
-                                .ok("Environment deleted")
+                                .ok("环境已删除")
                                 .inval(format!("/repos/{r}/environments"))
                                 .act()
                                 .confirm(
-                                    "Delete environment?",
+                                    "删除环境？",
                                     format!(
-                                        "{name}, its secrets and protection rules will be removed."
+                                        "{name} 及其密钥和保护规则将被移除。"
                                     ),
                                     "Delete",
                                 ),
                         )
                 })
                 .items("environments")
-                .empty("No environments.");
+                .empty("暂无环境。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-env", "New environment", add)),
+                            .child(widgets::go_btn("add-env", "新建环境", add)),
                     )
                     .child(list)
                     .into_any_element()
@@ -1222,41 +1222,41 @@ impl Hub {
                             if s.s("enforcement") == "active" { "Disable" } else { "Enable" },
                             Req::rest("PUT", format!("/repos/{r}/rulesets/{}", s.i("id")))
                                 .body(json!({ "enforcement": if s.s("enforcement") == "active" { "disabled" } else { "active" } }))
-                                .ok("Ruleset updated")
+                                .ok("规则集已更新")
                                 .inval(format!("/repos/{r}/rulesets"))
                                 .act(),
                         )
                         .danger(
                             "Delete",
-                            Req::rest("DELETE", format!("/repos/{r}/rulesets/{}", s.i("id"))).ok("Ruleset deleted").inval(format!("/repos/{r}/rulesets")).act().confirm(
-                                "Delete ruleset?",
-                                "Its rules stop applying immediately.",
+                            Req::rest("DELETE", format!("/repos/{r}/rulesets/{}", s.i("id"))).ok("规则集已删除").inval(format!("/repos/{r}/rulesets")).act().confirm(
+                                "删除规则集？",
+                                "其规则将立即停止生效。",
                                 "Delete",
                             ),
                         )
                 })
-                .empty("No rulesets. Branch protection rules are managed from the Branches tab.");
+                .empty("暂无规则集。分支保护规则在“分支”页签中管理。");
                 self.list(&spec, cx)
             }
             "autolinks" => {
-                let add = FormSpec::new("Add autolink reference")
+                let add = FormSpec::new("添加自动链接引用")
                     .field(
-                        Field::text("key_prefix", "Reference prefix")
+                        Field::text("key_prefix", "引用前缀")
                             .required()
-                            .hint("e.g. TICKET-"),
+                            .hint("如 TICKET-"),
                     )
                     .field(
-                        Field::text("url_template", "Target URL")
+                        Field::text("url_template", "目标 URL")
                             .required()
                             .hint("Must contain <num>, e.g. https://example.com/ticket?q=<num>"),
                     )
                     .field(Field::bool(
                         "is_alphanumeric",
-                        "Alphanumeric references",
+                        "字母数字引用",
                         true,
                     ))
                     .rest("POST", format!("/repos/{repo}/autolinks"))
-                    .ok("Autolink added")
+                    .ok("自动链接已添加")
                     .inval(format!("/repos/{repo}/autolinks"))
                     .act();
                 let spec = ListSpec::new(format!("/repos/{repo}/autolinks"), move |a| {
@@ -1266,20 +1266,20 @@ impl Hub {
                         .danger(
                             "Delete",
                             Req::rest("DELETE", format!("/repos/{r}/autolinks/{}", a.i("id")))
-                                .ok("Autolink deleted")
+                                .ok("自动链接已删除")
                                 .inval(format!("/repos/{r}/autolinks"))
                                 .act(),
                         )
                 })
                 .unpaged()
-                .empty("No autolink references.");
+                .empty("暂无自动链接引用。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_3()
                     .child(
                         widgets::row()
                             .child(widgets::spacer())
-                            .child(widgets::go_btn("add-autolink", "Add autolink", add)),
+                            .child(widgets::go_btn("add-autolink", "添加自动链接", add)),
                     )
                     .child(list)
                     .into_any_element()
@@ -1293,12 +1293,12 @@ impl Hub {
                     card = card
                         .child(
                             widgets::row()
-                                .child(div().flex_1().child("Actions enabled"))
+                                .child(div().flex_1().child("Actions 已启用"))
                                 .child(widgets::dim(v.s("enabled"))),
                         )
                         .child(
                             widgets::row()
-                                .child(div().flex_1().child("Allowed actions"))
+                                .child(div().flex_1().child("允许的 Actions"))
                                 .child(widgets::dim(v.s("allowed_actions"))),
                         );
                 }
@@ -1306,28 +1306,28 @@ impl Hub {
                     card = card
                         .child(
                             widgets::row()
-                                .child(div().flex_1().child("Default GITHUB_TOKEN permissions"))
+                                .child(div().flex_1().child("默认 GITHUB_TOKEN 权限"))
                                 .child(widgets::dim(v.s("default_workflow_permissions"))),
                         )
                         .child(
                             widgets::row()
-                                .child(div().flex_1().child("Actions can approve pull requests"))
+                                .child(div().flex_1().child("允许 Actions 批准拉取请求"))
                                 .child(widgets::dim(v.s("can_approve_pull_request_reviews"))),
                         );
                 }
-                let edit = FormSpec::new("Actions permissions")
+                let edit = FormSpec::new("Actions 权限")
                     .field(Field::bool(
-                        "enabled",
-                        "Allow GitHub Actions in this repository",
+                        "已启用",
+                        "在此仓库中允许 GitHub Actions",
                         perms.ready().map(|v| v.b("enabled")).unwrap_or(true),
                     ))
                     .field(
                         Field::choice(
                             "allowed_actions",
-                            "Allowed actions",
+                            "允许的 Actions",
                             &[
                                 ("all", "All"),
-                                ("local_only", "Local only"),
+                                ("local_only", "仅本地"),
                                 ("selected", "Selected"),
                             ],
                         )
@@ -1342,14 +1342,14 @@ impl Hub {
                     .ok("Saved")
                     .inval(format!("/repos/{repo}/actions/permissions"))
                     .act();
-                let token = FormSpec::new("Workflow permissions")
+                let token = FormSpec::new("工作流权限")
                     .field(
                         Field::choice(
                             "default_workflow_permissions",
-                            "GITHUB_TOKEN default",
+                            "GITHUB_TOKEN 默认值",
                             &[
-                                ("read", "Read repository contents"),
-                                ("write", "Read and write"),
+                                ("read", "读取仓库内容"),
+                                ("write", "读写"),
                             ],
                         )
                         .value(
@@ -1361,7 +1361,7 @@ impl Hub {
                     )
                     .field(Field::bool(
                         "can_approve_pull_request_reviews",
-                        "Allow Actions to create and approve pull requests",
+                        "允许 Actions 创建并批准拉取请求",
                         workflow
                             .ready()
                             .map(|v| v.b("can_approve_pull_request_reviews"))
@@ -1378,12 +1378,12 @@ impl Hub {
                         widgets::row()
                             .child(widgets::btn(
                                 "edit-actions",
-                                "Edit Actions permissions",
+                                "编辑 Actions 权限",
                                 edit,
                             ))
                             .child(widgets::btn(
                                 "edit-token",
-                                "Edit workflow permissions",
+                                "编辑工作流权限",
                                 token,
                             )),
                     )
@@ -1402,12 +1402,12 @@ impl Hub {
     pub fn webhooks(&mut self, base: &str, cx: &mut Context<Self>) -> AnyElement {
         let hook_fields = |v: &Value| {
             vec![
-                Field::text("config.url", "Payload URL")
+                Field::text("config.url", "载荷 URL")
                     .value(v.s("config.url"))
                     .required(),
                 Field::choice(
                     "config.content_type",
-                    "Content type",
+                    "内容类型",
                     &[
                         ("json", "application/json"),
                         ("form", "application/x-www-form-urlencoded"),
@@ -1433,12 +1433,12 @@ impl Hub {
                 Field::bool("active", "Active", v.b("active") || v.is_null()),
             ]
         };
-        let add = FormSpec::new("Add webhook")
-            .submit("Add webhook")
+        let add = FormSpec::new("添加 Webhook")
+            .submit("添加 Webhook")
             .fields(hook_fields(&Value::Null))
             .rest("POST", base.to_string())
             .extra(json!({ "name": "web" }))
-            .ok("Webhook added")
+            .ok("Webhook 已添加")
             .inval(base.to_string())
             .act();
         let b = base.to_string();
@@ -1447,7 +1447,7 @@ impl Hub {
             let path = format!("{b}/{id}");
             Row::new(h.s("config.url"))
                 .icon(
-                    "webhook",
+                    "Webhook",
                     if h.b("active") {
                         widgets::green()
                     } else {
@@ -1455,7 +1455,7 @@ impl Hub {
                     },
                 )
                 .meta(format!(
-                    "{}  ·  last response {} {}",
+                    "{}  ·  最后响应 {} {}",
                     h.list("events")
                         .iter()
                         .filter_map(|e| e.as_str())
@@ -1466,47 +1466,47 @@ impl Hub {
                 ))
                 .action(
                     "Edit…",
-                    FormSpec::new("Edit webhook")
+                    FormSpec::new("编辑 Webhook")
                         .fields(hook_fields(h))
                         .rest("PATCH", path.clone())
-                        .ok("Webhook saved")
+                        .ok("Webhook 已保存")
                         .inval(b.clone())
                         .act(),
                 )
                 .action(
                     "Ping",
                     Req::rest("POST", format!("{path}/pings"))
-                        .ok("Ping sent")
+                        .ok("Ping 已发送")
                         .inval(b.clone())
                         .act(),
                 )
                 .action(
-                    "Test push",
+                    "测试推送",
                     Req::rest("POST", format!("{path}/tests"))
-                        .ok("Test push sent")
+                        .ok("测试推送已发送")
                         .act(),
                 )
                 .danger(
                     "Delete",
                     Req::rest("DELETE", path)
-                        .ok("Webhook deleted")
+                        .ok("Webhook 已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete webhook?",
-                            "Deliveries to this URL will stop.",
+                            "删除 Webhook？",
+                            "发往此 URL 的投递将停止。",
                             "Delete",
                         ),
                 )
         })
-        .empty("No webhooks.");
+        .empty("暂无 Webhook。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("add-hook", "Add webhook", add)),
+                    .child(widgets::go_btn("add-hook", "添加 Webhook", add)),
             )
             .child(list)
             .into_any_element()
@@ -1514,7 +1514,7 @@ impl Hub {
 
     /// Actions variables for a repository or organization.
     pub fn variables(&mut self, base: &str, cx: &mut Context<Self>) -> AnyElement {
-        let add = FormSpec::new("New variable")
+        let add = FormSpec::new("新建变量")
             .field(Field::text("name", "Name").required())
             .field(Field::multiline("value", "Value").required())
             .rest("POST", base.to_string())
@@ -1527,7 +1527,7 @@ impl Hub {
                     body
                 }
             })
-            .ok("Variable created")
+            .ok("变量已创建")
             .inval(base.to_string())
             .act();
         let b = base.to_string();
@@ -1539,39 +1539,39 @@ impl Hub {
                 .meta(json::clip(&v.s("value"), 80))
                 .action(
                     "Edit…",
-                    FormSpec::new(format!("Edit {name}"))
+                    FormSpec::new(format!("编辑 {name}"))
                         .field(
                             Field::multiline("value", "Value")
                                 .value(v.s("value"))
                                 .required(),
                         )
                         .rest("PATCH", path.clone())
-                        .ok("Variable saved")
+                        .ok("变量已保存")
                         .inval(b.clone())
                         .act(),
                 )
                 .danger(
                     "Delete",
                     Req::rest("DELETE", path)
-                        .ok("Variable deleted")
+                        .ok("变量已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete variable?",
-                            format!("{name} will be removed."),
+                            "删除变量？",
+                            format!("{name} 将被移除。"),
                             "Delete",
                         ),
                 )
         })
         .items("variables")
-        .empty("No variables.");
+        .empty("暂无变量。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("add-var", "New variable", add)),
+                    .child(widgets::go_btn("add-var", "新建变量", add)),
             )
             .child(list)
             .into_any_element()
@@ -1580,13 +1580,13 @@ impl Hub {
     fn pages_settings(&mut self, repo: &str, info: &Value, cx: &mut Context<Self>) -> AnyElement {
         let path = format!("/repos/{repo}/pages");
         let load = self.fetch(&path, cx);
-        let enable = FormSpec::new("Publish with GitHub Pages")
-            .submit("Enable Pages")
+        let enable = FormSpec::new("使用 GitHub Pages 发布")
+            .submit("启用 Pages")
             .field(Field::choice(
                 "build_type",
                 "Source",
                 &[
-                    ("legacy", "Deploy from a branch"),
+                    ("legacy", "从分支部署"),
                     ("workflow", "GitHub Actions"),
                 ],
             ))
@@ -1597,20 +1597,20 @@ impl Hub {
                 &[("/", "/ (root)"), ("/docs", "/docs")],
             ))
             .rest("POST", path.clone())
-            .ok("Pages enabled")
+            .ok("Pages 已启用")
             .inval(path.clone())
             .act();
         match load {
             Load::Ready(v) => {
-                let edit = FormSpec::new("Pages settings")
+                let edit = FormSpec::new("Pages 设置")
                     .field(
-                        Field::text("cname", "Custom domain")
+                        Field::text("cname", "自定义域名")
                             .value(v.s("cname"))
                             .keep_empty(),
                     )
                     .field(Field::bool(
                         "https_enforced",
-                        "Enforce HTTPS",
+                        "强制 HTTPS",
                         v.b("https_enforced"),
                     ))
                     .field(
@@ -1618,7 +1618,7 @@ impl Hub {
                             "build_type",
                             "Source",
                             &[
-                                ("legacy", "Deploy from a branch"),
+                                ("legacy", "从分支部署"),
                                 ("workflow", "GitHub Actions"),
                             ],
                         )
@@ -1634,7 +1634,7 @@ impl Hub {
                         .value(v.s("source.path")),
                     )
                     .rest("PUT", path.clone())
-                    .ok("Pages settings saved")
+                    .ok("Pages 设置已保存")
                     .inval(path.clone())
                     .act();
                 widgets::card()
@@ -1643,7 +1643,7 @@ impl Hub {
                     .child(
                         widgets::row()
                             .child(icon("globe", 16.0, widgets::green()))
-                            .child(widgets::h3("Your site is live"))
+                            .child(widgets::h3("站点已上线"))
                             .child(
                                 crate::ui::Link::new("pages-url", v.s("html_url"))
                                     .url(v.s("html_url")),
@@ -1657,12 +1657,12 @@ impl Hub {
                     )))
                     .child(
                         widgets::row()
-                            .child(widgets::btn("edit-pages", "Edit settings", edit))
+                            .child(widgets::btn("edit-pages", "编辑设置", edit))
                             .child(widgets::btn(
                                 "build-pages",
-                                "Request a build",
+                                "请求构建",
                                 Req::rest("POST", format!("{path}/builds"))
-                                    .ok("Build requested")
+                                    .ok("已请求构建")
                                     .inval(path.clone())
                                     .act(),
                             ))
@@ -1670,12 +1670,12 @@ impl Hub {
                                 "disable-pages",
                                 "Unpublish",
                                 Req::rest("DELETE", path.clone())
-                                    .ok("Pages disabled")
+                                    .ok("Pages 已禁用")
                                     .inval(path.clone())
                                     .act()
                                     .confirm(
-                                        "Unpublish the site?",
-                                        "The site will go offline.",
+                                        "取消发布站点？",
+                                        "站点将下线。",
                                         "Unpublish",
                                     ),
                             )),
@@ -1687,9 +1687,9 @@ impl Hub {
                 .p_4()
                 .gap_2()
                 .child(widgets::dim(
-                    "GitHub Pages is not enabled for this repository.",
+                    "此仓库未启用 GitHub Pages。",
                 ))
-                .child(div().child(widgets::go_btn("enable-pages", "Enable Pages", enable)))
+                .child(div().child(widgets::go_btn("enable-pages", "启用 Pages", enable)))
                 .into_any_element(),
         }
     }
@@ -1702,10 +1702,10 @@ impl Hub {
     ) -> AnyElement {
         let p = palette();
         let path = format!("/repos/{repo}");
-        let edit = FormSpec::new("Repository settings")
+        let edit = FormSpec::new("仓库设置")
             .width(640.0)
             .field(
-                Field::text("name", "Repository name")
+                Field::text("name", "仓库名称")
                     .value(info.s("name"))
                     .required(),
             )
@@ -1719,10 +1719,10 @@ impl Hub {
                     .value(info.s("homepage"))
                     .keep_empty(),
             )
-            .field(Field::text("default_branch", "Default branch").value(info.s("default_branch")))
+            .field(Field::text("default_branch", "默认分支").value(info.s("default_branch")))
             .field(Field::bool(
                 "is_template",
-                "Template repository",
+                "模板仓库",
                 info.b("is_template"),
             ))
             .field(Field::bool("has_issues", "Issues", info.b("has_issues")))
@@ -1739,41 +1739,41 @@ impl Hub {
             ))
             .field(Field::bool(
                 "allow_merge_commit",
-                "Allow merge commits",
+                "允许合并提交",
                 info.b("allow_merge_commit"),
             ))
             .field(Field::bool(
                 "allow_squash_merge",
-                "Allow squash merging",
+                "允许压缩合并",
                 info.b("allow_squash_merge"),
             ))
             .field(Field::bool(
                 "allow_rebase_merge",
-                "Allow rebase merging",
+                "允许变基合并",
                 info.b("allow_rebase_merge"),
             ))
             .field(Field::bool(
                 "allow_auto_merge",
-                "Allow auto-merge",
+                "允许自动合并",
                 info.b("allow_auto_merge"),
             ))
             .field(Field::bool(
                 "allow_update_branch",
-                "Always suggest updating pull request branches",
+                "始终建议更新拉取请求分支",
                 info.b("allow_update_branch"),
             ))
             .field(Field::bool(
                 "delete_branch_on_merge",
-                "Automatically delete head branches",
+                "自动删除源分支",
                 info.b("delete_branch_on_merge"),
             ))
             .field(Field::bool(
                 "web_commit_signoff_required",
-                "Require contributors to sign off on web commits",
+                "要求贡献者对网页提交签名确认",
                 info.b("web_commit_signoff_required"),
             ))
             .rest("PATCH", path.clone())
-            .ok("Settings saved")
+            .ok("设置已保存")
             .inval(path.clone())
             .then(|hub, value, cx| {
                 let full = value.s("full_name");
@@ -1803,70 +1803,70 @@ impl Hub {
                     .keep_empty(),
             )
             .rest("PUT", format!("{path}/topics"))
-            .ok("Topics saved")
+            .ok("主题已保存")
             .inval(path.clone())
             .act();
         let private = info.b("private");
         let visibility = Req::rest("PATCH", path.clone())
             .body(json!({ "private": !private }))
-            .ok("Visibility changed")
+            .ok("可见性已更改")
             .inval(path.clone())
             .act()
             .confirm(
                 if private {
-                    "Make this repository public?"
+                    "将此仓库设为公开？"
                 } else {
-                    "Make this repository private?"
+                    "将此仓库设为私有？"
                 },
                 if private {
-                    "Everyone will be able to see the code, issues and history."
+                    "所有人都能看到代码、议题和历史记录。"
                 } else {
-                    "Stars and watchers from people without access are removed."
+                    "无访问权限者的星标和关注将被移除。"
                 },
-                "Change visibility",
+                "更改可见性",
             );
         let archived = info.b("archived");
         let archive = Req::rest("PATCH", path.clone())
             .body(json!({ "archived": !archived }))
             .ok(if archived {
-                "Repository unarchived"
+                "仓库已取消归档"
             } else {
-                "Repository archived"
+                "仓库已归档"
             })
             .inval(path.clone())
             .act()
             .confirm(
                 if archived {
-                    "Unarchive this repository?"
+                    "取消归档此仓库？"
                 } else {
-                    "Archive this repository?"
+                    "归档此仓库？"
                 },
-                "Archived repositories are read-only.",
+                "已归档的仓库为只读。",
                 if archived { "Unarchive" } else { "Archive" },
             );
-        let transfer = FormSpec::new("Transfer ownership")
-            .submit("Transfer repository")
+        let transfer = FormSpec::new("转移所有权")
+            .submit("转移仓库")
             .danger()
-            .note("Transfer this repository to another user or an organization you can create repositories in.")
-            .field(Field::text("new_owner", "New owner").required())
-            .field(Field::text("new_name", "New name (optional)"))
+            .note("将此仓库转移给其他用户，或你有权创建仓库的组织。")
+            .field(Field::text("new_owner", "新所有者").required())
+            .field(Field::text("new_name", "新名称（可选）"))
             .rest("POST", format!("{path}/transfer"))
-            .ok("Transfer started")
+            .ok("转移已开始")
             .act();
         let name = info.s("name");
-        let delete = FormSpec::new(format!("Delete {repo}"))
-            .submit("Delete this repository")
+        let delete = FormSpec::new(format!("删除 {repo}"))
+            .submit("删除此仓库")
             .danger()
-            .note("This permanently deletes the repository, wiki, issues, comments, packages, secrets, workflow runs and team permissions. It cannot be undone.")
-            .field(Field::text("confirm", format!("Type “{repo}” to confirm").as_str()).required())
+            .note("此操作将永久删除仓库、Wiki、议题、评论、软件包、密钥、工作流运行和团队权限，且无法撤销。")
+            .field(Field::text("confirm", format!("输入“{repo}”以确认").as_str()).required())
             .build_with({
                 let repo = repo.to_string();
                 move |v| {
                     if v.s("confirm").trim() != repo {
-                        return Err("The name does not match.".into());
+                        return Err("名称不匹配。".into());
                     }
                     Ok(Req::rest("DELETE", format!("/repos/{repo}"))
-                        .ok("Repository deleted")
+                        .ok("仓库已删除")
                         .inval("/user/repos")
                         .then(|hub, _, cx| hub.go(Route::Repos, cx))
                         .act())
@@ -1896,40 +1896,40 @@ impl Hub {
                     .gap_2()
                     .child(widgets::h2("General"))
                     .child(widgets::dim(
-                        "Name, description, features, merge options and branch defaults.",
+                        "名称、描述、功能、合并选项和分支默认值。",
                     ))
                     .child(
                         widgets::row()
-                            .child(widgets::primary("edit-settings", "Edit settings", edit))
-                            .child(widgets::btn("edit-topics", "Edit topics", topics)),
+                            .child(widgets::primary("edit-settings", "编辑设置", edit))
+                            .child(widgets::btn("edit-topics", "编辑主题", topics)),
                     ),
             )
-            .child(widgets::h2("Danger zone"))
+            .child(widgets::h2("危险区域"))
             .child(
                 widgets::card()
                     .border_color(rgb(widgets::red()))
                     .child(danger_row(
-                        "Change visibility",
+                        "更改可见性",
                         if private {
-                            "This repository is private."
+                            "此仓库为私有。"
                         } else {
-                            "This repository is public."
+                            "此仓库为公开。"
                         },
-                        widgets::danger("visibility", "Change visibility", visibility)
+                        widgets::danger("可见性", "更改可见性", visibility)
                             .into_any_element(),
                     ))
                     .child(danger_row(
-                        "Transfer ownership",
-                        "Move this repository to another user or organization.",
-                        widgets::danger("transfer", "Transfer", transfer).into_any_element(),
+                        "转移所有权",
+                        "将此仓库移至其他用户或组织。",
+                        widgets::danger("转移", "Transfer", transfer).into_any_element(),
                     ))
                     .child(danger_row(
                         if archived {
-                            "Unarchive this repository"
+                            "取消归档此仓库"
                         } else {
-                            "Archive this repository"
+                            "归档此仓库"
                         },
-                        "Mark this repository archived and read-only.",
+                        "将此仓库标记为已归档且只读。",
                         widgets::danger(
                             "archive",
                             if archived { "Unarchive" } else { "Archive" },
@@ -1938,9 +1938,9 @@ impl Hub {
                         .into_any_element(),
                     ))
                     .child(danger_row(
-                        "Delete this repository",
-                        "Once deleted, it is gone for good.",
-                        widgets::danger("delete-repo", "Delete this repository", delete)
+                        "删除此仓库",
+                        "一旦删除将无法恢复。",
+                        widgets::danger("delete-repo", "删除此仓库", delete)
                             .into_any_element(),
                     )),
             )

@@ -37,7 +37,7 @@ const MAX_PAGELEN: u64 = 50;
 pub fn missing(what: &str) -> anyhow::Error {
     anyhow::Error::new(Status {
         code: 404,
-        message: format!("Bitbucket has no {what}."),
+        message: format!("Bitbucket 没有 {what}。"),
     })
 }
 
@@ -207,7 +207,7 @@ pub fn personal_workspace(c: &Client) -> Result<String> {
 pub fn user_by_login(c: &Client, login: &str) -> Result<Value> {
     let login = login.trim_start_matches('@');
     if let Ok(found) = c.memo.get_or(&format!("login:{login}"), HOUR, || {
-        Err(anyhow::anyhow!("not seen"))
+        Err(anyhow::anyhow!("未见"))
     }) {
         return Ok(found);
     }
@@ -247,8 +247,8 @@ pub fn rest(c: &Client, method: &str, path: &str, body: Option<&Value>) -> Resul
         ["repos", ws, slug, rest @ ..] => repos::route(&ask, &format!("{ws}/{slug}"), rest),
         ["gitignore", "templates"] | ["licenses"] => Ok(json!([])),
         ["rate_limit"] => Ok(json!({})),
-        ["notifications", ..] => Err(missing("notifications inbox")),
-        _ => Err(missing(&format!("equivalent of {}", ask.parts.join("/")))),
+        ["notifications", ..] => Err(missing("通知收件箱")),
+        _ => Err(missing(&format!("等同于 {}", ask.parts.join("/")))),
     }
 }
 

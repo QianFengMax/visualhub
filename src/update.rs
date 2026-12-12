@@ -117,7 +117,7 @@ pub fn check() -> UpdateStatus {
         {
             Ok(v) => v,
             Err(err) => {
-                return UpdateStatus::Failed(format!("GitHub's answer was unreadable: {err}"))
+                return UpdateStatus::Failed(format!("GitHub 的响应无法读取：{err}"))
             }
         },
         Err(err) => return UpdateStatus::Failed(format!("{err}")),
@@ -217,7 +217,7 @@ pub fn download(installer: &Installer, received: &AtomicU64) -> anyhow::Result<P
     std::fs::create_dir_all(&dir)?;
     let name = Path::new(&installer.file_name)
         .file_name()
-        .context("the release's file name has a path in it")?;
+        .context("发布文件名中包含路径")?;
     let path = dir.join(name);
 
     let mut response = ureq::get(&installer.url)
@@ -244,7 +244,7 @@ pub fn download(installer: &Installer, received: &AtomicU64) -> anyhow::Result<P
         total += n as u64;
         anyhow::ensure!(
             total <= cap,
-            "the download is larger than the release says it is"
+            "下载文件比发布声明的大小更大"
         );
         hasher.update(&buf[..n]);
         file.write_all(&buf[..n])?;
@@ -256,7 +256,7 @@ pub fn download(installer: &Installer, received: &AtomicU64) -> anyhow::Result<P
     if installer.size > 0 {
         anyhow::ensure!(
             total == installer.size,
-            "the download stopped at {total} of {} bytes",
+            "下载在 {} 字节中的 {total} 字节处停止",
             installer.size
         );
     }
@@ -264,7 +264,7 @@ pub fn download(installer: &Installer, received: &AtomicU64) -> anyhow::Result<P
         let got = format!("{:x}", hasher.finalize());
         anyhow::ensure!(
             &got == want,
-            "the download's SHA-256 is {got}, not the {want} the release lists"
+            "下载文件的 SHA-256 为 {got}，与发布列出的 {want} 不符"
         );
     }
     Ok(path)
@@ -314,15 +314,15 @@ fn is_writable(dir: &Path) -> bool {
 /// start once this process exits.
 #[cfg(target_os = "macos")]
 pub fn install_and_restart(zip: &Path) -> anyhow::Result<()> {
-    let app = bundle_path().context("VisualHub isn't running from an application bundle")?;
+    let app = bundle_path().context("VisualHub 未从应用程序包中运行")?;
     let parent = app
         .parent()
-        .context("the application bundle has no folder")?;
+        .context("应用程序包没有文件夹")?;
     // Staged beside the bundle, not in the temporary directory: the swap
     // below is a rename, and a rename cannot cross volumes.
     let stage = parent.join(format!(".visualhub-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&stage);
-    std::fs::create_dir(&stage).with_context(|| format!("can't write to {}", parent.display()))?;
+    std::fs::create_dir(&stage).with_context(|| format!("无法写入 {}", parent.display()))?;
 
     let unpacked = unpack(zip, &stage).and_then(|new_app| {
         verify_signature(&app, &new_app)?;
@@ -341,11 +341,11 @@ pub fn install_and_restart(zip: &Path) -> anyhow::Result<()> {
     let backup = parent.join(format!(".VisualHub.app.old-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&backup);
     std::fs::rename(&app, &backup)
-        .with_context(|| format!("can't move {} aside", app.display()))?;
+        .with_context(|| format!("无法将 {} 移到一旁", app.display()))?;
     if let Err(err) = std::fs::rename(&new_app, &app) {
         let _ = std::fs::rename(&backup, &app);
         let _ = std::fs::remove_dir_all(&stage);
-        return Err(anyhow::Error::new(err).context("can't move the new version into place"));
+        return Err(anyhow::Error::new(err).context("无法将新版本移动到目标位置"));
     }
     let _ = std::fs::remove_dir_all(&backup);
     let _ = std::fs::remove_dir_all(&stage);
@@ -366,16 +366,16 @@ fn unpack(zip: &Path, stage: &Path) -> anyhow::Result<PathBuf> {
         .arg(zip)
         .arg(stage)
         .output()
-        .context("can't run ditto")?;
+        .context("无法运行 ditto")?;
     anyhow::ensure!(
         out.status.success(),
-        "unpacking the update failed: {}",
+        "解包更新失败：{}",
         String::from_utf8_lossy(&out.stderr).trim()
     );
     let app = stage.join("VisualHub.app");
     anyhow::ensure!(
         app.join("Contents/MacOS/visualhub").is_file(),
-        "the download has no VisualHub.app in it"
+        "下载内容中没有 VisualHub.app"
     );
     Ok(app)
 }
@@ -416,10 +416,10 @@ fn verify_signature(app: &Path, new_app: &Path) -> anyhow::Result<()> {
             .args(["--verify", "--strict"])
             .arg(new_app)
             .output()
-            .context("can't run codesign")?;
+            .context("无法运行 codesign")?;
         anyhow::ensure!(
             out.status.success(),
-            "the update's signature is invalid: {}",
+            "更新的签名无效：{}",
             String::from_utf8_lossy(&out.stderr).trim()
         );
     }
@@ -429,11 +429,11 @@ fn verify_signature(app: &Path, new_app: &Path) -> anyhow::Result<()> {
         return Ok(());
     };
     let Some(theirs) = theirs else {
-        anyhow::bail!("the update isn't signed, and this copy is");
+        anyhow::bail!("更新未签名，而当前副本已签名");
     };
     anyhow::ensure!(
         ours == theirs,
-        "the update is signed by a different developer"
+        "更新由其他开发者签名"
     );
     Ok(())
 }
@@ -450,7 +450,7 @@ fn relaunch(app: &Path) -> anyhow::Result<()> {
         .arg("-c")
         .arg(script)
         .spawn()
-        .context("can't start the relauncher")?;
+        .context("无法启动重启器")?;
     Ok(())
 }
 
@@ -490,7 +490,7 @@ pub fn install_and_restart(setup: &Path) -> anyhow::Result<()> {
     /// the waiter outlives us.
     const DETACHED_NO_WINDOW: u32 = 0x0000_0008 | 0x0800_0000;
 
-    let dir = install_dir().context("this copy wasn't put here by the installer")?;
+    let dir = install_dir().context("此副本不是由安装程序放置的")?;
     let exe = dir.join("visualhub.exe");
     // The installer is elevated (its manifest asks for admin), so the
     // relaunch has to be a separate, unelevated Start-Process — starting
@@ -510,7 +510,7 @@ pub fn install_and_restart(setup: &Path) -> anyhow::Result<()> {
         .arg(script)
         .creation_flags(DETACHED_NO_WINDOW)
         .spawn()
-        .context("can't start the installer")?;
+        .context("无法启动安装程序")?;
     Ok(())
 }
 
@@ -527,7 +527,7 @@ fn ps_quote(s: &str) -> String {
 /// so the rest compiles.
 #[cfg(not(any(target_os = "macos", windows)))]
 pub fn install_and_restart(_file: &Path) -> anyhow::Result<()> {
-    anyhow::bail!("VisualHub can't update itself on this platform")
+    anyhow::bail!("VisualHub 无法在此平台上自行更新")
 }
 
 // -------------------------------------------------- launch-time checking

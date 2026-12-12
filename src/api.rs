@@ -387,7 +387,7 @@ impl Client {
         }
         let mut response = request.call()?;
         if response.status().as_u16() >= 400 {
-            anyhow::bail!("{} fetching {url}", response.status());
+            anyhow::bail!("{} 正在获取 {url}", response.status());
         }
         Ok(response
             .body_mut()
@@ -462,7 +462,7 @@ pub fn reply_json(reply: &Reply, path: &str) -> Result<Value> {
     if reply.body.trim().is_empty() {
         return Ok(Value::Null);
     }
-    serde_json::from_str(&reply.body).with_context(|| format!("decoding {path}"))
+    serde_json::from_str(&reply.body).with_context(|| format!("正在解码 {path}"))
 }
 
 /// An error answer as an error that keeps its status.
@@ -533,9 +533,9 @@ fn explain(status: u16, body: &str) -> String {
         let message = if detail.is_empty() || detail == message {
             message.to_string()
         } else {
-            format!("{message} ({detail})")
+            format!("{message}（{detail}）")
         };
-        return format!("{status}: {message}");
+        return format!("{status}：{message}");
     }
     let mut message = match parsed
         .as_ref()
@@ -586,11 +586,11 @@ fn explain(status: u16, body: &str) -> String {
             .filter(|s| !s.is_empty())
             .collect();
         if !details.is_empty() {
-            message = format!("{message} ({})", details.join("; "));
+            message = format!("{message}（{}）", details.join("; "));
         }
     }
     if status == 429 && (message.is_empty() || parsed.is_none()) {
-        return "429: The rate limit was reached; try again in a few minutes.".into();
+        return "429：已达到速率限制；请过几分钟再试。".into();
     }
     if message.is_empty() {
         message = body.chars().take(200).collect();
@@ -599,7 +599,7 @@ fn explain(status: u16, body: &str) -> String {
     if message.starts_with(&status.to_string()) {
         message
     } else {
-        format!("{status}: {message}")
+        format!("{status}：{message}")
     }
 }
 
@@ -716,7 +716,7 @@ pub fn saved_accounts() -> Vec<Account> {
 }
 
 fn write_accounts(accounts: &[Account]) -> Result<()> {
-    let dir = config_dir().ok_or_else(|| anyhow!("no configuration directory"))?;
+    let dir = config_dir().ok_or_else(|| anyhow!("没有配置目录"))?;
     std::fs::create_dir_all(&dir)?;
     let lines: Vec<String> = accounts
         .iter()
@@ -771,13 +771,13 @@ pub fn discover_accounts() -> Vec<(Account, &'static str)> {
         }
     };
     for account in saved_accounts() {
-        add(account, "saved sign-in");
+        add(account, "已保存的登录信息");
     }
     for var in ["GH_TOKEN", "GITHUB_TOKEN"] {
         if let Ok(token) = std::env::var(var) {
             add(
                 Account::new(Forge::GitHub, "github.com", &token),
-                "environment",
+                "环境",
             );
         }
     }
@@ -798,7 +798,7 @@ pub fn discover_accounts() -> Vec<(Account, &'static str)> {
                     env_host.as_deref().unwrap_or("gitlab.com"),
                     &token,
                 ),
-                "environment",
+                "环境",
             );
         }
     }
@@ -938,11 +938,11 @@ pub fn seal_secret(public_key_b64: &str, secret: &str) -> Result<String> {
     let key = engine.decode(public_key_b64.trim())?;
     let key: [u8; 32] = key
         .try_into()
-        .map_err(|_| anyhow!("the public key is not 32 bytes"))?;
+        .map_err(|_| anyhow!("公钥不是 32 字节"))?;
     let key = crypto_box::PublicKey::from(key);
     let sealed = key
         .seal(&mut crypto_box::aead::OsRng, secret.as_bytes())
-        .map_err(|_| anyhow!("could not encrypt the secret"))?;
+        .map_err(|_| anyhow!("无法加密密钥"))?;
     Ok(engine.encode(sealed))
 }
 

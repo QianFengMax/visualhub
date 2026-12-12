@@ -12,7 +12,7 @@ use gpui::{px, AnyElement, Context, IntoElement as _, ParentElement as _, Styled
 const KINDS: [(&str, &str); 7] = [
     ("repositories", "Repositories"),
     ("issues", "Issues"),
-    ("pulls", "Pull requests"),
+    ("pulls", "拉取请求"),
     ("users", "Users"),
     ("code", "Code"),
     ("commits", "Commits"),
@@ -21,7 +21,7 @@ const KINDS: [(&str, &str); 7] = [
 
 impl Hub {
     pub fn search(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let kind = self.choice("search.kind", "repositories");
+        let kind = self.choice("search.kind", "仓库");
         let sort = self.choice(&format!("search.sort:{kind}"), "");
         self.submits.insert(
             "search.q".into(),
@@ -44,7 +44,7 @@ impl Hub {
             .input(
                 "search.q",
                 &format!(
-                    "Search {} — qualifiers like language:rust user:octocat work",
+                    "搜索 {} — 限定符如 language:rust user:octocat work",
                     crate::forge::name()
                 ),
                 cx,
@@ -53,30 +53,30 @@ impl Hub {
             .h(px(34.0));
         let sorts: &[(&str, &str)] = match kind.as_str() {
             "repositories" => &[
-                ("", "Best match"),
-                ("stars", "Most stars"),
-                ("forks", "Most forks"),
-                ("updated", "Recently updated"),
+                ("", "最佳匹配"),
+                ("stars", "星标最多"),
+                ("forks", "复刻最多"),
+                ("updated", "最近更新"),
             ],
             "issues" | "pulls" => &[
-                ("", "Best match"),
-                ("comments", "Most commented"),
+                ("", "最佳匹配"),
+                ("comments", "评论最多"),
                 ("created", "Newest"),
-                ("updated", "Recently updated"),
-                ("reactions", "Most reactions"),
+                ("updated", "最近更新"),
+                ("reactions", "反应最多"),
             ],
             "users" => &[
-                ("", "Best match"),
-                ("followers", "Most followers"),
-                ("repositories", "Most repositories"),
-                ("joined", "Recently joined"),
+                ("", "最佳匹配"),
+                ("followers", "关注者最多"),
+                ("repositories", "仓库最多"),
+                ("joined", "最近加入"),
             ],
             "commits" => &[
-                ("", "Best match"),
+                ("", "最佳匹配"),
                 ("author-date", "Newest"),
-                ("committer-date", "Recently committed"),
+                ("committer-date", "最近提交"),
             ],
-            _ => &[("", "Best match")],
+            _ => &[("", "最佳匹配")],
         };
         let sort_key = format!("search.sort:{kind}");
         let sort_menu = Act::menu(
@@ -89,10 +89,10 @@ impl Hub {
             .iter()
             .find(|s| s.0 == sort)
             .map(|s| s.1)
-            .unwrap_or("Best match");
+            .unwrap_or("最佳匹配");
 
         let results = if applied.trim().is_empty() {
-            widgets::empty("Type a search and press Enter.")
+            widgets::empty("输入搜索内容并按 Enter。")
         } else {
             let sort_q = if sort.is_empty() {
                 String::new()
@@ -136,7 +136,7 @@ impl Hub {
                         first_line(&c.s("commit.author.name"))
                     ));
                     if let Some(commit) = &mut row.commit {
-                        commit.after = format!("committed to {repo}");
+                        commit.after = format!("提交到 {repo}");
                     }
                     row
                 }),
@@ -162,7 +162,7 @@ impl Hub {
                 _ => ListSpec::new(format!("/search/repositories?q={q}{sort_q}"), repo_row),
             }
             .items("items")
-            .empty("No results.");
+            .empty("无结果。");
             self.list(&spec, cx)
         };
         widgets::page()
@@ -184,7 +184,7 @@ impl Hub {
                             .collect(),
                     ))
                     .child(widgets::spacer())
-                    .child(widgets::btn("search-sort", format!("Sort: {sort_label} ▾"), sort_menu)),
+                    .child(widgets::btn("search-sort", format!("排序：{sort_label} ▾"), sort_menu)),
             )
             .child(results)
             .child(widgets::faint("Search syntax: in:title, author:, label:, language:, stars:>N, created:>2024-01-01, org:, repo:, is:open …"))

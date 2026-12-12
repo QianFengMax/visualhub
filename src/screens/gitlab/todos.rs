@@ -12,20 +12,20 @@ use serde_json::Value;
 /// Why it's on the list, as GitLab says it.
 fn why(action: &str) -> &'static str {
     match action {
-        "assigned" => "assigned you",
-        "mentioned" => "mentioned you",
-        "directly_addressed" => "addressed you",
-        "build_failed" => "pipeline failed",
-        "marked" => "added a to-do",
-        "approval_required" => "set you as an approver",
-        "unmergeable" => "could not merge",
-        "review_requested" => "requested your review",
-        "review_submitted" => "reviewed your merge request",
-        "merge_train_removed" => "removed from the merge train",
-        "member_access_requested" => "requested access",
-        "added_approver" => "made you an approver",
-        "ssh_key_expired" => "SSH key expired",
-        "ssh_key_expiring_soon" => "SSH key expires soon",
+        "assigned" => "指派了你",
+        "mentioned" => "提及了你",
+        "directly_addressed" => "回应了你",
+        "build_failed" => "流水线失败",
+        "marked" => "添加了待办",
+        "approval_required" => "将你设为批准人",
+        "unmergeable" => "无法合并",
+        "review_requested" => "请求你评审",
+        "review_submitted" => "评审了你的合并请求",
+        "merge_train_removed" => "已从合并队列移除",
+        "member_access_requested" => "请求访问权限",
+        "added_approver" => "让你成为批准人",
+        "ssh_key_expired" => "SSH 密钥已过期",
+        "ssh_key_expiring_soon" => "SSH 密钥即将过期",
         _ => "",
     }
 }
@@ -52,7 +52,7 @@ fn open(t: &Value) -> Act {
 
 impl Hub {
     pub fn gl_todos(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let state = self.choice("todos.state", "pending");
+        let state = self.choice("todos.state", "待处理");
         let kind = self.choice("todos.type", "");
         let mut path = format!("/api/v4/todos?state={state}");
         if !kind.is_empty() {
@@ -67,7 +67,7 @@ impl Hub {
                     if target.s("state") == "merged" {
                         "pr-merged"
                     } else {
-                        "pr"
+                        "PR"
                     },
                     if open_now {
                         widgets::green()
@@ -76,7 +76,7 @@ impl Hub {
                     },
                 ),
                 "Issue" | "WorkItem" => (
-                    "issue",
+                    "议题",
                     if open_now {
                         widgets::green()
                     } else {
@@ -118,7 +118,7 @@ impl Hub {
                     .action(
                         "Done",
                         Req::rest("POST", format!("/api/v4/todos/{id}/mark_as_done"))
-                            .ok("Marked as done")
+                            .ok("已标为完成")
                             .inval("/api/v4/todos")
                             .act(),
                     )
@@ -127,15 +127,15 @@ impl Hub {
             row
         })
         .empty(if pending {
-            "You're all done!"
+            "你已全部完成！"
         } else {
-            "Nothing done yet."
+            "尚无已完成项。"
         });
         let list = self.list(&spec, cx);
         let kinds = [
             ("", "Everything"),
             ("Issue", "Issues"),
-            ("MergeRequest", "Merge requests"),
+            ("MergeRequest", "合并请求"),
             ("Commit", "Commits"),
             ("Epic", "Epics"),
         ];
@@ -148,18 +148,18 @@ impl Hub {
         widgets::page()
             .child(
                 widgets::row()
-                    .child(widgets::title("To-Do List"))
+                    .child(widgets::title("待办列表"))
                     .child(widgets::spacer())
                     .child(widgets::btn(
                         "todo-settings",
-                        "Notification settings",
+                        "通知设置",
                         Act::Url(format!("{}/-/profile/notifications", crate::forge::web())),
                     ))
                     .child(widgets::primary(
                         "todos-done",
-                        "Mark all as done",
+                        "全部标记为完成",
                         Req::rest("POST", "/api/v4/todos/mark_as_done")
-                            .ok("All done")
+                            .ok("全部完成")
                             .inval("/api/v4/todos")
                             .act(),
                     )),
@@ -168,11 +168,11 @@ impl Hub {
                 widgets::row()
                     .child(widgets::chips(vec![
                         (
-                            "To Do".into(),
+                            "待办".into(),
                             pending,
-                            Act::choose("todos.state", "pending"),
+                            Act::choose("todos.state", "待处理"),
                         ),
-                        ("Done".into(), !pending, Act::choose("todos.state", "done")),
+                        ("Done".into(), !pending, Act::choose("todos.state", "完成")),
                     ]))
                     .child(widgets::spacer())
                     .child(widgets::btn(

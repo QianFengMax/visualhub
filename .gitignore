@@ -1,2 +1,7 @@
 /target
 /dist
+
+# Localisation work (not part of the app)
+_*
+bin/
+*.json.bak

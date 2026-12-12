@@ -217,7 +217,7 @@ pub fn register() -> anyhow::Result<()> {
         let key = r"HKCU\Software\Classes\visualhub";
         for args in [
             vec!["add", key, "/ve", "/d", "URL:VisualHub", "/f"],
-            vec!["add", key, "/v", "URL Protocol", "/d", "", "/f"],
+            vec!["add", key, "/v", "URL 协议", "/d", "", "/f"],
             vec![
                 "add",
                 &format!(r"{key}\shell\open\command"),
@@ -231,8 +231,8 @@ pub fn register() -> anyhow::Result<()> {
                 .args(&args)
                 .creation_flags(NO_WINDOW)
                 .status()
-                .context("running reg")?;
-            anyhow::ensure!(status.success(), "reg {} failed", args.join(" "));
+                .context("正在运行 reg")?;
+            anyhow::ensure!(status.success(), "reg {} 失败", args.join(" "));
         }
         Ok(())
     }
@@ -257,7 +257,7 @@ pub fn register() -> anyhow::Result<()> {
             .or_else(|| {
                 std::env::var_os("HOME").map(|h| std::path::PathBuf::from(h).join(".local/share"))
             })
-            .context("no home directory")?;
+            .context("无主目录")?;
         let dir = home.join("applications");
         std::fs::create_dir_all(&dir)?;
         std::fs::write(
@@ -270,12 +270,12 @@ pub fn register() -> anyhow::Result<()> {
         )?;
         std::process::Command::new("xdg-mime")
             .args([
-                "default",
+                "默认",
                 "visualhub-link.desktop",
                 "x-scheme-handler/visualhub",
             ])
             .status()
-            .context("running xdg-mime")?;
+            .context("正在运行 xdg-mime")?;
         Ok(())
     }
     #[cfg(target_os = "macos")]

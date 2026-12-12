@@ -22,8 +22,8 @@ pub fn search(a: &Ask, kind: &str) -> Result<Value> {
     let items = match kind {
         "issues" => pulls(a, &parsed)?,
         "repositories" => repositories(a, &parsed)?,
-        "code" => return Err(missing("code search through VisualHub")),
-        _ => return Err(missing("search of that kind")),
+        "code" => return Err(missing("通过 VisualHub 的代码搜索")),
+        _ => return Err(missing("此类搜索")),
     };
     let total = items.list("").len();
     Ok(json!({ "total_count": total, "items": items }))

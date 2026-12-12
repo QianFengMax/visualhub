@@ -28,7 +28,7 @@ impl Hub {
         let tab = self.choice(&tab_key, if is_me { "repos" } else { "pulls" });
         let mut tabs = vec![widgets::TabItem::new(
             crate::forge::prs_title(),
-            "pr",
+            "PR",
             tab == "pulls",
             Act::choose(&tab_key, "pulls"),
         )];
@@ -37,11 +37,11 @@ impl Hub {
                 0,
                 widgets::TabItem::new(
                     if is_me {
-                        "Your repositories"
+                        "你的仓库"
                     } else {
                         "Repositories"
                     },
-                    "repo",
+                    "仓库",
                     tab == "repos",
                     Act::choose(&tab_key, "repos"),
                 ),
@@ -53,12 +53,12 @@ impl Hub {
             } else {
                 format!("/users/{login}/repos")
             };
-            let spec = ListSpec::new(path, repo_row).empty("No repositories yet.");
+            let spec = ListSpec::new(path, repo_row).empty("暂无仓库。");
             self.list(&spec, cx)
         } else {
             let spec =
                 crate::screens::issues::search_spec(&format!("is:pr author:\"{login}\""), true)
-                    .empty("No pull requests by them in your repositories.");
+                    .empty("你的仓库中没有他们发起的拉取请求。");
             self.list(&spec, cx)
         };
         widgets::page()
@@ -79,11 +79,11 @@ impl Hub {
                             .child(widgets::dim(user.s("login"))),
                     )
                     .child(if is_me {
-                        widgets::btn("edit-profile", "Edit profile", Act::Go(Route::Settings))
+                        widgets::btn("edit-profile", "编辑个人资料", Act::Go(Route::Settings))
                     } else {
                         widgets::btn(
                             "copy-account",
-                            "Copy account ID",
+                            "复制账户 ID",
                             Act::Copy(user.s("account_id")),
                         )
                     }),
@@ -101,25 +101,25 @@ impl Hub {
         let tabs = vec![
             widgets::TabItem::new(
                 "Repositories",
-                "repo",
+                "仓库",
                 tab == "repos",
                 Act::choose(&tab_key, "repos"),
             ),
             widgets::TabItem::new(
                 "Members",
-                "people",
+                "人员",
                 tab == "members",
                 Act::choose(&tab_key, "members"),
             ),
         ];
         let body = if tab == "members" {
             let spec = ListSpec::new(format!("/orgs/{slug}/members"), user_row)
-                .empty("No members you can see.")
+                .empty("暂无可见成员。")
                 .people();
             self.list(&spec, cx)
         } else {
             let spec = ListSpec::new(format!("/orgs/{slug}/repos?sort=pushed"), repo_row)
-                .empty("No repositories you can see.");
+                .empty("暂无可见仓库。");
             self.list(&spec, cx)
         };
         let new_repo = Act::Go(Route::NewRepo {
@@ -138,13 +138,13 @@ impl Hub {
                             .child(widgets::dim(format!(
                                 "{slug}  ·  {}",
                                 if crate::forge::is_datacenter() {
-                                    "project"
+                                    "项目"
                                 } else {
-                                    "workspace"
+                                    "工作区"
                                 }
                             ))),
                     )
-                    .child(widgets::go_btn("ws-new-repo", "New repository", new_repo))
+                    .child(widgets::go_btn("ws-new-repo", "新建仓库", new_repo))
                     .child(
                         div().child(
                             crate::ui::Link::new("ws-web", crate::forge::open_on())

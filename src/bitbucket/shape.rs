@@ -168,7 +168,7 @@ pub fn repos(list: &[Value]) -> Value {
 /// `OPEN` as `open`; merged, declined and superseded are all closed.
 pub fn state(s: &str) -> &'static str {
     if s == "OPEN" {
-        "open"
+        "打开"
     } else {
         "closed"
     }
@@ -270,7 +270,7 @@ pub fn comment(c: &Client, cm: &Value, url: &str) -> Value {
     json!({
         "id": cm.i("id"),
         "event": "commented",
-        "body": if deleted { "*This comment was deleted.*".to_string() } else { cm.s("content.raw") },
+        "body": if deleted { "*此评论已删除。*".to_string() } else { cm.s("content.raw") },
         "user": user(c, cm.at("user")),
         "created_at": cm.s("created_on"),
         "updated_at": cm.s("updated_on"),
@@ -413,9 +413,9 @@ pub fn files(stats: &[Value], diff: &str) -> Value {
 /// A build status's state as GitHub's status and conclusion.
 pub fn ci_status(state: &str) -> (&'static str, &'static str) {
     match state {
-        "SUCCESSFUL" => ("completed", "success"),
-        "FAILED" => ("completed", "failure"),
-        "STOPPED" => ("completed", "cancelled"),
+        "SUCCESSFUL" => ("已完成", "成功"),
+        "FAILED" => ("已完成", "失败"),
+        "STOPPED" => ("已完成", "cancelled"),
         "INPROGRESS" => ("in_progress", ""),
         _ => ("queued", ""),
     }
@@ -438,7 +438,7 @@ pub fn check_run(s: &Value, i: usize) -> Value {
         "completed_at": if status == "completed" { json!(s.s("updated_on")) } else { Value::Null },
         "details_url": s.s("url"),
         "html_url": s.s("url"),
-        "app": { "name": if s.s("url").contains("/pipelines/") { "Bitbucket Pipelines" } else { "Bitbucket" }, "slug": "bitbucket" },
+        "app": { "name": if s.s("url").contains("/pipelines/") { "Bitbucket 流水线" } else { "Bitbucket" }, "slug": "bitbucket" },
         "output": { "title": s.s("description") },
     })
 }

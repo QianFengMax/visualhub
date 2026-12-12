@@ -95,12 +95,12 @@ fn thousands(n: i64) -> String {
 /// A form that makes a branch from another branch, tag or commit.
 pub fn new_branch_form(repo: &str, name: &str) -> Act {
     let repo = repo.to_string();
-    FormSpec::new("Create a branch")
-        .submit("Create branch")
-        .field(Field::text("name", "Branch name").value(name).required())
+    FormSpec::new("新建分支")
+        .submit("创建分支")
+        .field(Field::text("name", "分支名称").value(name).required())
         .field(
             Field::text("from", "From")
-                .hint("A branch, tag or commit SHA. Leave empty for the default branch."),
+                .hint("分支、标签或提交 SHA。留空则使用默认分支。"),
         )
         .build_with(move |values| {
             let (repo, name, from) = (repo.clone(), values.s("name"), values.s("from"));
@@ -120,7 +120,7 @@ pub fn new_branch_form(repo: &str, name: &str) -> Act {
                     Some(&json!({ "ref": format!("refs/heads/{}", name.trim()), "sha": sha })),
                 )
             })
-            .ok("Branch created")
+            .ok("分支已创建")
             .inval(refs)
             .act())
         })
@@ -129,13 +129,13 @@ pub fn new_branch_form(repo: &str, name: &str) -> Act {
 
 fn new_tag_form(repo: &str) -> Act {
     let repo = repo.to_string();
-    FormSpec::new("Create a tag")
-        .submit("Create tag")
-        .note("A lightweight tag pointing at a commit. To publish it, draft a release instead.")
-        .field(Field::text("name", "Tag name").required())
+    FormSpec::new("新建标签")
+        .submit("创建标签")
+        .note("指向某个提交的轻量标签。要发布它，请改为起草发布。")
+        .field(Field::text("name", "标签名称").required())
         .field(
             Field::text("from", "Target")
-                .hint("A branch or commit SHA. Leave empty for the default branch."),
+                .hint("分支或提交 SHA。留空则使用默认分支。"),
         )
         .build_with(move |values| {
             let (repo, name, from) = (repo.clone(), values.s("name"), values.s("from"));
@@ -155,7 +155,7 @@ fn new_tag_form(repo: &str) -> Act {
                     Some(&json!({ "ref": format!("refs/tags/{}", name.trim()), "sha": sha })),
                 )
             })
-            .ok("Tag created")
+            .ok("标签已创建")
             .inval(refs)
             .act())
         })
@@ -163,22 +163,22 @@ fn new_tag_form(repo: &str) -> Act {
 }
 
 fn protection_form(repo: &str, branch: &str) -> Act {
-    FormSpec::new(format!("Protect {branch}"))
-        .submit("Save protection")
+    FormSpec::new(format!("保护 {branch}"))
+        .submit("保存保护")
         .width(600.0)
-        .note("Replaces any existing protection rule on this branch.")
-        .field(Field::bool("pr", "Require a pull request before merging", true))
-        .field(Field::number("reviews", "Required approvals").value("1"))
-        .field(Field::bool("stale", "Dismiss stale approvals when new commits are pushed", false))
-        .field(Field::bool("owners", "Require review from code owners", false))
-        .field(Field::bool("checks", "Require status checks to pass", false))
-        .field(Field::list("contexts", "Required checks").hint("Check names, comma separated."))
-        .field(Field::bool("strict", "Require branches to be up to date before merging", false))
-        .field(Field::bool("conversation", "Require conversation resolution", false))
-        .field(Field::bool("linear", "Require linear history", false))
-        .field(Field::bool("admins", "Include administrators", false))
-        .field(Field::bool("force", "Allow force pushes", false))
-        .field(Field::bool("deletions", "Allow deletions", false))
+        .note("替换此分支上已有的保护规则。")
+        .field(Field::bool("PR", "合并前要求拉取请求", true))
+        .field(Field::number("reviews", "所需批准数").value("1"))
+        .field(Field::bool("stale", "推送新提交时清除过期批准", false))
+        .field(Field::bool("owners", "要求代码所有者评审", false))
+        .field(Field::bool("checks", "要求状态检查通过", false))
+        .field(Field::list("contexts", "必需检查").hint("检查名称，用逗号分隔。"))
+        .field(Field::bool("strict", "合并前要求分支为最新", false))
+        .field(Field::bool("conversation", "要求会话已解决", false))
+        .field(Field::bool("linear", "要求线性历史", false))
+        .field(Field::bool("admins", "包含管理员", false))
+        .field(Field::bool("force", "允许强制推送", false))
+        .field(Field::bool("deletions", "允许删除", false))
         .rest("PUT", format!("/repos/{repo}/branches/{}/protection", enc(branch)))
         .map(|_, v| {
             json!({
@@ -200,7 +200,7 @@ fn protection_form(repo: &str, branch: &str) -> Act {
                 "required_conversation_resolution": v.b("conversation"),
             })
         })
-        .ok("Branch protection saved")
+        .ok("分支保护已保存")
         .inval(format!("/repos/{repo}/branches"))
         .act()
 }
@@ -209,17 +209,17 @@ fn protection_form(repo: &str, branch: &str) -> Act {
 fn gitlab_protection_form(repo: &str, branch: &str) -> Act {
     let levels = [
         ("40", "Maintainers"),
-        ("30", "Developers and maintainers"),
-        ("0", "No one"),
+        ("30", "开发者与维护者"),
+        ("0", "无人"),
     ];
     let api = crate::screens::gitlab::project_api(repo);
     let (branch_s, repo_s) = (branch.to_string(), repo.to_string());
-    FormSpec::new(format!("Protect {branch}"))
-        .submit("Save protection")
-        .note("Replaces any existing protection of this branch.")
-        .field(Field::choice("push", "Allowed to push", &levels))
-        .field(Field::choice("merge", "Allowed to merge", &levels))
-        .field(Field::bool("force", "Allow force pushes", false))
+    FormSpec::new(format!("保护 {branch}"))
+        .submit("保存保护")
+        .note("替换此分支已有的保护。")
+        .field(Field::choice("push", "允许推送", &levels))
+        .field(Field::choice("merge", "允许合并", &levels))
+        .field(Field::bool("force", "允许强制推送", false))
         .build_with(move |v| {
             let (api, branch) = (api.clone(), branch_s.clone());
             let level = |key: &str| v.s(key).parse::<i64>().unwrap_or(40);
@@ -228,7 +228,7 @@ fn gitlab_protection_form(repo: &str, branch: &str) -> Act {
                 let _ = client.json("DELETE", &format!("{api}/protected_branches/{}", enc(&branch)), None);
                 client.json("POST", &format!("{api}/protected_branches"), Some(&body))
             })
-            .ok("Branch protection saved")
+            .ok("分支保护已保存")
             .inval(format!("/repos/{repo_s}/branches"))
             .act())
         })
@@ -259,20 +259,20 @@ fn archive_url(repo: &str, git_ref: &str, format: &str, tag: bool) -> String {
 }
 
 fn fork_form(repo: &str, name: &str) -> Act {
-    FormSpec::new(format!("Fork {repo}"))
-        .submit("Create fork")
+    FormSpec::new(format!("复刻 {repo}"))
+        .submit("创建复刻")
         .field(
             Field::text("organization", "Owner")
-                .hint("An organization to fork into; leave empty for your account."),
+                .hint("要复刻到的组织；留空则用你的账户。"),
         )
-        .field(Field::text("name", "Repository name").value(name))
+        .field(Field::text("name", "仓库名称").value(name))
         .field(Field::bool(
             "default_branch_only",
-            "Copy the default branch only",
+            "仅复制默认分支",
             true,
         ))
         .rest("POST", format!("/repos/{repo}/forks"))
-        .ok("Fork created — it may take a moment to appear")
+        .ok("复刻已创建 — 可能需要片刻才会显示")
         .then(|hub, value, cx| {
             hub.go(
                 Route::Repo {
@@ -286,19 +286,19 @@ fn fork_form(repo: &str, name: &str) -> Act {
 }
 
 fn template_form(repo: &str) -> Act {
-    FormSpec::new("Create a repository from this template")
-        .submit("Create repository")
-        .field(Field::text("owner", "Owner").hint("Your login or an organization."))
-        .field(Field::text("name", "Repository name").required())
+    FormSpec::new("从此模板创建仓库")
+        .submit("创建仓库")
+        .field(Field::text("owner", "Owner").hint("你的登录名或某个组织。"))
+        .field(Field::text("name", "仓库名称").required())
         .field(Field::text("description", "Description"))
         .field(Field::bool("private", "Private", false))
         .field(Field::bool(
             "include_all_branches",
-            "Include all branches",
+            "包含所有分支",
             false,
         ))
         .rest("POST", format!("/repos/{repo}/generate"))
-        .ok("Repository created")
+        .ok("仓库已创建")
         .then(|hub, value, cx| {
             hub.go(
                 Route::Repo {
@@ -403,7 +403,7 @@ impl Hub {
             items.push(
                 TabItem::new(
                     "Issues",
-                    "issue",
+                    "议题",
                     tab == RepoTab::Issues,
                     go(RepoTab::Issues),
                 )
@@ -413,7 +413,7 @@ impl Hub {
         items.push(
             TabItem::new(
                 crate::forge::prs_title(),
-                "pr",
+                "PR",
                 tab == RepoTab::Pulls,
                 go(RepoTab::Pulls),
             )
@@ -422,7 +422,7 @@ impl Hub {
         if info.b("has_discussions") {
             items.push(TabItem::new(
                 "Discussions",
-                "discussion",
+                "讨论",
                 tab == RepoTab::Discussions,
                 go(RepoTab::Discussions),
             ));
@@ -432,7 +432,7 @@ impl Hub {
             if crate::forge::is_bitbucket_cloud() {
                 items.push(TabItem::new(
                     "Pipelines",
-                    "play",
+                    "播放",
                     tab == RepoTab::Actions,
                     go(RepoTab::Actions),
                 ));
@@ -462,13 +462,13 @@ impl Hub {
             items.extend([
                 TabItem::new(
                     "CI/CD",
-                    "play",
+                    "播放",
                     tab == RepoTab::Actions,
                     go(RepoTab::Actions),
                 ),
                 TabItem::new(
                     "Releases",
-                    "tag",
+                    "标签",
                     tab == RepoTab::Releases,
                     go(RepoTab::Releases),
                 ),
@@ -487,7 +487,7 @@ impl Hub {
                 ),
                 TabItem::new(
                     "Packages",
-                    "package",
+                    "包",
                     tab == RepoTab::Packages,
                     go(RepoTab::Packages),
                 ),
@@ -502,19 +502,19 @@ impl Hub {
             items.extend([
                 TabItem::new(
                     "Actions",
-                    "play",
+                    "播放",
                     tab == RepoTab::Actions,
                     go(RepoTab::Actions),
                 ),
                 TabItem::new(
                     "Projects",
-                    "project",
+                    "项目",
                     tab == RepoTab::Projects,
                     go(RepoTab::Projects),
                 ),
                 TabItem::new(
                     "Releases",
-                    "tag",
+                    "标签",
                     tab == RepoTab::Releases,
                     go(RepoTab::Releases),
                 ),
@@ -533,7 +533,7 @@ impl Hub {
                 ),
                 TabItem::new(
                     "Security",
-                    "shield",
+                    "盾牌",
                     tab == RepoTab::Security,
                     go(RepoTab::Security),
                 ),
@@ -548,7 +548,7 @@ impl Hub {
         if admin {
             items.push(TabItem::new(
                 "Settings",
-                "settings",
+                "设置",
                 tab == RepoTab::Settings,
                 go(RepoTab::Settings),
             ));
@@ -563,7 +563,7 @@ impl Hub {
                     repo: repo.to_string(),
                     tab,
                 },
-                "Pipelines (a Data Center's builds run elsewhere and report on commits)",
+                "流水线（Data Center 的构建在别处运行，并在提交上报告状态）",
             ),
             RepoTab::Actions if crate::forge::is_bitbucket_cloud() => {
                 self.bb_pipelines(repo, &default_branch, cx)
@@ -659,20 +659,20 @@ impl Hub {
                 if gitlab {
                     "Participate"
                 } else {
-                    "Participating and @mentions"
+                    "参与和 @提及"
                 },
                 watching == "Watch",
                 Req::rest("DELETE", sub_path.clone())
-                    .ok("Watching participating only")
+                    .ok("仅关注参与")
                     .inval(sub_path.clone())
                     .act(),
             ),
             MenuEntry::check(
-                if gitlab { "Watch" } else { "All activity" },
+                if gitlab { "Watch" } else { "所有活动" },
                 watching == "Watching",
                 Req::rest("PUT", sub_path.clone())
                     .body(json!({ "subscribed": true }))
-                    .ok("Watching all activity")
+                    .ok("关注所有活动")
                     .inval(sub_path.clone())
                     .act(),
             ),
@@ -681,7 +681,7 @@ impl Hub {
                 watching == "Ignoring",
                 Req::rest("PUT", sub_path.clone())
                     .body(json!({ "ignored": true }))
-                    .ok("Ignoring this repository")
+                    .ok("已忽略此仓库")
                     .inval(sub_path.clone())
                     .act(),
             ),
@@ -699,29 +699,29 @@ impl Hub {
         let ssh = info.s("ssh_url");
         let mut clone = vec![
             MenuEntry::Header("Clone".into()),
-            MenuEntry::item(format!("Copy HTTPS  {https}"), Act::Copy(https.clone())),
-            MenuEntry::item(format!("Copy SSH  {ssh}"), Act::Copy(ssh)),
+            MenuEntry::item(format!("复制 HTTPS  {https}"), Act::Copy(https.clone())),
+            MenuEntry::item(format!("复制 SSH  {ssh}"), Act::Copy(ssh)),
         ];
         if let Some(cli) = crate::forge::cli() {
             clone.push(MenuEntry::item(
-                format!("Copy  {cli} repo clone {repo}"),
+                format!("复制  {cli} repo clone {repo}"),
                 Act::Copy(format!("{cli} repo clone {repo}")),
             ));
         }
         clone.push(MenuEntry::Sep);
         if crate::forge::is_github() {
             clone.push(MenuEntry::item(
-                "Open with GitHub Desktop",
+                "用 GitHub Desktop 打开",
                 Act::Url(format!("x-github-client://openRepo/{}", info.s("html_url"))),
             ));
         }
         clone.extend([
             MenuEntry::item(
-                "Open with Visual Studio Code",
+                "用 Visual Studio Code 打开",
                 Act::Url(format!("vscode://vscode.git/clone?url={}", enc(&https))),
             ),
             MenuEntry::item(
-                "Download ZIP",
+                "下载 ZIP",
                 Act::Url(archive_url(repo, &info.s("default_branch"), "zip", false)),
             ),
         ]);
@@ -729,10 +729,10 @@ impl Hub {
             clone.extend([
                 MenuEntry::Sep,
                 MenuEntry::item(
-                    "Create a codespace",
+                    "创建代码空间",
                     Req::rest("POST", format!("/repos/{repo}/codespaces"))
                         .body(json!({ "ref": info.s("default_branch") }))
-                        .ok("Codespace is being created")
+                        .ok("代码空间创建中")
                         .inval("/user/codespaces")
                         .then(|_, value, cx| cx.open_url(&value.s("web_url")))
                         .act(),
@@ -825,7 +825,7 @@ impl Hub {
                     .when(info.b("is_template"), |d| {
                         d.child(widgets::go_btn(
                             "use-template",
-                            "Use this template",
+                            "使用此模板",
                             template_form(repo),
                         ))
                     })
@@ -835,7 +835,7 @@ impl Hub {
                         d.child(widgets::ibtn("watch", "eye", watch_label, watch_menu))
                     })
                     .child(widgets::ibtn(
-                        "fork",
+                    "fork",
                         "fork",
                         if bitbucket {
                             "Fork".to_string()
@@ -846,7 +846,7 @@ impl Hub {
                     ))
                     .when(!bitbucket, |d| {
                         d.child(widgets::ibtn(
-                            "star",
+                            "星标",
                             if starred { "star-fill" } else { "star" },
                             format!(
                                 "{} · {}",
@@ -856,12 +856,12 @@ impl Hub {
                             star,
                         ))
                     })
-                    .child(widgets::primary("clone", "Code ▾", clone)),
+                    .child(widgets::primary("clone", "代码 ▾", clone)),
             )
             .when(info.has("parent"), |d| {
                 let parent = info.s("parent.full_name");
                 d.child(
-                    widgets::row().child(widgets::dim("forked from")).child(
+                    widgets::row().child(widgets::dim("复刻自")).child(
                         crate::ui::Link::new("parent", parent.clone())
                             .text_size(px(12.0))
                             .on_click(on(Act::Go(Route::Repo {
@@ -892,9 +892,9 @@ impl Hub {
             return widgets::card()
                 .p_6()
                 .gap_2()
-                .child(widgets::h2("This repository is empty"))
+                .child(widgets::h2("此仓库为空"))
                 .child(widgets::dim(
-                    "Push an existing repository from the command line:",
+                    "从命令行推送现有仓库：",
                 ))
                 .child(crate::markdown::code_block(
                     "empty-help".into(),
@@ -976,7 +976,7 @@ impl Hub {
                     .child(widgets::ibtn(
                         "branches-count",
                         "branch",
-                        format!("{branches} branches"),
+                        format!("{branches} 个分支"),
                         Act::Go(Route::Repo {
                             repo: repo_s.clone(),
                             tab: RepoTab::Branches,
@@ -985,7 +985,7 @@ impl Hub {
                     .child(widgets::ibtn(
                         "tags-count",
                         "tag",
-                        format!("{tags} tags"),
+                        format!("{tags} 个标签"),
                         Act::Go(Route::Repo {
                             repo: repo_s.clone(),
                             tab: RepoTab::Tags,
@@ -996,7 +996,7 @@ impl Hub {
                         "history",
                         "history",
                         if total > 0 {
-                            format!("{} commits", thousands(total))
+                            format!("{} 个提交", thousands(total))
                         } else {
                             "History".to_string()
                         },
@@ -1045,7 +1045,7 @@ impl Hub {
                 .unwrap_or_default();
             col = col.child(
                 widgets::list_row(
-                    "up",
+                    "上",
                     Act::Go(Route::Tree {
                         repo: repo.to_string(),
                         git_ref: git_ref.to_string(),
@@ -1275,9 +1275,9 @@ impl Hub {
                         .flex_wrap()
                         .gap_1()
                         .child(stat(
-                            "stargazers",
-                            "star",
-                            format!("{} stars", json::count(info.i("stargazers_count"))),
+                            "星标用户",
+                            "星标",
+                            format!("{} 个星标", json::count(info.i("stargazers_count"))),
                             Act::choose(format!("insights.view:{repo_s}"), "stargazers").then_go(
                                 Route::Repo {
                                     repo: repo_s.clone(),
@@ -1288,9 +1288,9 @@ impl Hub {
                         // GitLab doesn't count watchers.
                         .when(!crate::forge::is_gitlab(), |d| {
                             d.child(stat(
-                                "watchers",
+                                "关注者",
                                 "eye",
-                                format!("{} watching", json::count(info.i("subscribers_count"))),
+                                format!("{} 个关注", json::count(info.i("subscribers_count"))),
                                 Act::choose(format!("insights.view:{repo_s}"), "watchers").then_go(
                                     Route::Repo {
                                         repo: repo_s.clone(),
@@ -1300,9 +1300,9 @@ impl Hub {
                             ))
                         })
                         .child(stat(
-                            "forks",
-                            "fork",
-                            format!("{} forks", json::count(info.i("forks_count"))),
+                            "复刻",
+                            "复刻",
+                            format!("{} 个复刻", json::count(info.i("forks_count"))),
                             Act::choose(format!("insights.view:{repo_s}"), "forks").then_go(
                                 Route::Repo {
                                     repo: repo_s.clone(),
@@ -1321,7 +1321,7 @@ impl Hub {
         {
             about = about
                 .child(div().h(px(1.0)).bg(rgb(p.divider)))
-                .child(widgets::h3("Latest release"))
+                .child(widgets::h3("最新发布"))
                 .child(
                     widgets::ibtn(
                         "latest-release",
@@ -1399,7 +1399,7 @@ impl Hub {
                         .id(("contributor", i))
                         .cursor_pointer()
                         .tooltip(crate::ui::tip(
-                            format!("{login} · {} commits", person.i("contributions")),
+                            format!("{login} · {} 个提交", person.i("contributions")),
                             None,
                         ))
                         .child(avatar)
@@ -1426,7 +1426,7 @@ impl Hub {
             let mut row = Row::new(name.clone())
                 .icon("branch", widgets::gray())
                 .meta(format!(
-                    "Last commit {}",
+                    "最后提交 {}",
                     b.s("commit.sha").chars().take(7).collect::<String>()
                 ))
                 .open(Act::run({
@@ -1451,7 +1451,7 @@ impl Hub {
             if !is_default {
                 row = row
                     .action(
-                        format!("New {}", crate::forge::pr()),
+                        format!("新建 {}", crate::forge::pr()),
                         super::pulls::new_pull_form(&repo_s, &default_branch, &name),
                     )
                     .action(
@@ -1464,10 +1464,10 @@ impl Hub {
                     );
                 if admin {
                     row = row.action(
-                        "Set as default",
+                        "设为默认",
                         Req::rest("PATCH", format!("/repos/{repo_s}"))
                             .body(json!({ "default_branch": name }))
-                            .ok(format!("{name} is now the default branch"))
+                            .ok(format!("{name} 现在是默认分支"))
                             .inval(format!("/repos/{repo_s}"))
                             .act(),
                     );
@@ -1479,10 +1479,10 @@ impl Hub {
             if !bitbucket {
                 row = row.action(
                     "Rename",
-                    FormSpec::new(format!("Rename {name}"))
-                        .submit("Rename branch")
+                    FormSpec::new(format!("重命名 {name}"))
+                        .submit("重命名分支")
                         .field(
-                            Field::text("new_name", "New name")
+                            Field::text("new_name", "新名称")
                                 .value(name.clone())
                                 .required(),
                         )
@@ -1490,14 +1490,14 @@ impl Hub {
                             "POST",
                             format!("/repos/{repo_s}/branches/{}/rename", enc(&name)),
                         )
-                        .ok("Branch renamed")
+                        .ok("分支已重命名")
                         .inval(inval.clone())
                         .act(),
                 );
             }
             if admin && !bitbucket {
                 row = row.action(
-                    "Protection rules…",
+                    "保护规则…",
                     if crate::forge::is_gitlab() {
                         gitlab_protection_form(&repo_s, &name)
                     } else {
@@ -1506,17 +1506,17 @@ impl Hub {
                 );
                 if protected {
                     row = row.action(
-                        "Remove protection",
+                        "移除保护",
                         Req::rest(
                             "DELETE",
                             format!("/repos/{repo_s}/branches/{}/protection", enc(&name)),
                         )
-                        .ok("Protection removed")
+                        .ok("保护已移除")
                         .inval(inval.clone())
                         .act()
                         .confirm(
-                            "Remove protection?",
-                            format!("Anyone with write access will be able to push to {name}."),
+                            "移除保护？",
+                            format!("任何有写入权限的人都能推送到 {name}。"),
                             "Remove",
                         ),
                     );
@@ -1524,18 +1524,18 @@ impl Hub {
             }
             if !is_default {
                 row = row.danger(
-                    "Delete branch",
+                    "删除分支",
                     Req::rest(
                         "DELETE",
                         format!("/repos/{repo_s}/git/refs/heads/{}", enc_path(&name)),
                     )
-                    .ok(format!("Deleted {name}"))
+                    .ok(format!("已删除 {name}"))
                     .inval(inval)
                     .act()
                     .confirm(
-                        "Delete branch?",
+                        "删除分支？",
                         format!(
-                            "{name} will be deleted. Open {} from it will be closed.",
+                            "{name} 将被删除。由它打开的 {} 将被关闭。",
                             crate::forge::prs()
                         ),
                         "Delete",
@@ -1544,7 +1544,7 @@ impl Hub {
             }
             row
         })
-        .empty("No branches.");
+        .empty("没有分支。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -1554,7 +1554,7 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "new-branch",
-                        "New branch",
+                        "新建分支",
                         new_branch_form(repo, ""),
                     )),
             )
@@ -1577,15 +1577,15 @@ impl Hub {
                     file: false,
                 }))
                 .action(
-                    "Create release",
+                    "创建发布",
                     super::releases::release_form(&repo_s, None, &name),
                 )
                 .action(
-                    "Download ZIP",
+                    "下载 ZIP",
                     Act::Url(archive_url(&repo_s, &name, "zip", true)),
                 )
                 .action(
-                    "Download tar.gz",
+                    "下载 tar.gz",
                     Act::Url(archive_url(&repo_s, &name, "tar.gz", true)),
                 )
                 .action(
@@ -1596,24 +1596,24 @@ impl Hub {
                     }),
                 )
                 .danger(
-                    "Delete tag",
+                    "删除标签",
                     Req::rest(
                         "DELETE",
                         format!("/repos/{repo_s}/git/refs/tags/{}", enc_path(&name)),
                     )
-                    .ok(format!("Deleted tag {name}"))
+                    .ok(format!("已删除标签 {name}"))
                     .inval(format!("/repos/{repo_s}/tags"))
                     .act()
                     .confirm(
-                        "Delete tag?",
+                        "删除标签？",
                         format!(
-                            "The tag {name} will be deleted. Releases that use it become drafts."
+                            "标签 {name} 将被删除。使用它的发布将变为草稿。"
                         ),
                         "Delete",
                     ),
                 )
         })
-        .empty("No tags.");
+        .empty("没有标签。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -1621,7 +1621,7 @@ impl Hub {
                 widgets::row()
                     .child(widgets::h2("Tags"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("new-tag", "New tag", new_tag_form(repo))),
+                    .child(widgets::go_btn("new-tag", "新建标签", new_tag_form(repo))),
             )
             .child(list)
             .into_any_element()
@@ -1664,13 +1664,13 @@ impl Hub {
             api.push_str(&format!("&author={}", enc(author_filter)));
         }
         let repo_s = repo.to_string();
-        let spec = ListSpec::new(api, move |c| commit_row(&repo_s, c)).empty("No commits match.");
+        let spec = ListSpec::new(api, move |c| commit_row(&repo_s, c)).empty("没有匹配的提交。");
         let list = self.list(&spec, cx);
         let path_input = self
-            .input(&path_field, "Path filter — Enter", cx)
+            .input(&path_field, "路径筛选 — 回车", cx)
             .w(px(220.0));
         let author_input = self
-            .input(&author_field, "Author login or email — Enter", cx)
+            .input(&author_field, "作者登录名或邮箱 — 回车", cx)
             .w(px(220.0));
         widgets::col()
             .gap_3()
@@ -1753,7 +1753,7 @@ impl Hub {
         row.child(widgets::spacer())
             .child(widgets::btn(
                 "copy-path",
-                "Copy path",
+                "复制路径",
                 Act::Copy(path.to_string()),
             ))
             .into_any_element()
@@ -1893,7 +1893,7 @@ impl Hub {
             };
             let lines = text.lines().count();
             toolbar = toolbar.child(widgets::dim(format!(
-                "{lines} lines  ·  {}",
+                "{lines} 行  ·  {}",
                 json::bytes(text.len() as i64)
             )));
             let copy_text = text.clone();

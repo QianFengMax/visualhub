@@ -23,7 +23,7 @@ pub fn gist_row(g: &Value) -> Row {
     let mut row = Row::new(format!("{} / {title}", g.s("owner.login")))
         .icon("gist", widgets::gray())
         .meta(format!(
-            "{} files  ·  {} comments  ·  updated {}",
+            "{} 个文件  ·  {} 条评论  ·  更新于 {}",
             files.len(),
             g.i("comments"),
             time::ago(&g.s("updated_at"))
@@ -38,7 +38,7 @@ pub fn gist_row(g: &Value) -> Row {
 
 impl Hub {
     pub fn gists(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let tab = self.choice("gists.tab", "mine");
+        let tab = self.choice("gists.tab", "我的");
         let path = match tab.as_str() {
             "starred" => "/gists/starred",
             "public" => "/gists/public",
@@ -47,23 +47,23 @@ impl Hub {
         // GitLab's and Bitbucket's are snippets.
         let snippets = !crate::forge::is_github();
         let spec = ListSpec::new(path, gist_row).empty(if snippets {
-            "No snippets."
+            "无片段。"
         } else {
-            "No gists."
+            "无代码片段。"
         });
         let list = self.list(&spec, cx);
         let title = crate::forge::gists_title();
         let mut tabs = vec![(
-            format!("Your {}", title.to_lowercase()),
+            format!("你的 {}", title.to_lowercase()),
             tab == "mine",
-            Act::choose("gists.tab", "mine"),
+            Act::choose("gists.tab", "我的"),
         )];
         // GitLab's snippets have no stars.
         if !snippets {
             tabs.push((
                 "Starred".into(),
                 tab == "starred",
-                Act::choose("gists.tab", "starred"),
+                Act::choose("gists.tab", "已星标"),
             ));
         }
         if !crate::forge::is_bitbucket() {
@@ -74,7 +74,7 @@ impl Hub {
                     "Discover".into()
                 },
                 tab == "public",
-                Act::choose("gists.tab", "public"),
+                Act::choose("gists.tab", "公开"),
             ));
         }
         widgets::page()
@@ -84,7 +84,7 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "new-gist",
-                        if snippets { "New snippet" } else { "New gist" },
+                        if snippets { "新建片段" } else { "新建代码片段" },
                         // Bitbucket makes snippets from uploads, on its site.
                         if crate::forge::is_bitbucket() {
                             Act::Url(format!("{}/snippets/new", crate::forge::web()))
@@ -175,30 +175,30 @@ impl Hub {
         let submit = post_comment(&field, &comments_path, &comments_path);
         let composer = self.composer(&field, submit, Vec::new(), cx);
         let edit = FormSpec::new(if snippets {
-            "Edit snippet title"
+            "编辑片段标题"
         } else {
-            "Edit gist description"
+            "编辑代码片段描述"
         })
         .field(
             Field::text(
-                "description",
+                "描述",
                 if snippets { "Title" } else { "Description" },
             )
             .value(g.s("description").lines().next().unwrap_or(""))
             .keep_empty(),
         )
         .rest("PATCH", path.clone())
-        .ok("Gist updated")
+        .ok("代码片段已更新")
         .inval(path.clone())
         .act();
         let delete = Req::rest("DELETE", path.clone())
-            .ok("Gist deleted")
+            .ok("代码片段已删除")
             .inval("/gists")
             .then(|hub, _, cx| hub.go(Route::Gists, cx))
             .act()
             .confirm(
-                "Delete this gist?",
-                "It and its revisions are deleted for good.",
+                "删除此代码片段？",
+                "它及其修订将被永久删除。",
                 "Delete",
             );
         widgets::page()
@@ -234,7 +234,7 @@ impl Hub {
                             "fork",
                             "Fork",
                             Req::rest("POST", format!("/gists/{id}/forks"))
-                                .ok("Gist forked")
+                                .ok("代码片段已复刻")
                                 .inval("/gists")
                                 .then(|hub, v, cx| hub.go(Route::Gist { id: v.s("id") }, cx))
                                 .act(),
@@ -242,11 +242,11 @@ impl Hub {
                     })
                     .child(widgets::btn(
                         "gist-clone",
-                        "Copy clone URL",
+                        "复制克隆 URL",
                         Act::Copy(g.s("git_pull_url")),
                     ))
                     .when(mine, |d| {
-                        d.child(widgets::btn("gist-edit", "Edit description", edit))
+                        d.child(widgets::btn("gist-edit", "编辑描述", edit))
                             .child(widgets::danger("gist-delete", "Delete", delete))
                     }),
             )

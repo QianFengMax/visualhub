@@ -31,7 +31,7 @@ const MAX_LINE: usize = 4000;
 pub type Lines = Rc<Vec<Vec<(Range<usize>, HighlightStyle)>>>;
 
 /// The grammar for a file path ("src/main.rs", "Dockerfile") or a fence
-/// tag ("rust", "ts", "shell").
+/// tag ("Rust", "ts", "Shell").
 pub fn syntax_for(name: &str) -> Option<&'static SyntaxReference> {
     let set = &*SYNTAXES;
     let name = name.trim();
@@ -145,7 +145,7 @@ mod tests {
             "x.go",
             "y.kt",
             "z.swift",
-            "rust",
+            "Rust",
             "js",
             "sh",
         ] {

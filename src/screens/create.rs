@@ -27,37 +27,37 @@ const DESC_MAX: usize = 350;
 /// "shiny-octo-adventure", the way GitHub suggests names.
 fn suggestion(seed: u64) -> String {
     const A: &[&str] = &[
-        "shiny",
+        "闪亮",
         "fuzzy",
-        "silver",
+        "银色",
         "curly",
         "ideal",
         "jubilant",
         "laughing",
         "musical",
-        "potential",
-        "reimagined",
-        "solid",
-        "special",
-        "super",
-        "turbo",
-        "upgraded",
-        "vigilant",
-        "verbose",
-        "symmetrical",
+        "潜在",
+        "全新构想",
+        "实心",
+        "特殊",
+        "超级",
+        "涡轮",
+        "已升级",
+        "警觉",
+        "详细",
+        "对称",
         "friendly",
-        "stunning",
+        "惊艳",
     ];
     const B: &[&str] = &[
         "octo",
         "fiesta",
         "guacamole",
-        "sniffle",
-        "spoon",
-        "train",
-        "umbrella",
-        "waffle",
-        "winner",
+        "抽泣",
+        "勺子",
+        "火车",
+        "雨伞",
+        "华夫饼",
+        "获奖者",
         "giggle",
         "garbanzo",
         "fortnight",
@@ -72,12 +72,12 @@ fn suggestion(seed: u64) -> String {
     ];
     const C: &[&str] = &[
         "adventure",
-        "succotash",
+        "杂烩",
         "memory",
-        "parakeet",
-        "pancake",
-        "potato",
-        "robot",
+        "鹦鹉",
+        "煎饼",
+        "土豆",
+        "机器人",
         "chainsaw",
         "lamp",
         "journey",
@@ -115,7 +115,7 @@ impl Hub {
         let readme = self.toggle(README);
 
         // Owner: you, or an organization you belong to.
-        let mut owners = Picker::new("Choose an owner", "Filter owners…", false).item(
+        let mut owners = Picker::new("选择所有者", "筛选所有者…", false).item(
             PickItem::new(me.clone(), !is_org, Act::choose(OWNER, me.clone()))
                 .avatar(self.me.s("avatar_url")),
         );
@@ -177,7 +177,7 @@ impl Hub {
                         widgets::col()
                             .flex_1()
                             .gap_2()
-                            .child(widgets::field_label("Repository name", true))
+                            .child(widgets::field_label("仓库名称", true))
                             .child(name_box),
                     ),
             )
@@ -185,7 +185,7 @@ impl Hub {
                 widgets::row()
                     .gap_1()
                     .child(widgets::dim(
-                        "Great repository names are short and memorable. How about",
+                        "好的仓库名称简短易记。比如",
                     ))
                     .child(
                         crate::ui::Link::new("newrepo-suggest", suggested.clone())
@@ -210,19 +210,19 @@ impl Hub {
                             } else {
                                 p.text_dim
                             }))
-                            .child(format!("{desc_len} / {DESC_MAX} characters")),
+                            .child(format!("{desc_len} / {DESC_MAX} 个字符")),
                     ),
             );
 
         // Visibility.
-        let mut vis = Picker::new("Choose visibility", "Filter…", false)
+        let mut vis = Picker::new("选择可见性", "Filter…", false)
             .item(
                 PickItem::new(
                     "Public",
                     visibility == "public",
                     Act::choose(VISIBILITY, "public"),
                 )
-                .detail("Anyone on the internet can see this repository."),
+                .detail("互联网上任何人都能看到此仓库。"),
             )
             .item(
                 PickItem::new(
@@ -230,7 +230,7 @@ impl Hub {
                     visibility == "private",
                     Act::choose(VISIBILITY, "private"),
                 )
-                .detail("You choose who can see and commit to this repository."),
+                .detail("由你决定谁能查看并提交到此仓库。"),
             );
         if gitlab {
             vis = vis.item(
@@ -239,7 +239,7 @@ impl Hub {
                     visibility == "internal",
                     Act::choose(VISIBILITY, "internal"),
                 )
-                .detail("Anyone signed in to this GitLab can see it."),
+                .detail("登录此 GitLab 的任何人都能看到。"),
             );
         } else if is_org && crate::forge::is_github() {
             vis = vis.item(
@@ -248,7 +248,7 @@ impl Hub {
                     visibility == "internal",
                     Act::choose(VISIBILITY, "internal"),
                 )
-                .detail("Members of the enterprise can see this repository."),
+                .detail("企业成员能看到此仓库。"),
             );
         }
         let vis_label = match visibility.as_str() {
@@ -258,7 +258,7 @@ impl Hub {
         };
         let vis_icon = icon(
             if visibility == "public" {
-                "repo"
+                "仓库"
             } else {
                 "lock"
             },
@@ -269,8 +269,8 @@ impl Hub {
 
         // Templates: your template repositories.
         let mut templates =
-            Picker::new("Start with a template", "Filter templates…", false).item(PickItem::new(
-                "No template",
+            Picker::new("从模板开始", "筛选模板…", false).item(PickItem::new(
+                "无模板",
                 template.is_empty(),
                 Act::choose(TEMPLATE, ""),
             ));
@@ -293,8 +293,8 @@ impl Hub {
         }
 
         let mut ignores =
-            Picker::new("Add .gitignore", "Filter templates…", false).item(PickItem::new(
-                "No .gitignore",
+            Picker::new("添加 .gitignore", "筛选模板…", false).item(PickItem::new(
+                "无 .gitignore",
                 gitignore.is_empty(),
                 Act::choose(GITIGNORE, ""),
             ));
@@ -311,10 +311,10 @@ impl Hub {
             None => ignores.loading = true,
         }
 
-        let mut licenses = Picker::new("Add license", "Filter licenses…", false).item(
-            PickItem::new("No license", license.is_empty(), Act::choose(LICENSE, "")),
+        let mut licenses = Picker::new("添加许可证", "筛选许可证…", false).item(
+            PickItem::new("无许可证", license.is_empty(), Act::choose(LICENSE, "")),
         );
-        let mut license_name = "No license".to_string();
+        let mut license_name = "无许可证".to_string();
         match self.fetch("/licenses?per_page=100", cx).ready().cloned() {
             Some(list) => {
                 for l in list.list("") {
@@ -337,9 +337,9 @@ impl Hub {
         let mut config = widgets::col()
             .gap_4()
             .child(widgets::card().child(widgets::setting_row(
-                "Choose visibility",
+                "选择可见性",
                 format!(
-                    "Choose who can see and commit to this {}",
+                    "选择谁可以查看并提交到此{}",
                     crate::forge::repo_word()
                 ),
                 widgets::dropdown_btn("newrepo-vis", Some(vis_icon), vis_label, vis.act()),
@@ -350,13 +350,13 @@ impl Hub {
         let bitbucket = crate::forge::is_bitbucket();
         if !gitlab && !bitbucket {
             config = config.child(widgets::card().child(widgets::setting_row(
-                "Start with a template",
-                "Templates pre-configure your repository with files.",
+                "从模板开始",
+                "模板会为仓库预配置文件。",
                 widgets::dropdown_btn(
                     "newrepo-template",
                     None,
                     if template.is_empty() {
-                        "No template".to_string()
+                        "无模板".to_string()
                     } else {
                         template.clone()
                     },
@@ -370,8 +370,8 @@ impl Hub {
             config = config.child(
                 widgets::card()
                     .child(widgets::setting_row(
-                        "Add README",
-                        "READMEs can be used as longer descriptions.",
+                        "添加 README",
+                        "README 可用作更长的描述。",
                         widgets::switch(
                             "newrepo-readme",
                             readme,
@@ -384,13 +384,13 @@ impl Hub {
                         true,
                     ))
                     .child(widgets::setting_row(
-                        "Add .gitignore",
-                        ".gitignore tells git which files not to track.",
+                        "添加 .gitignore",
+                        ".gitignore 告诉 git 哪些文件不跟踪。",
                         widgets::dropdown_btn(
                             "newrepo-gitignore",
                             None,
                             if gitignore.is_empty() {
-                                "No .gitignore".to_string()
+                                "无 .gitignore".to_string()
                             } else {
                                 gitignore.clone()
                             },
@@ -399,8 +399,8 @@ impl Hub {
                         false,
                     ))
                     .child(widgets::setting_row(
-                        "Add license",
-                        "Licenses explain how others can use your code.",
+                        "添加许可证",
+                        "许可证说明他人如何使用你的代码。",
                         widgets::dropdown_btn(
                             "newrepo-license",
                             None,
@@ -419,13 +419,13 @@ impl Hub {
             .child(
                 widgets::col()
                     .gap_1()
-                    .child(widgets::title(if gitlab { "Create a new project" } else { "Create a new repository" }))
+                    .child(widgets::title(if gitlab { "新建项目" } else { "新建仓库" }))
                     .child(widgets::dim(if gitlab {
-                        "Projects hold a repository's files and history, with its issues, merge requests and pipelines."
+                        "项目包含仓库的文件和历史，以及其议题、合并请求和流水线。"
                     } else {
-                        "Repositories contain a project's files and version history."
+                        "仓库包含项目的文件和版本历史。"
                     }))
-                    .child(widgets::dim("Required fields are marked with an asterisk (*).").italic()),
+                    .child(widgets::dim("必填字段标有星号（*）。").italic()),
             )
             .child(
                 widgets::col()
@@ -435,7 +435,7 @@ impl Hub {
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("newrepo-create", if gitlab { "Create project" } else { "Create repository" }, create).h(px(32.0)).px_4().text_size(px(13.0)).font_weight(FontWeight::SEMIBOLD)),
+                    .child(widgets::go_btn("newrepo-create", if gitlab { "创建项目" } else { "创建仓库" }, create).h(px(32.0)).px_4().text_size(px(13.0)).font_weight(FontWeight::SEMIBOLD)),
             )
             .into_any_element()
     }
@@ -447,7 +447,7 @@ impl Hub {
         let description = self.field_text(DESC).trim().to_string();
         if name.is_empty() {
             self.toast(
-                format!("Give the {} a name.", crate::forge::repo_word()),
+                format!("为{}命名。", crate::forge::repo_word()),
                 true,
                 cx,
             );
@@ -456,7 +456,7 @@ impl Hub {
         }
         if description.chars().count() > DESC_MAX {
             self.toast(
-                format!("Keep the description to {DESC_MAX} characters."),
+                format!("描述不超过 {DESC_MAX} 个字符。"),
                 true,
                 cx,
             );
@@ -499,7 +499,7 @@ impl Hub {
         };
         let req = req
             .ok(format!(
-                "{} created",
+                "{} 已创建",
                 if crate::forge::is_gitlab() {
                     "Project"
                 } else {
@@ -545,9 +545,9 @@ impl Hub {
             .input(
                 "newgist.desc",
                 if gitlab {
-                    "Snippet title…"
+                    "片段标题…"
                 } else {
-                    "Gist description…"
+                    "代码片段描述…"
                 },
                 cx,
             )
@@ -559,7 +559,7 @@ impl Hub {
             let name = self
                 .input(
                     &format!("newgist.name.{i}"),
-                    "Filename including extension…",
+                    "文件名（含扩展名）…",
                     cx,
                 )
                 .h(px(32.0))
@@ -585,7 +585,7 @@ impl Hub {
                                     crate::ui::IconButton::new(("gist-remove", i), "trash")
                                         .size(28.0)
                                         .icon_size(14.0)
-                                        .tooltip("Remove file", None)
+                                        .tooltip("移除文件", None)
                                         .on_click(crate::hub::on(remove)),
                                 )
                             }),
@@ -597,18 +597,18 @@ impl Hub {
         let (label, modes) = if gitlab {
             (
                 if public {
-                    "Create public snippet"
+                    "创建公开片段"
                 } else {
-                    "Create private snippet"
+                    "创建私有片段"
                 },
                 Act::menu(vec![
                     crate::hub::MenuEntry::check(
-                        "Create private snippet — only you can see it",
+                        "创建私有片段 — 仅你可见",
                         !public,
-                        Act::choose("newgist.public", "false"),
+                        Act::choose("newgist.public", "否"),
                     ),
                     crate::hub::MenuEntry::check(
-                        "Create public snippet — visible to everyone",
+                        "创建公开片段 — 所有人可见",
                         public,
                         Act::choose("newgist.public", "true"),
                     ),
@@ -617,18 +617,18 @@ impl Hub {
         } else {
             (
                 if public {
-                    "Create public gist"
+                    "创建公开代码片段"
                 } else {
-                    "Create secret gist"
+                    "创建秘密代码片段"
                 },
                 Act::menu(vec![
                     crate::hub::MenuEntry::check(
-                        "Create secret gist — hidden from search, visible to anyone with the link",
+                        "创建秘密代码片段 — 搜索中隐藏，有链接者可见",
                         !public,
-                        Act::choose("newgist.public", "false"),
+                        Act::choose("newgist.public", "否"),
                     ),
                     crate::hub::MenuEntry::check(
-                        "Create public gist — visible to everyone",
+                        "创建公开代码片段 — 所有人可见",
                         public,
                         Act::choose("newgist.public", "true"),
                     ),
@@ -644,9 +644,9 @@ impl Hub {
         widgets::page()
             .gap_4()
             .child(widgets::title(if gitlab {
-                "Create a snippet"
+                "创建片段"
             } else {
-                "Create a gist"
+                "创建代码片段"
             }))
             .child(desc)
             .child(files)
@@ -654,7 +654,7 @@ impl Hub {
                 widgets::row()
                     .items_start()
                     .child(
-                        widgets::btn("gist-add-file", "Add file", add)
+                        widgets::btn("gist-add-file", "添加文件", add)
                             .h(px(32.0))
                             .px_4()
                             .text_size(px(13.0)),
@@ -672,7 +672,7 @@ impl Hub {
                             ))
                             .when(!self.me.s("email").is_empty(), |d| {
                                 d.child(widgets::faint(format!(
-                                    "Commit email: {}",
+                                    "提交邮箱：{}",
                                     self.me.s("email")
                                 )))
                             }),
@@ -725,7 +725,7 @@ impl Hub {
         }
         if files.is_empty() {
             self.toast(
-                "A gist needs at least one file with something in it.",
+                "代码片段至少需要一个包含内容的文件。",
                 true,
                 cx,
             );
@@ -739,9 +739,9 @@ impl Hub {
         let req = Req::rest("POST", "/gists")
             .body(body)
             .ok(if crate::forge::is_gitlab() {
-                "Snippet created"
+                "片段已创建"
             } else {
-                "Gist created"
+                "代码片段已创建"
             })
             .inval("/gists")
             .then(move |hub, value: &Value, cx| {

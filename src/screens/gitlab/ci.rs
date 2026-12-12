@@ -21,14 +21,14 @@ use serde_json::{json, Value};
 /// "Run pipeline": a branch or tag, and variables as `KEY=value` lines.
 fn run_form(repo: &str, default_branch: &str) -> Act {
     let (api, target) = (project_api(repo), repo.to_string());
-    FormSpec::new("Run pipeline")
-        .submit("Run pipeline")
+    FormSpec::new("运行流水线")
+        .submit("运行流水线")
         .field(
-            Field::text("ref", "Branch or tag")
+            Field::text("ref", "分支或标签")
                 .value(default_branch)
                 .required(),
         )
-        .field(Field::multiline("variables", "Variables").hint("One KEY=value a line."))
+        .field(Field::multiline("variables", "Variables").hint("每行一个 KEY=value。"))
         .build_with(move |v| {
             let variables: Vec<Value> = v
                 .s("variables")
@@ -39,7 +39,7 @@ fn run_form(repo: &str, default_branch: &str) -> Act {
             let target = target.clone();
             Ok(Req::rest("POST", format!("{api}/pipeline"))
                 .body(json!({ "ref": v.s("ref").trim(), "variables": variables }))
-                .ok("Pipeline started")
+                .ok("流水线已启动")
                 .inval(format!("{api}/pipelines"))
                 .then(move |hub, value, cx| {
                     hub.go(
@@ -77,7 +77,7 @@ fn pipeline_acts(repo: &str, p: &Value) -> Vec<(String, Act, bool)> {
         ));
     } else {
         acts.push((
-            "Retry failed jobs".to_string(),
+            "重试失败的任务".to_string(),
             Req::rest("POST", format!("{base}/retry"))
                 .ok("Retrying")
                 .inval(inval.clone())
@@ -89,12 +89,12 @@ fn pipeline_acts(repo: &str, p: &Value) -> Vec<(String, Act, bool)> {
     acts.push((
         "Delete".to_string(),
         Req::rest("DELETE", base)
-            .ok("Pipeline deleted")
+            .ok("流水线已删除")
             .inval(inval)
             .act()
             .confirm(
-                "Delete this pipeline?",
-                "Its jobs, logs and artifacts are deleted too.",
+                "删除此流水线？",
+                "其任务、日志和制品也会被删除。",
                 "Delete",
             ),
         true,
@@ -105,7 +105,7 @@ fn pipeline_acts(repo: &str, p: &Value) -> Vec<(String, Act, bool)> {
 fn pipeline_row(repo: &str, p: &Value) -> Row {
     let (mark, color) = ci_icon(&p.s("status"));
     let title = if p.s("name").is_empty() {
-        format!("Pipeline #{}", p.i("iid"))
+        format!("流水线 #{}", p.i("iid"))
     } else {
         p.s("name")
     };
@@ -143,7 +143,7 @@ fn job_acts(repo: &str, j: &Value) -> Vec<(String, Act)> {
         "manual" => acts.push((
             "Run".to_string(),
             Req::rest("POST", format!("{base}/play"))
-                .ok("Job started")
+                .ok("任务已启动")
                 .inval(inval.clone())
                 .act(),
         )),
@@ -157,14 +157,14 @@ fn job_acts(repo: &str, j: &Value) -> Vec<(String, Act)> {
         _ => acts.push((
             "Retry".to_string(),
             Req::rest("POST", format!("{base}/retry"))
-                .ok("Job retried")
+                .ok("任务已重试")
                 .inval(inval.clone())
                 .act(),
         )),
     }
     if j.has("artifacts_file") {
         acts.push((
-            "Download artifacts".to_string(),
+            "下载制品".to_string(),
             Act::Url(format!(
                 "{}/{repo}/-/jobs/{}/artifacts/download",
                 crate::forge::web(),
@@ -240,7 +240,7 @@ impl Hub {
             path.push_str(&format!("&ref={}", enc(&applied)));
         }
         let statuses = [
-            ("", "Any status"),
+            ("", "任意状态"),
             ("running", "Running"),
             ("pending", "Pending"),
             ("success", "Passed"),
@@ -257,7 +257,7 @@ impl Hub {
         );
         let repo_s = repo.to_string();
         let spec =
-            ListSpec::new(path, move |p| pipeline_row(&repo_s, p)).empty("No pipelines yet.");
+            ListSpec::new(path, move |p| pipeline_row(&repo_s, p)).empty("还没有流水线。");
         // Keep it live while something runs.
         if let Some(first) = self.fetch(&with_page(&spec.path), cx).ready() {
             if first.list("").iter().any(|p| {
@@ -271,7 +271,7 @@ impl Hub {
         }
         let list = self.list(&spec, cx);
         let input = self
-            .input(&ref_field, "Branch or tag — Enter", cx)
+            .input(&ref_field, "分支或标签 — Enter", cx)
             .w(px(240.0));
         widgets::col()
             .gap_3()
@@ -285,7 +285,7 @@ impl Hub {
                                 .iter()
                                 .find(|s| s.0 == status)
                                 .map(|s| s.1)
-                                .unwrap_or("Any status")
+                                .unwrap_or("任意状态")
                         ),
                         status_menu,
                     ))
@@ -338,7 +338,7 @@ impl Hub {
             }
             row
         })
-        .empty("No jobs.");
+        .empty("没有任务。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -367,24 +367,24 @@ impl Hub {
     ) -> AnyElement {
         let api = project_api(repo);
         let base = format!("{api}/pipeline_schedules");
-        let create = FormSpec::new("New pipeline schedule")
-            .submit("Create schedule")
+        let create = FormSpec::new("新建流水线计划")
+            .submit("创建计划")
             .field(Field::text("description", "Description").required())
             .field(
                 Field::text("cron", "Interval")
                     .value("0 3 * * *")
                     .required()
-                    .hint("Cron syntax: minute hour day month weekday."),
+                    .hint("Cron 语法：分 时 日 月 周。"),
             )
-            .field(Field::text("cron_timezone", "Time zone").value("UTC"))
+            .field(Field::text("cron_timezone", "时区").value("UTC"))
             .field(
-                Field::text("ref", "Branch or tag")
+                Field::text("ref", "分支或标签")
                     .value(default_branch)
                     .required(),
             )
             .field(Field::bool("active", "Active", true))
             .rest("POST", base.clone())
-            .ok("Schedule created")
+            .ok("计划已创建")
             .inval(base.clone())
             .act();
         let b = base.clone();
@@ -408,52 +408,52 @@ impl Hub {
                     if active {
                         time::ago(&s.s("next_run_at")).replace(" ago", "")
                     } else {
-                        "never: inactive".into()
+                        "从不：未启用".into()
                     },
                     s.s("owner.username")
                 ))
                 .action(
-                    "Run now",
+                    "立即运行",
                     Req::rest("POST", format!("{path}/play"))
-                        .ok("Pipeline scheduled to run")
+                        .ok("流水线已安排运行")
                         .act(),
                 )
                 .action(
                     if active { "Deactivate" } else { "Activate" },
                     Req::rest("PUT", path.clone())
                         .body(json!({ "active": !active }))
-                        .ok("Schedule updated")
+                        .ok("计划已更新")
                         .inval(b.clone())
                         .act(),
                 )
                 .action(
-                    "Take ownership",
+                    "取得所有权",
                     Req::rest("POST", format!("{path}/take_ownership"))
-                        .ok("You own this schedule now")
+                        .ok("你现在拥有此计划")
                         .inval(b.clone())
                         .act(),
                 )
                 .danger(
                     "Delete",
                     Req::rest("DELETE", path)
-                        .ok("Schedule deleted")
+                        .ok("计划已删除")
                         .inval(b.clone())
                         .act()
                         .confirm(
-                            "Delete this schedule?",
-                            "Pipelines stop running on it.",
+                            "删除此计划？",
+                            "流水线将不再按其运行。",
                             "Delete",
                         ),
                 )
         })
-        .empty("No pipeline schedules.");
+        .empty("没有流水线计划。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
             .child(
                 widgets::row()
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("new-schedule", "New schedule", create)),
+                    .child(widgets::go_btn("new-schedule", "新建计划", create)),
             )
             .child(list)
             .into_any_element()
@@ -490,7 +490,7 @@ impl Hub {
                 row = row.action(
                     "Stop",
                     Req::rest("POST", format!("{path}/stop"))
-                        .ok("Environment stopping")
+                        .ok("环境正在停止")
                         .inval(b.clone())
                         .act(),
                 );
@@ -498,17 +498,17 @@ impl Hub {
             row.danger(
                 "Delete",
                 Req::rest("DELETE", path)
-                    .ok("Environment deleted")
+                    .ok("环境已删除")
                     .inval(b.clone())
                     .act()
                     .confirm(
-                        "Delete this environment?",
-                        "Its deployment history goes too. Stop it first.",
+                        "删除此环境？",
+                        "其部署历史也会消失。请先停止它。",
                         "Delete",
                     ),
             )
         })
-        .empty("No environments. Jobs create them when they deploy.");
+        .empty("没有环境。任务部署时会创建它们。");
         self.list(&spec, cx)
     }
 
@@ -519,7 +519,7 @@ impl Hub {
             let paused = r.b("paused") || !r.b("active");
             let online = r.s("status") == "online";
             Row::new(if r.s("description").is_empty() {
-                format!("Runner {}", r.i("id"))
+                format!("运行器 {}", r.i("id"))
             } else {
                 r.s("description")
             })
@@ -535,31 +535,31 @@ impl Hub {
                 "{}  ·  {}{}",
                 r.s("runner_type").replace('_', " "),
                 r.s("status"),
-                if paused { "  ·  paused" } else { "" }
+                if paused { "  ·  已暂停" } else { "" }
             ))
             .action(
                 if paused { "Resume" } else { "Pause" },
                 Req::rest("PUT", format!("/api/v4/runners/{}", r.i("id")))
                     .body(json!({ "paused": !paused }))
-                    .ok("Runner updated")
+                    .ok("运行器已更新")
                     .inval(b.clone())
                     .act(),
             )
             .danger(
-                "Remove from project",
+                "从项目移除",
                 Req::rest("DELETE", format!("{b}/{}", r.i("id")))
-                    .ok("Runner removed")
+                    .ok("运行器已移除")
                     .inval(b.clone())
                     .act()
                     .confirm(
-                        "Remove this runner?",
-                        "It stops picking up this project's jobs.",
+                        "移除此运行器？",
+                        "它将不再接收此项目的任务。",
                         "Remove",
                     ),
             )
         })
         .empty(
-            "No runners for this project. The instance's shared runners may still run its jobs.",
+            "此项目没有运行器。实例的共享运行器仍可能运行其任务。",
         );
         self.list(&spec, cx)
     }
@@ -607,14 +607,14 @@ impl Hub {
                 .collect(),
         );
         let title = if pipeline.s("name").is_empty() {
-            format!("Pipeline #{}", pipeline.i("iid"))
+            format!("流水线 #{}", pipeline.i("iid"))
         } else {
             pipeline.s("name")
         };
         let header = widgets::col()
             .gap_1()
             .child(
-                crate::ui::Link::new("pipeline-back", "← Pipelines")
+                crate::ui::Link::new("pipeline-back", "← 流水线")
                     .text_size(px(12.0))
                     .on_click(on(Act::Go(Route::Repo {
                         repo: repo.to_string(),
@@ -651,7 +651,7 @@ impl Hub {
                 .items_start()
                 .child(block(
                     &format!(
-                        "Triggered by {} {}",
+                        "由 {} {} 触发",
                         pipeline.s("source").replace('_', " "),
                         time::ago(&pipeline.s("created_at"))
                     ),
@@ -727,11 +727,11 @@ impl Hub {
                         widgets::row()
                             .p_4()
                             .gap_6()
-                            .child(widgets::dim(format!("{} tests", t.i("total.count"))))
+                            .child(widgets::dim(format!("{} 项测试", t.i("total.count"))))
                             .child(
                                 div()
                                     .text_color(rgb(widgets::green()))
-                                    .child(format!("{} passed", t.i("total.success"))),
+                                    .child(format!("{} 项通过", t.i("total.success"))),
                             )
                             .child(
                                 div()
@@ -740,9 +740,9 @@ impl Hub {
                                     } else {
                                         p.text_dim
                                     }))
-                                    .child(format!("{failed} failed")),
+                                    .child(format!("{failed} 项失败")),
                             )
-                            .child(widgets::dim(format!("{} skipped", t.i("total.skipped")))),
+                            .child(widgets::dim(format!("{} 项跳过", t.i("total.skipped")))),
                     )
             });
         let mut artifacts = widgets::card();
@@ -784,7 +784,7 @@ impl Hub {
                 artifacts.into_any_element()
             } else {
                 widgets::card()
-                    .child(widgets::empty("No artifacts were kept from this pipeline."))
+                    .child(widgets::empty("此流水线没有保留制品。"))
                     .into_any_element()
             })
             .into_any_element()
@@ -832,13 +832,13 @@ impl Hub {
                     IconButton::new(ElementId::Name(format!("play-{s}-{i}").into()), "play")
                         .size(22.0)
                         .icon_size(12.0)
-                        .tooltip("Run this job", None)
+                        .tooltip("运行此任务", None)
                         .consume_press()
                         .on_click(on(Req::rest(
                             "POST",
                             format!("{}/jobs/{}/play", project_api(repo), job.i("id")),
                         )
-                        .ok("Job started")
+                        .ok("任务已启动")
                         .inval(format!("{}/", project_api(repo)))
                         .act()))
                 });
@@ -880,7 +880,7 @@ impl Hub {
             .child(
                 widgets::card_header()
                     .child(div().font_weight(FontWeight::SEMIBOLD).child("Stages"))
-                    .child(widgets::dim(format!("{} jobs", jobs.len()))),
+                    .child(widgets::dim(format!("{} 个任务", jobs.len()))),
             )
             .child(
                 div()
@@ -930,12 +930,12 @@ impl Hub {
                     "job-erase",
                     "Erase",
                     Req::rest("POST", format!("{base}/erase"))
-                        .ok("Job log and artifacts erased")
+                        .ok("任务日志和制品已清除")
                         .inval(base.clone())
                         .act()
                         .confirm(
-                            "Erase this job?",
-                            "Its log and artifacts are deleted.",
+                            "清除此任务？",
+                            "其日志和制品将被删除。",
                             "Erase",
                         ),
                 ))
@@ -962,9 +962,9 @@ impl Hub {
                 let text = clean_log(&v.s(""));
                 if text.trim().is_empty() {
                     widgets::empty(if running {
-                        "Waiting for the log…"
+                        "正在等待日志…"
                     } else {
-                        "This job left no log."
+                        "此任务没有留下日志。"
                     })
                 } else {
                     crate::screens::repo::numbered_lines(
@@ -985,7 +985,7 @@ impl Hub {
             .px_6()
             .py_4()
             .child(
-                crate::ui::Link::new("job-back", format!("← Pipeline #{pipeline}"))
+                crate::ui::Link::new("job-back", format!("← 流水线 #{pipeline}"))
                     .text_size(px(12.0))
                     .on_click(on(Act::Go(Route::Run {
                         repo: repo.to_string(),

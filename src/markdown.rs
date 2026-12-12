@@ -252,7 +252,7 @@ impl Hub {
     pub fn markdown(&mut self, id: &str, source: &str, cx: &mut Context<Self>) -> AnyElement {
         let p = palette();
         if source.trim().is_empty() {
-            return widgets::dim("No description provided.")
+            return widgets::dim("未提供描述。")
                 .italic()
                 .into_any_element();
         }

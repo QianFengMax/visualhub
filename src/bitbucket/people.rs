@@ -23,7 +23,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
     match rest {
         [] if m == "GET" => Ok(shape::user(c, &me(c)?)),
         [] => Err(missing(
-            "way to edit a profile through its API; edit it on the site",
+            "通过 API 编辑个人资料的途径；请在站点上编辑",
         )),
         ["repos"] if m == "GET" => my_repos(a),
         ["repos"] => create_repo(a, None),
@@ -42,7 +42,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
         | ["social_accounts"] => Ok(json!([])),
         ["starred", ..] if m == "GET" => Err(anyhow::Error::new(api::Status {
             code: 404,
-            message: "Not starred".into(),
+            message: "未星标".into(),
         })),
         ["starred", ..] => Err(missing("stars")),
         ["following", ..] => Err(missing("following")),
@@ -53,7 +53,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
                 .ok_or_else(|| {
                     anyhow::Error::new(api::Status {
                         code: 404,
-                        message: format!("You aren't in the {ws} workspace."),
+                        message: format!("你不在 {ws} 工作区中。"),
                     })
                 })?;
             Ok(
@@ -69,7 +69,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
             ))
         }
         ["emails"] | ["email", ..] => Err(missing(
-            "way to change emails through its API; change them in your Atlassian account",
+            "通过 API 更改邮箱的途径；请在 Atlassian 账户中更改",
         )),
         ["keys"] => ssh_keys(a),
         ["keys", id] => {
@@ -78,7 +78,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
                 .iter()
                 .find(|k| release_id(&k.s("uuid")).to_string() == *id)
                 .map(|k| k.s("uuid"))
-                .ok_or_else(|| missing("such key"))?;
+                .ok_or_else(|| missing("该密钥"))?;
             call(c, "DELETE", &format!("{base}/{}", enc(&uuid)), None)
         }
         ["gpg_keys"] => gpg_keys(a),
@@ -88,10 +88,10 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
                 .iter()
                 .find(|k| release_id(&k.s("fingerprint")).to_string() == *id)
                 .map(|k| k.s("fingerprint"))
-                .ok_or_else(|| missing("such key"))?;
+                .ok_or_else(|| missing("该密钥"))?;
             call(c, "DELETE", &format!("{base}/{}", enc(&fingerprint)), None)
         }
-        _ => Err(missing(&format!("equivalent of your {}", rest.join("/")))),
+        _ => Err(missing(&format!("你 {} 的对应项", rest.join("/")))),
     }
 }
 
@@ -123,7 +123,7 @@ fn gpg_keys(a: &Ask) -> Result<Value> {
             list.iter()
                 .map(|k| {
                     let name = if k.s("name").is_empty() {
-                        format!("GPG key {}", k.s("key_id"))
+                        format!("GPG 密钥 {}", k.s("key_id"))
                     } else {
                         k.s("name")
                     };
@@ -153,7 +153,7 @@ fn my_repos(a: &Ask) -> Result<Value> {
     let role = if a.query.get("affiliation") == Some("owner") {
         "admin"
     } else {
-        "member"
+        "成员"
     };
     let (per, page) = (a.query.per_page(), a.query.page());
     let wanted = per * page;
@@ -230,7 +230,7 @@ pub fn create_repo(a: &Ask, workspace: Option<&str>) -> Result<Value> {
 pub fn users(a: &Ask, rest: &[&str]) -> Result<Value> {
     let c = a.c;
     let Some((login, tail)) = rest.split_first() else {
-        return Err(missing("list of everyone"));
+        return Err(missing("全员列表"));
     };
     let person = match user_by_login(c, login) {
         Ok(u) => u,
@@ -253,7 +253,7 @@ fn workspace_as_user(a: &Ask, ws: &str, tail: &[&str]) -> Result<Value> {
             Some(404) => anyhow::Error::new(api::Status {
                 code: 404,
                 message: format!(
-                    "Bitbucket has no person or workspace called {ws} that VisualHub can find."
+                    "Bitbucket 中不存在 VisualHub 能找到的名为 {ws} 的用户或工作区。"
                 ),
             }),
             _ => e,
@@ -269,7 +269,7 @@ fn workspace_as_user(a: &Ask, ws: &str, tail: &[&str]) -> Result<Value> {
 pub fn orgs(a: &Ask, rest: &[&str]) -> Result<Value> {
     let c = a.c;
     let Some((ws, tail)) = rest.split_first() else {
-        return Err(missing("list of every workspace"));
+        return Err(missing("全部工作区列表"));
     };
     let w = format!("/workspaces/{}", enc(ws));
     match tail {
@@ -290,7 +290,7 @@ pub fn orgs(a: &Ask, rest: &[&str]) -> Result<Value> {
             Ok(shape::users(c, &people))
         }
         _ => Err(missing(
-            "such page for a workspace (its own page on the site has it)",
+            "工作区的该页面（站点上其专属页面包含此内容）",
         )),
     }
 }
@@ -317,7 +317,7 @@ pub fn gists(a: &Ask, rest: &[&str]) -> Result<Value> {
             ))
         }
         [] => Err(missing(
-            "way to create a snippet with JSON; create it on the site",
+            "用 JSON 创建代码片段的途径；请在站点上创建",
         )),
         ["public"] | ["starred"] => Ok(json!([])),
         [ws, id] => {
@@ -382,9 +382,9 @@ pub fn gists(a: &Ask, rest: &[&str]) -> Result<Value> {
         }
         [_, _, "star"] if m == "GET" => Err(anyhow::Error::new(api::Status {
             code: 404,
-            message: "Not starred".into(),
+            message: "未星标".into(),
         })),
-        _ => Err(missing("stars or forks on snippets")),
+        _ => Err(missing("代码片段的星标或复刻")),
     }
 }
 

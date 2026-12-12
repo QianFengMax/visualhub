@@ -32,9 +32,9 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         ["milestones", ..] if a.get() => Ok(json!([])),
         ["milestones", ..] => Err(missing("milestones")),
         ["releases", ..] if a.get() && rest.len() == 1 => Ok(json!([])),
-        ["releases", ..] => Err(missing("releases; tags stand in for them")),
+        ["releases", ..] => Err(missing("发布；用标签代替")),
         ["topics"] | ["transfer"] | ["generate"] => Err(missing(&format!(
-            "way to change a repository's {} through its API",
+            "通过 API 更改仓库 {} 的途径",
             rest[0]
         ))),
         ["contents", path @ ..] => contents(a, repo, &path.join("/")),
@@ -47,9 +47,9 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
             Ok(Value::Array(list.iter().map(|b| branch(repo, b)).collect()))
         }
         ["branches", .., "protection"] => Err(missing(
-            "protection rules like GitHub's; its branch permissions are in the repository's settings",
+            "类似 GitHub 的保护规则；其分支权限在仓库设置中",
         )),
-        ["branches", .., "rename"] => Err(missing("way to rename a branch")),
+        ["branches", .., "rename"] => Err(missing("重命名分支的途径")),
         ["branches", name @ ..] => Ok(branch(repo, &find_ref(c, repo, "branches", &name.join("/"))?)),
         ["tags"] => {
             let list = page(c, &format!("{r}/tags?orderBy=MODIFICATION"), &a.query)?;
@@ -198,7 +198,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
                     found
                         .into_iter()
                         .find(|p| p.s("user.name") == name)
-                        .ok_or_else(|| missing("such collaborator"))
+                        .ok_or_else(|| missing("该协作者"))
                 }
                 _ => {
                     let permission = match a.field("permission").as_str().unwrap_or("push") {
@@ -264,10 +264,10 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
             )
         }
         ["actions", ..] => Err(missing(
-            "pipelines of its own; builds report their statuses on commits",
+            "自身的流水线；构建在提交上报告状态",
         )),
         _ => Err(missing(&format!(
-            "equivalent of a repository's {}",
+            "仓库 {} 的对应项",
             rest.join("/")
         ))),
     }
@@ -440,9 +440,9 @@ fn permission(c: &Client, repo: &str) -> String {
             let level = if has("REPO_ADMIN") {
                 "admin"
             } else if has("REPO_WRITE") {
-                "write"
+                "写入"
             } else {
-                "read"
+                "读取"
             };
             Ok(json!(level))
         })
@@ -466,7 +466,7 @@ fn find_ref(c: &Client, repo: &str, kind: &str, name: &str) -> Result<Value> {
         .ok_or_else(|| {
             anyhow::Error::new(api::Status {
                 code: 404,
-                message: format!("No {} called {name}.", kind.trim_end_matches('s')),
+                message: format!("没有名为 {name} 的 {}。", kind.trim_end_matches('s')),
             })
         })
 }
@@ -574,7 +574,7 @@ fn listing(c: &Client, repo: &str, git_ref: &str, dir: &str) -> Result<Vec<Value
             // A file, not a directory.
             return Err(anyhow::Error::new(api::Status {
                 code: 404,
-                message: format!("{dir} isn't a directory."),
+                message: format!("{dir} 不是目录。"),
             }));
         }
         entries.extend(
@@ -667,11 +667,11 @@ pub fn text(a: &Ask, repo: &str, rest: &[&str]) -> Result<String> {
                 .ok_or_else(|| {
                     anyhow::Error::new(api::Status {
                         code: 404,
-                        message: "No README here.".into(),
+                        message: "此处没有 README。".into(),
                     })
                 })?
         }
-        _ => return Err(missing("text at that path")),
+        _ => return Err(missing("该路径下的文本")),
     };
     raw(c, repo, &git_ref, &path)
 }
@@ -844,7 +844,7 @@ fn compare(c: &Client, repo: &str, range: &str) -> Result<Value> {
     let (base, head) = range
         .split_once("...")
         .or_else(|| range.split_once(".."))
-        .ok_or_else(|| missing("comparison without two sides"))?;
+        .ok_or_else(|| missing("缺少对比双方的比较"))?;
     let r = repo_api(repo);
     let between = |from: &str, to: &str, pages: u64| {
         get_all(

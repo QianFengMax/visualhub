@@ -24,7 +24,7 @@ pub fn abs(c: &Client, url: &str) -> String {
 /// `opened` as `open`; everything else is some kind of closed.
 pub fn state(s: &str) -> &'static str {
     if s == "opened" || s == "active" {
-        "open"
+        "打开"
     } else {
         "closed"
     }
@@ -55,7 +55,7 @@ fn is_bot(c: &Client, u: &Value) -> bool {
     let learned = || {
         c.memo
             .get_or(&format!("bot:{}", u.i("id")), super::DAY, || {
-                anyhow::bail!("not asked")
+                anyhow::bail!("未要求")
             })
             .is_ok_and(|v| v.as_bool() == Some(true))
     };
@@ -199,7 +199,7 @@ pub fn role_name(level: i64) -> &'static str {
         40..=49 => "Maintainer",
         30..=39 => "Developer",
         20..=29 => "Reporter",
-        5..=9 => "Minimal access",
+        5..=9 => "最小权限",
         _ => "Guest",
     }
 }
@@ -318,26 +318,26 @@ fn merge_state(v: &Value) -> (&'static str, &'static str) {
         "draft_status" => ("draft", ""),
         "ci_must_pass" => (
             "blocked",
-            "The pipeline must succeed before this can merge.",
+            "流水线成功后才能合并。",
         ),
-        "ci_still_running" => ("blocked", "The pipeline is still running."),
-        "discussions_not_resolved" => ("blocked", "All threads must be resolved."),
-        "not_approved" => ("blocked", "It needs the approvals its rules ask for."),
-        "requested_changes" => ("blocked", "A reviewer has asked for changes."),
+        "ci_still_running" => ("blocked", "流水线仍在运行。"),
+        "discussions_not_resolved" => ("blocked", "所有讨论串必须已解决。"),
+        "not_approved" => ("blocked", "需要满足其规则要求的批准。"),
+        "requested_changes" => ("blocked", "有评审者请求更改。"),
         "blocked_status" | "merge_request_blocked" => {
-            ("blocked", "Another merge request must merge first.")
+            ("blocked", "必须先合并另一个合并请求。")
         }
         "jira_association_missing" => (
             "blocked",
-            "The title or description must name a Jira issue.",
+            "标题或描述必须提及 Jira 议题。",
         ),
         "status_checks_must_pass" | "external_status_checks" => {
-            ("blocked", "External status checks must pass.")
+            ("blocked", "外部状态检查必须通过。")
         }
-        "security_policy_violations" => ("blocked", "A security policy blocks merging."),
-        "locked_paths" | "locked_lfs_files" => ("blocked", "It changes locked files."),
-        "title_regex" => ("blocked", "The title doesn't match the project's rules."),
-        "commits_status" => ("blocked", "The source branch's commits can't be merged."),
+        "security_policy_violations" => ("blocked", "安全策略阻止合并。"),
+        "locked_paths" | "locked_lfs_files" => ("blocked", "它改动了锁定文件。"),
+        "title_regex" => ("blocked", "标题不符合项目规则。"),
+        "commits_status" => ("blocked", "源分支的提交无法合并。"),
         "not_open" => ("", ""),
         // unchecked, checking, preparing, approvals_syncing
         _ => ("unknown", ""),
@@ -429,13 +429,13 @@ pub fn system_note(c: &Client, n: &Value) -> Value {
 
 /// GitHub's reaction names for GitLab's award emoji, and back.
 pub const REACTIONS: [(&str, &str); 8] = [
-    ("+1", "thumbsup"),
-    ("-1", "thumbsdown"),
+    ("+1", "点赞"),
+    ("-1", "点踩"),
     ("laugh", "laughing"),
-    ("hooray", "tada"),
+    ("hooray", "撒花"),
     ("confused", "confused"),
     ("heart", "heart"),
-    ("rocket", "rocket"),
+    ("火箭", "火箭"),
     ("eyes", "eyes"),
 ];
 
@@ -506,11 +506,11 @@ pub fn file(d: &Value) -> Value {
     let status = if d.b("new_file") {
         "added"
     } else if d.b("deleted_file") {
-        "removed"
+        "已移除"
     } else if d.b("renamed_file") {
-        "renamed"
+        "已重命名"
     } else {
-        "modified"
+        "已修改"
     };
     json!({
         "filename": d.s("new_path"),
@@ -526,10 +526,10 @@ pub fn file(d: &Value) -> Value {
 /// GitLab's CI statuses as GitHub's status and conclusion.
 pub fn ci_status(s: &str) -> (&'static str, &'static str) {
     match s {
-        "success" => ("completed", "success"),
-        "failed" => ("completed", "failure"),
-        "canceled" | "canceling" => ("completed", "cancelled"),
-        "skipped" => ("completed", "skipped"),
+        "成功" => ("已完成", "成功"),
+        "失败" => ("已完成", "失败"),
+        "canceled" | "canceling" => ("已完成", "cancelled"),
+        "已跳过" => ("已完成", "已跳过"),
         "manual" => ("completed", "action_required"),
         "running" => ("in_progress", ""),
         _ => ("queued", ""),
@@ -549,7 +549,7 @@ pub fn check_run(j: &Value) -> Value {
         "details_url": j.s("web_url"),
         "html_url": j.s("web_url"),
         "app": { "name": "GitLab CI", "slug": "gitlab-ci" },
-        "output": { "title": format!("{} stage", j.s("stage")) },
+        "output": { "title": format!("{} 阶段", j.s("stage")) },
         "stage": j.s("stage"),
     })
 }

@@ -122,7 +122,7 @@ pub fn repo_row(repo: &Value) -> Row {
     if repo.has("license.spdx_id") && repo.s("license.spdx_id") != "NOASSERTION" {
         meta.push(repo.s("license.spdx_id"));
     }
-    meta.push(format!("Updated {}", time::ago(&repo.s("pushed_at"))));
+    meta.push(format!("更新于 {}", time::ago(&repo.s("pushed_at"))));
     let mut row = Row::new(full.clone())
         .icon(
             if repo.b("fork") { "fork" } else { "repo" },
@@ -254,7 +254,7 @@ pub fn reactions_bar(
             .size(22.0)
             .icon_size(14.0)
             .color(p.text_dim)
-            .tooltip("Add reaction", None)
+            .tooltip("添加回应", None)
             .on_click(on(Act::menu(picker))),
     )
     .into_any_element()
@@ -269,7 +269,7 @@ pub struct CommentActs {
     pub reactions: Option<String>,
     /// What a reaction or edit makes stale.
     pub invalidate: String,
-    /// Where "Quote reply" puts the quote.
+    /// Where "引用回复" puts the quote.
     pub quote_into: Option<String>,
 }
 
@@ -293,7 +293,7 @@ impl Hub {
 
         let mut menu = Vec::new();
         menu.push(MenuEntry::item(
-            "Copy link",
+            "复制链接",
             Act::Copy(comment.s("html_url")),
         ));
         if let Some(target) = acts.quote_into.clone() {
@@ -333,7 +333,7 @@ impl Hub {
             )))
             .when(
                 comment.s("updated_at") != comment.s("created_at") && comment.has("updated_at"),
-                |d| d.child(widgets::faint("· edited")),
+                |d| d.child(widgets::faint("· 已编辑")),
             )
             .child(widgets::spacer())
             .when(!association.is_empty() && association != "NONE", |d| {
@@ -451,13 +451,13 @@ impl Hub {
         let body: AnyElement = if preview {
             let text = self.field_text(field);
             let md = if text.trim().is_empty() {
-                widgets::dim("Nothing to preview").into_any_element()
+                widgets::dim("没有可预览的内容").into_any_element()
             } else {
                 self.markdown(&format!("{field}-preview"), &text, cx)
             };
             div().min_h(px(130.0)).p_2().child(md).into_any_element()
         } else {
-            self.textarea(field, "Add your comment here…", cx)
+            self.textarea(field, "在此添加你的评论…", cx)
                 .min_h(px(130.0))
                 .into_any_element()
         };
@@ -499,7 +499,7 @@ impl Hub {
                     .flex_1()
                     .min_w_0()
                     .gap_2()
-                    .child(widgets::h3("Add a comment"))
+                    .child(widgets::h3("添加评论"))
                     .child(
                         widgets::card()
                             .child(tabs)
@@ -511,7 +511,7 @@ impl Hub {
                                     .gap_1()
                                     .child(icon("code", 13.0, p.text_dim))
                                     .child(widgets::faint(
-                                        "Markdown is supported  ·  Ctrl+Enter to send",
+                                        "支持 Markdown  ·  Ctrl+Enter 发送",
                                     )),
                             ),
                     )
@@ -546,13 +546,13 @@ pub fn post_comment(field: &str, path: &str, invalidate: &str) -> Act {
     Act::run(move |hub, window, cx| {
         let body = hub.field_text(&field);
         if body.trim().is_empty() {
-            hub.toast("Write something first.", true, cx);
+            hub.toast("请先写点内容。", true, cx);
             return;
         }
         let clear = field.clone();
         let req = Req::rest("POST", path.clone())
             .body(json!({ "body": body }))
-            .ok("Comment posted")
+            .ok("评论已发布")
             .inval(invalidate.clone())
             .then(move |hub, _, cx| {
                 hub.set_field(&clear, "");
@@ -564,22 +564,22 @@ pub fn post_comment(field: &str, path: &str, invalidate: &str) -> Act {
 
 /// The edit dialog for a comment at `url` (an API URL).
 pub fn edit_comment(url: &str, body: &str, invalidate: &str) -> Act {
-    FormSpec::new("Edit comment")
+    FormSpec::new("编辑评论")
         .field(Field::multiline("body", "Comment").value(body).required())
         .rest("PATCH", api_path(url))
-        .ok("Comment updated")
+        .ok("评论已更新")
         .inval(invalidate.to_string())
         .act()
 }
 
 pub fn delete_comment(url: &str, invalidate: &str) -> Act {
     Req::rest("DELETE", api_path(url))
-        .ok("Comment deleted")
+        .ok("评论已删除")
         .inval(invalidate.to_string())
         .act()
         .confirm(
-            "Delete this comment?",
-            "The comment will be removed for everyone. This cannot be undone.",
+            "删除此评论？",
+            "该评论将对所有人移除。此操作无法撤销。",
             "Delete",
         )
 }

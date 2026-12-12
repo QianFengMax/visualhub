@@ -19,14 +19,14 @@ pub fn release_form(repo: &str, existing: Option<&Value>, tag: &str) -> Act {
     let v = existing.cloned().unwrap_or(Value::Null);
     let target_repo = repo.to_string();
     let mut form = FormSpec::new(if editing {
-        "Edit release"
+        "编辑发布"
     } else {
-        "Draft a new release"
+        "起草新发布"
     })
     .submit(if editing {
-        "Update release"
+        "更新发布"
     } else {
-        "Publish release"
+        "发布版本"
     })
     .width(680.0)
     .field(
@@ -37,38 +37,38 @@ pub fn release_form(repo: &str, existing: Option<&Value>, tag: &str) -> Act {
                 tag.to_string()
             })
             .required()
-            .hint("An existing tag, or a new one to create on publish."),
+            .hint("已有标签，或发布时新建的标签。"),
     )
     .field(
         Field::text("target_commitish", "Target")
             .value(v.s("target_commitish"))
-            .hint("Branch or commit for a new tag. Empty: the default branch."),
+            .hint("新标签所用的分支或提交。留空则使用默认分支。"),
     )
-    .field(Field::text("name", "Release title").value(v.s("name")))
+    .field(Field::text("name", "发布标题").value(v.s("name")))
     .field(
-        Field::multiline("body", "Release notes")
+        Field::multiline("body", "发布说明")
             .value(v.s("body"))
             .keep_empty(),
     );
     // GitLab releases have no drafts, pre-releases or "latest" to choose.
     if !crate::forge::is_gitlab() {
         form = form
-            .field(Field::bool("draft", "Save as draft", v.b("draft")))
+            .field(Field::bool("draft", "保存为草稿", v.b("draft")))
             .field(Field::bool(
-                "prerelease",
-                "Set as a pre-release",
+                "预发布",
+                "设为预发布",
                 v.b("prerelease"),
             ))
             .field(Field::choice(
                 "make_latest",
-                "Mark as latest",
-                &[("true", "Yes"), ("false", "No"), ("legacy", "By date")],
+                "标记为最新",
+                &[("true", "Yes"), ("false", "No"), ("legacy", "按日期")],
             ));
     }
     if !editing && !crate::forge::is_gitlab() {
         form = form.field(Field::bool(
             "generate_release_notes",
-            "Generate release notes from pull requests",
+            "从拉取请求生成发布说明",
             true,
         ));
     }
@@ -79,9 +79,9 @@ pub fn release_form(repo: &str, existing: Option<&Value>, tag: &str) -> Act {
     };
     form.rest(method, path)
         .ok(if editing {
-            "Release updated"
+            "发布已更新"
         } else {
-            "Release published"
+            "版本已发布"
         })
         .inval(format!("/repos/{repo}/releases"))
         .then(move |hub, value, cx| {
@@ -137,12 +137,12 @@ impl Hub {
             .danger(
                 "Delete",
                 Req::rest("DELETE", format!("/repos/{repo_s}/releases/{id}"))
-                    .ok("Release deleted")
+                    .ok("发布已删除")
                     .inval(format!("/repos/{repo_s}/releases"))
                     .act()
                     .confirm(
-                        "Delete this release?",
-                        "The tag is kept; the release notes and uploaded assets are removed.",
+                        "删除此发布？",
+                        "标签会保留；发布说明和已上传附件将被移除。",
                         "Delete",
                     ),
             );
@@ -157,7 +157,7 @@ impl Hub {
             }
             row
         })
-        .empty("There aren’t any releases here.");
+        .empty("此处暂无发布。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -167,7 +167,7 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "new-release",
-                        "Draft a new release",
+                        "起草新发布",
                         release_form(repo, None, ""),
                     )),
             )
@@ -193,25 +193,25 @@ impl Hub {
                 ))
                 .open(Act::Url(a.s("browser_download_url")))
                 .action("Download", Act::Url(a.s("browser_download_url")))
-                .action("Copy link", Act::Copy(a.s("browser_download_url")))
+                .action("复制链接", Act::Copy(a.s("browser_download_url")))
                 .danger(
                     "Delete",
                     Req::rest(
                         "DELETE",
                         format!("/repos/{repo_s}/releases/assets/{}", a.i("id")),
                     )
-                    .ok("Asset deleted")
+                    .ok("附件已删除")
                     .inval(format!("/repos/{repo_s}/releases/{id}"))
                     .act()
                     .confirm(
-                        "Delete this asset?",
-                        "The file will no longer be downloadable.",
+                        "删除此附件？",
+                        "该文件将不再可下载。",
                         "Delete",
                     ),
                 )
         })
         .unpaged()
-        .empty("No uploaded assets.");
+        .empty("暂无上传的附件。");
         let assets = self.list(&assets, cx);
         let repo_back = repo.to_string();
         let tag = r.s("tag_name");
@@ -247,11 +247,11 @@ impl Hub {
                     ))
                     .when(r.b("draft"), |d| {
                         d.child(widgets::go_btn(
-                            "publish",
+                            "发布",
                             "Publish",
                             Req::rest("PATCH", path.clone())
                                 .body(json!({ "draft": false }))
-                                .ok("Release published")
+                                .ok("版本已发布")
                                 .inval(format!("/repos/{repo}/releases"))
                                 .act(),
                         ))
@@ -260,7 +260,7 @@ impl Hub {
                         "delete-release",
                         "Delete",
                         Req::rest("DELETE", path.clone())
-                            .ok("Release deleted")
+                            .ok("发布已删除")
                             .inval(format!("/repos/{repo}/releases"))
                             .then(move |hub, _, cx| {
                                 hub.go(
@@ -273,8 +273,8 @@ impl Hub {
                             })
                             .act()
                             .confirm(
-                                "Delete this release?",
-                                "The tag is kept; notes and assets are removed.",
+                                "删除此发布？",
+                                "标签会保留；说明和附件将被移除。",
                                 "Delete",
                             ),
                     )),
@@ -284,16 +284,16 @@ impl Hub {
                     .child(avatar)
                     .child(widgets::h3(shown_name(r.at("author"))))
                     .child(widgets::dim(format!(
-                        "released this {}",
+                        "发布了 {}",
                         time::ago(&r.s("published_at"))
                     )))
                     .child(widgets::tag(tag.clone(), widgets::gray()))
-                    .child(widgets::dim(format!("target {}", r.s("target_commitish")))),
+                    .child(widgets::dim(format!("目标 {}", r.s("target_commitish")))),
             )
             .child(widgets::card().p_6().child(notes))
             .when(!gitlab, |d| {
                 d.child(reactions_bar(
-                    "release",
+                    "发布",
                     r.at("reactions"),
                     &format!("{path}/reactions"),
                     &me,
@@ -306,17 +306,17 @@ impl Hub {
                 widgets::row()
                     .child(widgets::btn(
                         "zip",
-                        "Source code (zip)",
+                        "源代码（zip）",
                         Act::Url(archive("zip")),
                     ))
                     .child(widgets::btn(
                         "tar",
-                        "Source code (tar.gz)",
+                        "源代码（tar.gz）",
                         Act::Url(archive("tar.gz")),
                     ))
                     .child(widgets::btn(
                         "release-tree",
-                        "Browse files at this tag",
+                        "在此标签处浏览文件",
                         Act::Go(Route::Tree {
                             repo: repo.to_string(),
                             git_ref: tag,

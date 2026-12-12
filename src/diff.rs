@@ -290,13 +290,13 @@ fn fold_row(
         buttons = match (header, left) {
             // Below the last hunk: down to the file's end.
             (None, _) => buttons.child(
-                button("down", "chevron-down", "Show more lines".into()).on_click(open(STEP, 0)),
+                button("下", "chevron-down", "显示更多行".into()).on_click(open(STEP, 0)),
             ),
             (Some(_), Some(n)) if n <= STEP => buttons.child(
                 button(
                     "all",
                     "chevron-up",
-                    format!("Show {n} hidden line{}", if n == 1 { "" } else { "s" }),
+                    format!("显示 {n} 条隐藏行{}", if n == 1 { "" } else { "s" }),
                 )
                 .on_click(open(0, n)),
             ),
@@ -307,18 +307,18 @@ fn fold_row(
                     .when(below_hunk, |b| {
                         b.child(
                             button(
-                                "down",
+                                "下",
                                 "chevron-down",
-                                format!("Show {STEP} lines below the hunk before"),
+                                format!("在此代码块下方显示 {STEP} 行"),
                             )
                             .on_click(open(STEP, 0)),
                         )
                     })
                     .child(
                         button(
-                            "up",
+                            "上",
                             "chevron-up",
-                            format!("Show {STEP} lines above this hunk"),
+                            format!("在此代码块上方显示 {STEP} 行"),
                         )
                         .on_click(open(0, STEP)),
                     )
@@ -437,7 +437,7 @@ impl Hub {
                     div()
                         .p_3()
                         .text_color(rgb(p.text_dim))
-                        .child("Binary file, or a diff too large to show here."),
+                        .child("二进制文件，或差异过大无法在此显示。"),
                 )
                 .into_any_element();
         }
@@ -481,7 +481,7 @@ impl Hub {
         };
         let note = match &content {
             Some(Load::Loading) => Some("Loading…"),
-            Some(Load::Failed(_)) => Some("Couldn't read the file to show more."),
+            Some(Load::Failed(_)) => Some("无法读取文件以显示更多。"),
             _ => None,
         };
 
@@ -828,29 +828,29 @@ impl Hub {
                     comment.i("id")
                 ),
             )
-            .ok("Reply posted")
+            .ok("回复已发布")
             .inval(pulls_url.trim_start_matches(crate::api::API).to_string())
             .act();
-        let edit = FormSpec::new("Edit comment")
+        let edit = FormSpec::new("编辑评论")
             .field(
                 Field::multiline("body", "Comment")
                     .value(comment.s("body"))
                     .required(),
             )
             .rest("PATCH", url.trim_start_matches(crate::api::API).to_string())
-            .ok("Comment updated")
+            .ok("评论已更新")
             .inval(pulls_url.trim_start_matches(crate::api::API).to_string())
             .act();
         let delete = crate::hub::Req::rest(
             "DELETE",
             url.trim_start_matches(crate::api::API).to_string(),
         )
-        .ok("Comment deleted")
+        .ok("评论已删除")
         .inval(pulls_url.trim_start_matches(crate::api::API).to_string())
         .act()
         .confirm(
-            "Delete comment?",
-            "This review comment will be removed.",
+            "删除评论？",
+            "此评审评论将被移除。",
             "Delete",
         );
         div()
@@ -874,7 +874,7 @@ impl Hub {
                                     && comment.i("start_line") != comment.i("line"),
                                 |r| {
                                     r.child(widgets::dim(format!(
-                                        "lines {}–{}",
+                                        "第 {}–{} 行",
                                         comment.i("start_line"),
                                         comment.i("line")
                                     )))
@@ -898,7 +898,7 @@ impl Hub {
                                 .on_click(on(Act::menu(vec![
                                     crate::hub::MenuEntry::item("Edit", edit),
                                     crate::hub::MenuEntry::item(
-                                        "Copy link",
+                                        "复制链接",
                                         Act::Copy(comment.s("html_url")),
                                     ),
                                     crate::hub::MenuEntry::Sep,
@@ -915,8 +915,8 @@ impl Hub {
 /// The title of the dialog commenting on `path` from line `from` to `line`.
 fn comment_title(path: &str, from: Option<u32>, line: u32) -> String {
     match from {
-        Some(from) => format!("Comment on {path}:{from}–{line}"),
-        None => format!("Comment on {path}:{line}"),
+        Some(from) => format!("评论 {path}:{from}–{line}"),
+        None => format!("评论 {path}:{line}"),
     }
 }
 
@@ -933,7 +933,7 @@ fn line_comment_form(
     let (side, line) = (end.0.to_string(), end.1);
     let start = start.map(|(side, line)| (side.to_string(), line));
     FormSpec::new(comment_title(&path, start.as_ref().map(|s| s.1), line))
-        .submit("Add single comment")
+        .submit("添加单条评论")
         .field(Field::multiline("body", "Comment").required())
         .rest("POST", format!("/repos/{repo}/pulls/{number}/comments"))
         .map(move |mut body, _| {
@@ -947,7 +947,7 @@ fn line_comment_form(
             }
             body
         })
-        .ok("Review comment added")
+        .ok("已添加评审评论")
         .inval(format!("/repos/{repo}/pulls/{number}"))
         .act()
 }

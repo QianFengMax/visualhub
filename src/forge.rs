@@ -209,38 +209,38 @@ pub fn name() -> &'static str {
 
 /// "Open on GitHub", "Open on GitLab".
 pub fn open_on() -> String {
-    format!("Open on {}", name())
+    format!("在 {} 上打开", name())
 }
 
 pub fn pr() -> &'static str {
     if is_gitlab() {
-        "merge request"
+        "合并请求"
     } else {
-        "pull request"
+        "拉取请求"
     }
 }
 
 pub fn prs() -> &'static str {
     if is_gitlab() {
-        "merge requests"
+        "合并请求"
     } else {
-        "pull requests"
+        "拉取请求"
     }
 }
 
 pub fn pr_title() -> &'static str {
     if is_gitlab() {
-        "Merge request"
+        "合并请求"
     } else {
-        "Pull request"
+        "拉取请求"
     }
 }
 
 pub fn prs_title() -> &'static str {
     if is_gitlab() {
-        "Merge requests"
+        "合并请求"
     } else {
-        "Pull requests"
+        "拉取请求"
     }
 }
 
@@ -255,9 +255,9 @@ pub fn pr_ref(number: impl std::fmt::Display) -> String {
 
 pub fn repo_word() -> &'static str {
     if is_gitlab() {
-        "project"
+        "项目"
     } else {
-        "repository"
+        "仓库"
     }
 }
 
@@ -314,59 +314,59 @@ const AFTER_REPO: &[&str] = &[
     "codespaces",
     "collaborators",
     "comments",
-    "commits",
-    "community",
-    "compare",
-    "contents",
-    "contributors",
-    "dependabot",
+    "提交",
+    "社区",
+    "比较",
+    "内容",
+    "贡献者",
+    "Dependabot",
     "dependency-graph",
-    "deployments",
-    "discussions",
+    "部署",
+    "讨论",
     "dispatches",
-    "environments",
-    "events",
-    "forks",
-    "generate",
-    "git",
-    "hooks",
-    "invitations",
-    "issues",
-    "keys",
-    "labels",
-    "languages",
-    "license",
+    "环境",
+    "事件",
+    "复刻",
+    "生成",
+    "Git",
+    "Webhook",
+    "邀请",
+    "议题",
+    "密钥",
+    "标签",
+    "语言",
+    "许可证",
     "merge_requests",
-    "merges",
-    "milestones",
-    "notifications",
-    "pages",
+    "合并",
+    "里程碑",
+    "通知",
+    "页面",
     "private-vulnerability-reporting",
-    "projects",
-    "pulls",
-    "readme",
-    "releases",
-    "rulesets",
+    "项目",
+    "拉取请求",
+    "README",
+    "发布",
+    "规则集",
     "secret-scanning",
     "security-advisories",
-    "stargazers",
-    "stats",
-    "statuses",
-    "subscribers",
-    "subscription",
-    "tags",
-    "teams",
-    "topics",
-    "traffic",
-    "transfer",
+    "星标用户",
+    "统计",
+    "状态",
+    "订阅者",
+    "订阅",
+    "标签",
+    "团队",
+    "话题",
+    "流量",
+    "转移",
     "vulnerability-alerts",
     "tarball",
     "zipball",
-    "variables",
-    "pipelines",
-    "jobs",
-    "packages",
-    "members",
+    "变量",
+    "流水线",
+    "任务",
+    "包",
+    "成员",
     "-",
 ];
 

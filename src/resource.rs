@@ -228,7 +228,7 @@ impl ListSpec {
             path,
             items: None,
             paged: true,
-            empty: "Nothing here yet.".into(),
+            empty: "这里还没有内容。".into(),
             row: Rc::new(row),
             filter: None,
             people: false,
@@ -347,7 +347,7 @@ impl Hub {
             let id = spec.id.clone();
             card = card.child(
                 div().flex().justify_center().p_2().child(
-                    Button::new(ElementId::Name(format!("{id}-more").into()), "Load more")
+                    Button::new(ElementId::Name(format!("{id}-more").into()), "加载更多")
                         .h(px(28.0))
                         .on_click(cx.listener(move |hub, _, _, cx| {
                             let next = hub.page(&id) + 1;
@@ -543,8 +543,8 @@ impl Hub {
         );
         let review = match row.review.as_str() {
             "APPROVED" => Some(("Approved", widgets::green())),
-            "CHANGES_REQUESTED" => Some(("Changes requested", widgets::red())),
-            "REVIEW_REQUIRED" => Some(("Review required", widgets::yellow())),
+            "CHANGES_REQUESTED" => Some(("已请求更改", widgets::red())),
+            "REVIEW_REQUIRED" => Some(("需要评审", widgets::yellow())),
             _ => None,
         };
         let mark = match (mark, review) {
@@ -716,7 +716,7 @@ impl Hub {
                 } else if !u.s("created_at").is_empty() {
                     Some((
                         "clock",
-                        format!("Joined on {}", time::date(&u.s("created_at"))),
+                        format!("加入于 {}", time::date(&u.s("created_at"))),
                     ))
                 } else {
                     None
@@ -744,9 +744,9 @@ impl Hub {
                         path.clone(),
                     )
                     .ok(if following {
-                        format!("Unfollowed {login}")
+                        format!("已取消关注 {login}")
                     } else {
-                        format!("Following {login}")
+                        format!("正在关注 {login}")
                     })
                     .inval(path)
                     .inval(format!("/users/{login}"))
@@ -850,7 +850,7 @@ impl Hub {
             let id = spec.id.clone();
             col = col.child(
                 div().flex().justify_center().p_2().child(
-                    Button::new(ElementId::Name(format!("{id}-more").into()), "Load more")
+                    Button::new(ElementId::Name(format!("{id}-more").into()), "加载更多")
                         .h(px(28.0))
                         .on_click(cx.listener(move |hub, _, _, cx| {
                             let next = hub.page(&id) + 1;

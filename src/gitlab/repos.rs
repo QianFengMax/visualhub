@@ -45,7 +45,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
                 return call(c, "DELETE", &path, None);
             }
             let mut body = json!({});
-            for (from, to) in [("new_name", "new_name"), ("description", "description")] {
+            for (from, to) in [("new_name", "new_name"), ("描述", "描述")] {
                 if a.field(from).is_string() {
                     body[to] = a.field(from).clone();
                 }
@@ -272,7 +272,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         ["actions", "jobs", id, "rerun"] => call(c, "POST", &format!("{p}/jobs/{id}/retry"), None),
         ["check-runs", _, "annotations"] => Ok(json!([])),
         _ => Err(missing(&format!(
-            "equivalent of a repository's {}",
+            "仓库 {} 的对应项",
             rest.join("/")
         ))),
     }
@@ -529,14 +529,14 @@ pub fn text(a: &Ask, repo: &str, rest: &[&str]) -> Result<String> {
                         .find(|n| n.to_lowercase().starts_with("readme."))
                 })
                 .or_else(|| names.iter().find(|n| n.eq_ignore_ascii_case("readme")))
-                .ok_or_else(|| missing("README here"))?;
+                .ok_or_else(|| missing("此处 README"))?;
             if dir.is_empty() {
                 pick.clone()
             } else {
                 format!("{dir}/{pick}")
             }
         }
-        _ => return Err(missing("text at that path")),
+        _ => return Err(missing("该路径下的文本")),
     };
     c.raw_text(
         &format!(
@@ -693,11 +693,11 @@ fn statuses(c: &Client, repo: &str, sha: &str) -> Result<Value> {
         .iter()
         .any(|s| s.s("state") == "failure" || s.s("state") == "error")
     {
-        "failure"
+        "失败"
     } else if statuses.iter().any(|s| s.s("state") == "pending") {
-        "pending"
+        "待处理"
     } else {
-        "success"
+        "成功"
     };
     Ok(json!({ "state": state, "statuses": statuses }))
 }
@@ -745,7 +745,7 @@ fn find_release(c: &Client, repo: &str, id: &str) -> Result<Value> {
     get_all(c, &format!("{}/releases", proj(repo)), 5)?
         .into_iter()
         .find(|r| crate::forge::release_id(&r.s("tag_name")) == id)
-        .ok_or_else(|| missing("release by that number"))
+        .ok_or_else(|| missing("该编号的发布"))
 }
 
 fn releases(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
@@ -800,7 +800,7 @@ fn releases(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
             let release = get_all(c, &format!("{p}/releases"), 5)?
                 .into_iter()
                 .find(|r| r.list("assets.links").iter().any(|l| l.i("id") == id))
-                .ok_or_else(|| missing("asset by that number"))?;
+                .ok_or_else(|| missing("该编号的资源"))?;
             call(
                 c,
                 "DELETE",
@@ -827,7 +827,7 @@ fn releases(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         [id, "assets"] => Ok(shape::release(c, repo, &find_release(c, repo, id)?)
             .at("assets")
             .clone()),
-        _ => Err(missing("reactions on releases")),
+        _ => Err(missing("对发布的反应")),
     }
 }
 
@@ -843,16 +843,16 @@ fn subscription(a: &Ask, repo: &str) -> Result<Value> {
                 "disabled" => Ok(json!({ "subscribed": false, "ignored": true })),
                 _ => Err(anyhow::Error::new(api::Status {
                     code: 404,
-                    message: "Not watching".into(),
+                    message: "未关注".into(),
                 })),
             }
         }
         "DELETE" => call(c, "PUT", &format!("{path}?level=participating"), None),
         _ => {
             let level = if a.field("ignored").as_bool() == Some(true) {
-                "disabled"
+                "已停用"
             } else {
-                "watch"
+                "关注"
             };
             call(c, "PUT", &format!("{path}?level={level}"), None)
         }

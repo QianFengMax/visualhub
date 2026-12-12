@@ -18,7 +18,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
     match rest {
         [] if m == "GET" => Ok(shape::user(c, &me(c)?)),
         [] => Err(missing(
-            "way to edit a profile through its API; edit it on the site",
+            "通过 API 编辑个人资料的途径；请在站点上编辑",
         )),
         ["repos"] if m == "GET" => my_repos(a),
         ["repos"] => create_repo(a, None),
@@ -37,7 +37,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
         | ["social_accounts"] => Ok(json!([])),
         ["starred", ..] if m == "GET" => Err(anyhow::Error::new(api::Status {
             code: 404,
-            message: "Not starred".into(),
+            message: "未星标".into(),
         })),
         ["starred", ..] => Err(missing("stars")),
         ["following", ..] => Err(missing("following")),
@@ -57,7 +57,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
             )
         }
         ["emails"] | ["email", ..] => Err(missing(
-            "way to change emails through its API; an administrator changes them",
+            "通过其 API 更改邮箱的方式；由管理员更改",
         )),
         ["keys"] if m == "GET" => {
             let slug = me(c)?.s("slug");
@@ -100,7 +100,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
             let key = get_all(c, "/rest/gpg/latest/keys", 4)?
                 .into_iter()
                 .find(|k| crate::forge::release_id(&k.s("id")).to_string() == *id)
-                .ok_or_else(|| missing("such key"))?;
+                .ok_or_else(|| missing("该密钥"))?;
             call(
                 c,
                 "DELETE",
@@ -108,7 +108,7 @@ pub fn user(a: &Ask, rest: &[&str]) -> Result<Value> {
                 None,
             )
         }
-        _ => Err(missing(&format!("equivalent of your {}", rest.join("/")))),
+        _ => Err(missing(&format!("你 {} 的对应项", rest.join("/")))),
     }
 }
 
@@ -175,7 +175,7 @@ pub fn create_repo(a: &Ask, project: Option<&str>) -> Result<Value> {
 pub fn users(a: &Ask, rest: &[&str]) -> Result<Value> {
     let c = a.c;
     let Some((login, tail)) = rest.split_first() else {
-        return Err(missing("list of everyone"));
+        return Err(missing("全员列表"));
     };
     let person = match user_by_login(c, login) {
         Ok(u) => u,
@@ -201,7 +201,7 @@ pub fn users(a: &Ask, rest: &[&str]) -> Result<Value> {
 pub fn orgs(a: &Ask, rest: &[&str]) -> Result<Value> {
     let c = a.c;
     let Some((key, tail)) = rest.split_first() else {
-        return Err(missing("list of every project"));
+        return Err(missing("所有项目的列表"));
     };
     let p = format!("{API}/projects/{}", enc(key));
     match tail {
@@ -209,7 +209,7 @@ pub fn orgs(a: &Ask, rest: &[&str]) -> Result<Value> {
             let found = get(c, &p).map_err(|e| match api::status_of(&e) {
                 Some(404) => anyhow::Error::new(api::Status {
                     code: 404,
-                    message: format!("This Bitbucket has no person or project called {key}."),
+                    message: format!("此 Bitbucket 没有名为 {key} 的人员或项目。"),
                 }),
                 _ => e,
             })?;
@@ -224,7 +224,7 @@ pub fn orgs(a: &Ask, rest: &[&str]) -> Result<Value> {
             Ok(shape::users(c, &people))
         }
         _ => Err(missing(
-            "such page for a project (its own page on the site has it)",
+            "项目的该页面（站点上项目自身页面才有）",
         )),
     }
 }

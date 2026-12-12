@@ -48,37 +48,28 @@ pub fn now() -> i64 {
         .unwrap_or(0)
 }
 
-/// "just now", "5 minutes ago", "3 days ago", or a date past a month.
+/// "刚刚", "5 分钟前", "3 天前", or a date past a month.
 pub fn ago(iso: &str) -> String {
     let Some(then) = parse(iso) else {
         return String::new();
     };
     let delta = now() - then;
-    let plural = |n: i64, unit: &str| {
-        if n == 1 {
-            format!("1 {unit} ago")
-        } else {
-            format!("{n} {unit}s ago")
-        }
-    };
+    let plural = |n: i64, unit: &str| format!("{n} {unit}前");
     match delta {
         d if d < 0 => date(iso),
-        d if d < 45 => "just now".into(),
-        d if d < 3600 => plural((d / 60).max(1), "minute"),
-        d if d < 86_400 => plural(d / 3600, "hour"),
-        d if d < 86_400 * 30 => plural(d / 86_400, "day"),
-        _ => format!("on {}", date(iso)),
+        d if d < 45 => "刚刚".into(),
+        d if d < 3600 => plural((d / 60).max(1), "分钟"),
+        d if d < 86_400 => plural(d / 3600, "小时"),
+        d if d < 86_400 * 30 => plural(d / 86_400, "天"),
+        _ => format!("{}", date(iso)),
     }
 }
 
-/// "Mar 5, 2024".
+/// "2024年3月5日".
 pub fn date(iso: &str) -> String {
-    const MONTHS: [&str; 12] = [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-    ];
     let num = |r: std::ops::Range<usize>| iso.get(r).and_then(|v| v.parse::<usize>().ok());
     match (num(0..4), num(5..7), num(8..10)) {
-        (Some(y), Some(m @ 1..=12), Some(d)) => format!("{} {d}, {y}", MONTHS[m - 1]),
+        (Some(y), Some(m @ 1..=12), Some(d)) => format!("{y}年{m}月{d}日"),
         _ => iso.to_string(),
     }
 }
@@ -111,7 +102,7 @@ mod tests {
         assert_eq!(parse("1970-01-02T00:00:00Z"), Some(86_400));
         assert_eq!(parse("1970-01-01T02:00:00+02:00"), Some(0));
         assert_eq!(parse("2000-03-01T00:00:00Z"), Some(951_868_800));
-        assert_eq!(date("2024-03-05T17:02:11Z"), "Mar 5, 2024");
+        assert_eq!(date("2024-03-05T17:02:11Z"), "2024年3月5日");
         assert_eq!(duration(83), "1m 23s");
     }
 }

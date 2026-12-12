@@ -18,13 +18,13 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
     let m = a.method;
     let number = |n: &str| {
         n.parse::<i64>()
-            .map_err(|_| missing(&format!("pull request called {n}")))
+            .map_err(|_| missing(&format!("名为 {n} 的拉取请求")))
     };
     let base = |n: i64| format!("{}/pullrequests/{n}", repo_api(repo));
     match rest {
         ["issues"] if m == "GET" => Ok(json!([])),
         ["issues"] => Err(missing(
-            "issue tracker any more (Atlassian moved issues to Jira)",
+            "议题跟踪器（Atlassian 已将议题迁移到 Jira）",
         )),
         ["issues", n, tail @ ..] => item(a, repo, number(n)?, tail),
         ["pullrequests", n, "comments", id, tail @ ..] => {
@@ -107,9 +107,9 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         }
         ["pulls", n, "merge"] => merge(a, repo, number(n)?),
         ["pulls", _, "update-branch"] => Err(missing(
-            "way to update a pull request's branch through its API",
+            "通过其 API 更新拉取请求分支的方式",
         )),
-        _ => Err(missing(&format!("equivalent of {}", rest.join("/")))),
+        _ => Err(missing(&format!("等同于 {}", rest.join("/")))),
     }
 }
 
@@ -213,7 +213,7 @@ fn update(a: &Ask, repo: &str, n: i64) -> Result<Value> {
         Some("open") => {
             return Err(anyhow::Error::new(api::Status {
                 code: 422,
-                message: "Bitbucket can't reopen a declined pull request; open a new one from the same branch.".into(),
+                message: "Bitbucket 无法重新打开已拒绝的拉取请求；请从同一分支新建一个。".into(),
             }))
         }
         _ => {}
@@ -273,10 +273,10 @@ fn item(a: &Ask, repo: &str, n: i64, tail: &[&str]) -> Result<Value> {
         ["reactions", ..] => Err(missing("reactions")),
         ["labels", ..] => Err(missing("labels")),
         ["assignees"] => Err(missing(
-            "assignees on pull requests; ask for reviewers instead",
+            "拉取请求的受理人；请改用评审人",
         )),
-        ["lock"] => Err(missing("way to lock a conversation")),
-        _ => Err(missing(&format!("equivalent of {}", tail.join("/")))),
+        ["lock"] => Err(missing("锁定会话的方式")),
+        _ => Err(missing(&format!("等同于 {}", tail.join("/")))),
     }
 }
 
@@ -322,7 +322,7 @@ fn timeline(a: &Ask, repo: &str, n: i64) -> Result<Value> {
             events.push(line(
                 cr.at("user"),
                 &cr.s("date"),
-                "requested changes".into(),
+                "请求了更改".into(),
             ));
         } else if e.has("update") {
             let u = e.at("update");
@@ -338,10 +338,10 @@ fn timeline(a: &Ask, repo: &str, n: i64) -> Result<Value> {
             let date = u.s("date");
             if changes.has("status") {
                 let word = match changes.s("status.new").as_str() {
-                    "fulfilled" => "merged this pull request".to_string(),
-                    "rejected" => "declined this pull request".to_string(),
-                    "superseded" => "superseded this pull request".to_string(),
-                    other => format!("changed the state to {other}"),
+                    "fulfilled" => "合并了此拉取请求".to_string(),
+                    "rejected" => "拒绝了此拉取请求".to_string(),
+                    "superseded" => "取代了此拉取请求".to_string(),
+                    other => format!("将状态改为 {other}"),
                 };
                 events.push(line(who, &date, word));
             }
@@ -350,7 +350,7 @@ fn timeline(a: &Ask, repo: &str, n: i64) -> Result<Value> {
                     who,
                     &date,
                     format!(
-                        "changed the title from **{}** to **{}**",
+                        "将标题从 **{}** 改为 **{}**",
                         changes.s("title.old"),
                         changes.s("title.new")
                     ),
@@ -367,16 +367,16 @@ fn timeline(a: &Ask, repo: &str, n: i64) -> Result<Value> {
                 ));
             }
             if changes.has("reviewers") {
-                events.push(line(who, &date, "updated the reviewers".into()));
+                events.push(line(who, &date, "更新了评审人".into()));
             }
             if changes.has("draft") {
                 events.push(line(
                     who,
                     &date,
                     if u.b("draft") {
-                        "marked this pull request as a draft".into()
+                        "将此拉取请求标为草稿".into()
                     } else {
-                        "marked this pull request as ready for review".into()
+                        "将此拉取请求标为可供评审".into()
                     },
                 ));
             }
@@ -419,9 +419,9 @@ fn inline_body(body: &Value, path: &Value, line: &Value, side: &Value) -> Value 
     let mut out = json!({ "content": { "raw": body } });
     if let Some(path) = path.as_str().filter(|p| !p.is_empty()) {
         let key = if side.as_str() == Some("LEFT") {
-            "from"
+            "从"
         } else {
-            "to"
+            "至"
         };
         out["inline"] = json!({ "path": path });
         out["inline"][key] = line.clone();

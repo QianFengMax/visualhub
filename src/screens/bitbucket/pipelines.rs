@@ -91,17 +91,17 @@ fn target(p: &Value) -> String {
 /// "Run pipeline": a branch, a custom pipeline, and variables.
 fn run_form(repo: &str, default_branch: &str) -> Act {
     let (api, target) = (repo_api(repo), repo.to_string());
-    FormSpec::new("Run pipeline")
-        .submit("Run pipeline")
+    FormSpec::new("运行流水线")
+        .submit("运行流水线")
         .field(
             Field::text("ref", "Branch")
                 .value(default_branch)
                 .required(),
         )
-        .field(Field::text("pattern", "Custom pipeline").hint(
+        .field(Field::text("pattern", "自定义流水线").hint(
             "A name under `custom:` in bitbucket-pipelines.yml; empty runs the branch's own.",
         ))
-        .field(Field::multiline("variables", "Variables").hint("One KEY=value a line."))
+        .field(Field::multiline("variables", "Variables").hint("每行一个 KEY=value。"))
         .build_with(move |v| {
             let variables: Vec<Value> = v
                 .s("variables")
@@ -121,7 +121,7 @@ fn run_form(repo: &str, default_branch: &str) -> Act {
             let target = target.clone();
             Ok(Req::rest("POST", format!("{api}/pipelines/"))
                 .body(json!({ "target": target_body, "variables": variables }))
-                .ok("Pipeline started")
+                .ok("流水线已启动")
                 .inval(format!("{api}/pipelines"))
                 .then(move |hub, value, cx| {
                     hub.go(
@@ -167,10 +167,10 @@ fn pipeline_acts(repo: &str, p: &Value) -> Vec<(String, Act)> {
         }
         let target = repo.to_string();
         acts.push((
-            "Run again".to_string(),
+            "再次运行".to_string(),
             Req::rest("POST", format!("{api}/pipelines/"))
                 .body(json!({ "target": again }))
-                .ok("Pipeline started")
+                .ok("流水线已启动")
                 .inval(inval)
                 .then(move |hub, value, cx| {
                     hub.go(
@@ -240,7 +240,7 @@ impl Hub {
         let spec = ListSpec::new(format!("{api}/pipelines/?sort=-created_on"), move |p| {
             pipeline_row(&r, p)
         })
-        .empty("No pipelines yet. Add a bitbucket-pipelines.yml and turn Pipelines on in the repository's settings.");
+        .empty("还没有流水线。添加 bitbucket-pipelines.yml，并在仓库设置中启用 Pipelines。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -290,7 +290,7 @@ impl Hub {
         let header = widgets::col()
             .gap_1()
             .child(
-                crate::ui::Link::new("pipeline-back", "← Pipelines")
+                crate::ui::Link::new("pipeline-back", "← 流水线")
                     .text_size(px(12.0))
                     .on_click(on(Act::Go(Route::Repo {
                         repo: repo.to_string(),
@@ -301,7 +301,7 @@ impl Hub {
                 widgets::row()
                     .gap_3()
                     .child(icon(mark, 22.0, color))
-                    .child(widgets::title(format!("Pipeline #{id}")).flex_1().min_w_0())
+                    .child(widgets::title(format!("流水线 #{id}")).flex_1().min_w_0())
                     .child(actions)
                     .child(
                         IconButton::new("pipeline-more", "kebab")
@@ -327,7 +327,7 @@ impl Hub {
                 .items_start()
                 .child(block(
                     &format!(
-                        "Triggered by {} {}",
+                        "由 {} {} 触发",
                         pipeline.s("trigger.name").to_lowercase(),
                         time::ago(&pipeline.s("created_on"))
                     ),
@@ -378,13 +378,13 @@ impl Hub {
         );
         let mut list = widgets::card();
         if steps.is_empty() {
-            list = list.child(div().p_3().child(widgets::dim("No steps yet.")));
+            list = list.child(div().p_3().child(widgets::dim("还没有步骤。")));
         }
         for (i, step) in steps.iter().enumerate() {
             let (mark, color) = ci_icon(step);
             let duration = step.i("duration_in_seconds");
             let row = Row::new(if step.s("name").is_empty() {
-                format!("Step {}", i + 1)
+                format!("步骤 {}", i + 1)
             } else {
                 step.s("name")
             })
@@ -421,7 +421,7 @@ impl Hub {
         let steps_path = format!("{base}/steps/");
         let steps = ready!(self.fetch(&steps_path, cx));
         let Some(step) = steps.list("").get(index.saturating_sub(1)).cloned() else {
-            return widgets::empty("This pipeline has no such step.");
+            return widgets::empty("此流水线没有该步骤。");
         };
         let running = running(&step);
         let log_path = format!("{base}/steps/{}/log", enc(&step.s("uuid")));
@@ -445,9 +445,9 @@ impl Hub {
                 let text = crate::screens::gitlab::ci::clean_log(&v.s(""));
                 if text.trim().is_empty() {
                     widgets::empty(if running {
-                        "Waiting for the log…"
+                        "正在等待日志…"
                     } else {
-                        "This step left no log."
+                        "此步骤没有留下日志。"
                     })
                 } else {
                     crate::screens::repo::numbered_lines(
@@ -458,7 +458,7 @@ impl Hub {
                 }
             }
             // Steps that never ran have no log at all.
-            Load::Failed(_) if !running => widgets::empty("This step left no log."),
+            Load::Failed(_) if !running => widgets::empty("此步骤没有留下日志。"),
             other => widgets::placeholder(&other),
         };
         div()
@@ -470,7 +470,7 @@ impl Hub {
             .px_6()
             .py_4()
             .child(
-                crate::ui::Link::new("job-back", format!("← Pipeline #{build}"))
+                crate::ui::Link::new("job-back", format!("← 流水线 #{build}"))
                     .text_size(px(12.0))
                     .on_click(on(Act::Go(Route::Run {
                         repo: repo.to_string(),

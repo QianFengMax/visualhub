@@ -356,12 +356,12 @@ fn desktop_browser(file: &str, text: &str) -> Option<Browser> {
         return None;
     }
     let family = if [
-        "firefox",
-        "zen",
-        "librewolf",
-        "floorp",
+        "Firefox",
+        "Zen",
+        "LibreWolf",
+        "Floorp",
         "waterfox",
-        "icecat",
+        "IceCat",
     ]
     .iter()
     .any(|k| said.contains(k))
@@ -444,7 +444,7 @@ impl Browser {
         command
             .arg(what)
             .spawn()
-            .with_context(|| format!("starting {}", self.name))?;
+            .with_context(|| format!("正在启动 {}", self.name))?;
         Ok(())
     }
 
@@ -466,7 +466,7 @@ impl Browser {
 
 fn extension_dir() -> anyhow::Result<PathBuf> {
     Ok(crate::api::config_dir()
-        .context("no config directory")?
+        .context("没有配置目录")?
         .join("browser-extension"))
 }
 
@@ -524,7 +524,7 @@ pub fn write_chromium(webs: &[String]) -> anyhow::Result<bool> {
         if let Some(parent) = path.parent() {
             std::fs::create_dir_all(parent)?;
         }
-        std::fs::write(&path, bytes).with_context(|| format!("writing {}", path.display()))?;
+        std::fs::write(&path, bytes).with_context(|| format!("正在写入 {}", path.display()))?;
         changed = true;
     }
     Ok(changed)
@@ -535,7 +535,7 @@ pub fn write_chromium(webs: &[String]) -> anyhow::Result<bool> {
 pub fn refresh_installed(webs: &[String]) {
     if chromium_dir().is_ok_and(|d| d.join("manifest.json").exists()) {
         if let Err(e) = write_chromium(webs) {
-            log::warn!("refreshing the browser extension: {e:#}");
+            log::warn!("正在刷新浏览器扩展：{e:#}");
         }
     }
 }
@@ -576,7 +576,7 @@ fn signed_xpi() -> anyhow::Result<PathBuf> {
         .iter()
         .find(|a| a.s("name") == SIGNED_XPI)
     else {
-        bail!("release v{version} has no {SIGNED_XPI}");
+        bail!("发布 v{version} 中没有 {SIGNED_XPI}");
     };
     let mut bytes = Vec::new();
     ureq::get(&asset.s("browser_download_url"))
@@ -589,7 +589,7 @@ fn signed_xpi() -> anyhow::Result<PathBuf> {
     // A zip's first bytes; anything else is an error page.
     anyhow::ensure!(
         bytes.starts_with(b"PK\x03\x04"),
-        "{SIGNED_XPI} isn't an add-on"
+        "{SIGNED_XPI} 不是附加组件"
     );
     std::fs::create_dir_all(extension_dir()?)?;
     std::fs::write(&path, bytes)?;
@@ -600,7 +600,7 @@ fn signed_xpi() -> anyhow::Result<PathBuf> {
 /// UI thread. `webs` are the self-managed GitLab instances signed in to.
 pub fn install(browser: &Browser, webs: &[String]) -> anyhow::Result<Installed> {
     if let Err(e) = crate::link::register() {
-        log::warn!("registering visualhub:// links: {e:#}");
+        log::warn!("正在注册 visualhub:// 链接：{e:#}");
     }
     match browser.family {
         Family::Chromium => {
@@ -614,7 +614,7 @@ pub fn install(browser: &Browser, webs: &[String]) -> anyhow::Result<Installed> 
             let (xpi, signed) = match signed_xpi() {
                 Ok(path) => (path, true),
                 Err(e) => {
-                    log::info!("no signed add-on, building one: {e:#}");
+                    log::info!("没有已签名的附加组件，正在构建：{e:#}");
                     (unsigned_xpi(webs)?, false)
                 }
             };

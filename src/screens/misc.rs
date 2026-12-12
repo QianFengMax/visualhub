@@ -11,26 +11,26 @@ use serde_json::json;
 
 const PACKAGE_TYPES: [(&str, &str); 6] = [
     ("container", "Containers"),
-    ("npm", "npm"),
+    ("Npm", "Npm"),
     ("maven", "Maven"),
     ("rubygems", "RubyGems"),
     ("nuget", "NuGet"),
-    ("docker", "Docker (legacy)"),
+    ("docker", "Docker（旧版）"),
 ];
 
 impl Hub {
     pub fn codespaces(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let create = FormSpec::new("Create a codespace")
-            .submit("Create codespace")
-            .field(Field::text("repo", "Repository (owner/name)").required())
-            .field(Field::text("ref", "Branch").hint("Empty for the default branch."))
+        let create = FormSpec::new("创建代码空间")
+            .submit("创建代码空间")
+            .field(Field::text("repo", "仓库（owner/name）").required())
+            .field(Field::text("ref", "Branch").hint("留空表示默认分支。"))
             .field(
-                Field::text("machine", "Machine type")
-                    .hint("e.g. basicLinux32gb, standardLinux32gb; empty for the default."),
+                Field::text("machine", "机器类型")
+                    .hint("例如 basicLinux32gb、standardLinux32gb；留空表示默认。"),
             )
             .field(
                 Field::text("location", "Region")
-                    .hint("EastUs, WestUs2, WestEurope, SoutheastAsia; empty for nearest."),
+                    .hint("EastUs、WestUs2、WestEurope、SoutheastAsia；留空表示最近。"),
             )
             .build_with(|v| {
                 let mut body = json!({});
@@ -42,7 +42,7 @@ impl Hub {
                 Ok(
                     Req::rest("POST", format!("/repos/{}/codespaces", v.s("repo").trim()))
                         .body(body)
-                        .ok("Codespace is being created")
+                        .ok("代码空间创建中")
                         .inval("/user/codespaces")
                         .then(|_, value, cx| cx.open_url(&value.s("web_url")))
                         .act(),
@@ -76,9 +76,9 @@ impl Hub {
                 time::ago(&c.s("last_used_at"))
             ))
             .open(Act::Url(c.s("web_url")))
-            .action("Open in browser", Act::Url(c.s("web_url")))
+            .action("在浏览器中打开", Act::Url(c.s("web_url")))
             .action(
-                "Open in VS Code",
+                "在 VS Code 中打开",
                 Act::Url(format!(
                     "vscode://github.codespaces/connect?name={}",
                     enc(&name)
@@ -88,7 +88,7 @@ impl Hub {
                 row.action(
                     "Stop",
                     Req::rest("POST", format!("{base}/stop"))
-                        .ok("Stopping codespace")
+                        .ok("正在停止代码空间")
                         .inval("/user/codespaces")
                         .act(),
                 )
@@ -96,14 +96,14 @@ impl Hub {
                 row.action(
                     "Start",
                     Req::rest("POST", format!("{base}/start"))
-                        .ok("Starting codespace")
+                        .ok("正在启动代码空间")
                         .inval("/user/codespaces")
                         .act(),
                 )
             };
             row.action(
                 "Rename…",
-                FormSpec::new("Rename codespace")
+                FormSpec::new("重命名代码空间")
                     .field(
                         Field::text("display_name", "Name")
                             .value(c.s("display_name"))
@@ -115,22 +115,22 @@ impl Hub {
                     .act(),
             )
             .action(
-                "Change machine type…",
-                FormSpec::new("Change machine type")
+                "更改机器类型…",
+                FormSpec::new("更改机器类型")
                     .field(
-                        Field::text("machine", "Machine type")
+                        Field::text("machine", "机器类型")
                             .value(c.s("machine.name"))
                             .required(),
                     )
                     .rest("PATCH", base.clone())
-                    .ok("Machine type will change on next start")
+                    .ok("机器类型将在下次启动时更改")
                     .inval("/user/codespaces")
                     .act(),
             )
             .action(
-                "Export changes to a branch",
+                "将更改导出到分支",
                 Req::rest("POST", format!("{base}/exports"))
-                    .ok("Export started")
+                    .ok("导出已开始")
                     .act(),
             )
             .action(
@@ -143,48 +143,48 @@ impl Hub {
             .danger(
                 "Delete",
                 Req::rest("DELETE", base)
-                    .ok("Codespace deleted")
+                    .ok("代码空间已删除")
                     .inval("/user/codespaces")
                     .act()
                     .confirm(
-                        "Delete this codespace?",
-                        "Unpushed changes in it are lost.",
+                        "删除此代码空间？",
+                        "其中未推送的更改将丢失。",
                         "Delete",
                     ),
             )
         })
         .items("codespaces")
-        .empty("You don't have any codespaces.");
+        .empty("你还没有任何代码空间。");
         let list = self.list(&spec, cx);
         let secrets = ListSpec::new("/user/codespaces/secrets", |s| {
             let name = s.s("name");
             Row::new(name.clone())
                 .icon("lock", widgets::gray())
                 .meta(format!(
-                    "{} repositories  ·  updated {}",
+                    "{} 个仓库  ·  更新于 {}",
                     s.s("visibility"),
                     time::ago(&s.s("updated_at"))
                 ))
                 .danger(
                     "Delete",
                     Req::rest("DELETE", format!("/user/codespaces/secrets/{name}"))
-                        .ok("Secret deleted")
+                        .ok("密钥已删除")
                         .inval("/user/codespaces/secrets")
                         .act(),
                 )
         })
         .items("secrets")
-        .empty("No codespaces secrets.");
+        .empty("没有代码空间密钥。");
         let secrets = self.list(&secrets, cx);
         widgets::page()
             .child(
                 widgets::row()
                     .child(widgets::title("Codespaces"))
                     .child(widgets::spacer())
-                    .child(widgets::go_btn("new-codespace", "New codespace", create)),
+                    .child(widgets::go_btn("new-codespace", "新建代码空间", create)),
             )
             .child(list)
-            .child(widgets::h2("Codespaces secrets"))
+            .child(widgets::h2("代码空间密钥"))
             .child(secrets)
             .into_any_element()
     }
@@ -224,8 +224,8 @@ impl Hub {
                     }
                 ))
                 .open(Act::choose(ok.clone(), name.clone()))
-                .action("Show versions", Act::choose(ok.clone(), name.clone()))
-                .action("Open on GitHub", Act::Url(p.s("html_url")));
+                .action("显示版本", Act::choose(ok.clone(), name.clone()))
+                .action("在 GitHub 打开", Act::Url(p.s("html_url")));
             if p.has("repository") {
                 row = row.action(
                     "Repository",
@@ -236,15 +236,15 @@ impl Hub {
                 );
             }
             row.danger(
-                "Delete package",
-                Req::rest("DELETE", path).ok("Package deleted").inval(b.clone()).act().confirm(
-                    format!("Delete {name}?"),
-                    "All of its versions are deleted. You can restore it within 30 days on GitHub.",
+                "删除包",
+                Req::rest("DELETE", path).ok("软件包已删除").inval(b.clone()).act().confirm(
+                    format!("删除 {name}？"),
+                    "它的所有版本都会被删除。你可以在 30 天内于 GitHub 上恢复它。",
                     "Delete",
                 ),
             )
         })
-        .empty("No packages of this type.");
+        .empty("没有此类型的包。");
         let list = self.list(&spec, cx);
         let mut col = widgets::col()
             .gap_3()
@@ -277,24 +277,24 @@ impl Hub {
                     ))
                     .open(Act::Url(v.s("html_url")))
                     .danger(
-                        "Delete version",
+                        "删除版本",
                         Req::rest("DELETE", format!("{p2}/{}", v.i("id")))
-                            .ok("Version deleted")
+                            .ok("版本已删除")
                             .inval(p2.clone())
                             .act()
                             .confirm(
-                                "Delete this version?",
-                                "It can be restored within 30 days on GitHub.",
+                                "删除此版本？",
+                                "可以在 30 天内于 GitHub 上恢复。",
                                 "Delete",
                             ),
                     )
             })
-            .empty("No versions.");
+            .empty("没有版本。");
             let versions = self.list(&versions, cx);
             col = col
                 .child(
                     widgets::row()
-                        .child(widgets::h2(format!("Versions of {open}")))
+                        .child(widgets::h2(format!("{open} 的版本")))
                         .child(widgets::spacer())
                         .child(widgets::btn(
                             "close-versions",

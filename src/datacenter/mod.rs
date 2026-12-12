@@ -44,7 +44,7 @@ const MAX_LIMIT: u64 = 500;
 pub fn missing(what: &str) -> anyhow::Error {
     anyhow::Error::new(Status {
         code: 404,
-        message: format!("Bitbucket Data Center has no {what}."),
+        message: format!("Bitbucket Data Center 没有{what}。"),
     })
 }
 
@@ -126,7 +126,7 @@ pub fn me(c: &Client) -> Result<Value> {
         let Some(name) = reply.user.filter(|_| reply.status < 400) else {
             return Err(anyhow::Error::new(Status {
                 code: 401,
-                message: "The Bitbucket Data Center didn't recognise the token.".into(),
+                message: "Bitbucket Data Center 未能识别该令牌。".into(),
             }));
         };
         // The name is what people sign in with; the slug finds them.
@@ -134,7 +134,7 @@ pub fn me(c: &Client) -> Result<Value> {
         found
             .into_iter()
             .find(|u| u.s("name") == name)
-            .ok_or_else(|| missing(&format!("person called {name}")))
+            .ok_or_else(|| missing(&format!("名为 {name} 的人")))
     })
 }
 
@@ -146,7 +146,7 @@ pub fn user_by_login(c: &Client, login: &str) -> Result<Value> {
             match api::status_of(&e) {
                 Some(404) => anyhow::Error::new(Status {
                     code: 404,
-                    message: format!("No one on this Bitbucket goes by {login}."),
+                    message: format!("此 Bitbucket 上没有名为 {login} 的用户。"),
                 }),
                 _ => e,
             }
@@ -171,8 +171,8 @@ pub fn rest(c: &Client, method: &str, path: &str, body: Option<&Value>) -> Resul
         ["repos", key, slug, rest @ ..] => repos::route(&ask, &format!("{key}/{slug}"), rest),
         ["gitignore", "templates"] | ["licenses"] => Ok(json!([])),
         ["rate_limit"] => Ok(json!({})),
-        ["notifications", ..] => Err(missing("notifications inbox")),
-        _ => Err(missing(&format!("equivalent of {}", ask.parts.join("/")))),
+        ["notifications", ..] => Err(missing("通知收件箱")),
+        _ => Err(missing(&format!("等同于 {}", ask.parts.join("/")))),
     }
 }
 
@@ -355,7 +355,7 @@ mod live {
         assert_eq!(checks.i("total_count"), 2);
         assert_eq!(
             get(&format!("/repos/{repo}/commits/{head}/status")).s("state"),
-            "pending"
+            "待处理"
         );
         let compare = get(&format!("/repos/{repo}/compare/main...feature/speed"));
         assert_eq!(

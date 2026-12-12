@@ -14,13 +14,13 @@ use serde_json::Value;
 
 fn dispatch_form(repo: &str, workflow: &Value, default_branch: &str) -> Act {
     let id = workflow.i("id");
-    FormSpec::new(format!("Run {}", workflow.s("name")))
-        .submit("Run workflow")
-        .note("Runs the workflow's workflow_dispatch trigger. Inputs are a JSON object of the names the workflow declares.")
-        .field(Field::text("ref", "Branch or tag").value(default_branch).required())
+    FormSpec::new(format!("运行 {}", workflow.s("name")))
+        .submit("运行工作流")
+        .note("运行工作流的 workflow_dispatch 触发器。输入是一个 JSON 对象，以工作流声明的名称为键。")
+        .field(Field::text("ref", "分支或标签").value(default_branch).required())
         .field(Field::json("inputs", "Inputs").value("{}"))
         .rest("POST", format!("/repos/{repo}/actions/workflows/{id}/dispatches"))
-        .ok("Workflow run requested")
+        .ok("已请求运行工作流")
         .inval(format!("/repos/{repo}/actions"))
         .act()
 }
@@ -53,7 +53,7 @@ fn run_row(repo: &str, run: &Value) -> Row {
         }));
     if in_progress {
         row = row.action(
-            "Cancel run",
+            "取消运行",
             Req::rest("POST", format!("{base}/cancel"))
                 .ok("Cancelling")
                 .inval(format!("/repos/{repo}/actions"))
@@ -62,30 +62,30 @@ fn run_row(repo: &str, run: &Value) -> Row {
     } else {
         row = row
             .action(
-                "Re-run all jobs",
+                "重新运行所有任务",
                 Req::rest("POST", format!("{base}/rerun"))
-                    .ok("Re-run requested")
+                    .ok("已请求重新运行")
                     .inval(format!("/repos/{repo}/actions"))
                     .act(),
             )
             .action(
-                "Re-run failed jobs",
+                "重新运行失败的任务",
                 Req::rest("POST", format!("{base}/rerun-failed-jobs"))
-                    .ok("Re-run requested")
+                    .ok("已请求重新运行")
                     .inval(format!("/repos/{repo}/actions"))
                     .act(),
             );
     }
-    row.action("Open on GitHub", Act::Url(run.s("html_url")))
+    row.action("在 GitHub 打开", Act::Url(run.s("html_url")))
         .danger(
-            "Delete run",
+            "删除运行",
             Req::rest("DELETE", base)
-                .ok("Run deleted")
+                .ok("运行已删除")
                 .inval(format!("/repos/{repo}/actions"))
                 .act()
                 .confirm(
-                    "Delete this workflow run?",
-                    "Its logs and artifacts are deleted too.",
+                    "删除此工作流运行？",
+                    "它的日志和工件也会被删除。",
                     "Delete",
                 ),
         )
@@ -141,7 +141,7 @@ impl Hub {
                             if a.b("expired") {
                                 "expired".to_string()
                             } else {
-                                format!("expires {}", time::date(&a.s("expires_at")))
+                                format!("到期 {}", time::date(&a.s("expires_at")))
                             }
                         ))
                         .open(Act::Go(Route::Run {
@@ -154,14 +154,14 @@ impl Hub {
                                 "DELETE",
                                 format!("/repos/{repo_s}/actions/artifacts/{}", a.i("id")),
                             )
-                            .ok("Artifact deleted")
+                            .ok("工件已删除")
                             .inval(format!("/repos/{repo_s}/actions/artifacts"))
                             .act(),
                         )
                         .inline()
                 })
                 .items("artifacts")
-                .empty("No artifacts.");
+                .empty("没有制品。");
                 self.list(&spec, cx)
             }
             "caches" => {
@@ -182,20 +182,20 @@ impl Hub {
                                 "DELETE",
                                 format!("/repos/{repo_s}/actions/caches/{}", c.i("id")),
                             )
-                            .ok("Cache deleted")
+                            .ok("缓存已删除")
                             .inval(format!("/repos/{repo_s}/actions/cache"))
                             .act(),
                         )
                         .inline()
                 })
                 .items("actions_caches")
-                .empty("No caches.");
+                .empty("没有缓存。");
                 let list = self.list(&spec, cx);
                 widgets::col()
                     .gap_2()
                     .when_some(usage.ready().cloned(), |d, u| {
                         d.child(widgets::dim(format!(
-                            "{} caches using {}",
+                            "{} 个缓存，占用 {}",
                             u.i("active_caches_count"),
                             json::bytes(u.i("active_caches_size_in_bytes"))
                         )))
@@ -233,19 +233,19 @@ impl Hub {
                                 "DELETE",
                                 format!("/repos/{repo_s}/actions/runners/{}", r.i("id")),
                             )
-                            .ok("Runner removed")
+                            .ok("运行器已移除")
                             .inval(format!("/repos/{repo_s}/actions/runners"))
                             .act()
                             .confirm(
-                                "Remove this runner?",
-                                "It will stop picking up jobs.",
+                                "移除此运行器？",
+                                "它将不再接收任务。",
                                 "Remove",
                             ),
                         )
                         .inline()
                 })
                 .items("runners")
-                .empty("No self-hosted runners. GitHub-hosted runners are always available.");
+                .empty("没有自托管运行器。GitHub 托管的运行器始终可用。");
                 let list = self.list(&spec, cx);
                 let repo_t = repo.to_string();
                 let token = Req::rest(
@@ -258,14 +258,14 @@ impl Hub {
                         "./config.sh --url {}/{repo_t} --token {token}",
                         crate::api::WEB
                     )));
-                    hub.toast("Registration command copied to the clipboard", false, cx);
+                    hub.toast("注册命令已复制到剪贴板", false, cx);
                 })
                 .act();
                 widgets::col()
                     .gap_2()
                     .child(widgets::row().child(widgets::spacer()).child(widgets::btn(
                         "runner-token",
-                        "Copy registration command",
+                        "复制注册命令",
                         token,
                     )))
                     .child(list)
@@ -294,11 +294,11 @@ impl Hub {
             path = crate::hub::with_query(&path, &format!("status={status}"));
         }
         let mut wf_menu = vec![MenuEntry::check(
-            "All workflows",
+            "所有工作流",
             workflow.is_empty(),
             Act::choose(&wf_key, ""),
         )];
-        let mut wf_name = "All workflows".to_string();
+        let mut wf_name = "所有工作流".to_string();
         if let Some(wfs) = self
             .fetch(&format!("/repos/{repo}/actions/workflows?per_page=100"), cx)
             .ready()
@@ -317,13 +317,13 @@ impl Hub {
             }
         }
         let statuses = [
-            ("", "Any status"),
-            ("in_progress", "In progress"),
+            ("", "任意状态"),
+            ("in_progress", "进行中"),
             ("queued", "Queued"),
             ("success", "Success"),
             ("failure", "Failure"),
             ("cancelled", "Cancelled"),
-            ("action_required", "Action required"),
+            ("action_required", "需要操作"),
         ];
         let status_menu = Act::menu(
             statuses
@@ -334,7 +334,7 @@ impl Hub {
         let repo_s = repo.to_string();
         let spec = ListSpec::new(path, move |run| run_row(&repo_s, run))
             .items("workflow_runs")
-            .empty("No workflow runs.");
+            .empty("没有工作流运行。");
         let list = self.list(&spec, cx);
         widgets::col()
             .gap_3()
@@ -353,7 +353,7 @@ impl Hub {
                                 .iter()
                                 .find(|s| s.0 == status)
                                 .map(|s| s.1)
-                                .unwrap_or("Any status")
+                                .unwrap_or("任意状态")
                         ),
                         status_menu,
                     )),
@@ -396,9 +396,9 @@ impl Hub {
                         cx.notify();
                     }
                 }))
-                .action("Run workflow…", dispatch_form(&repo_s, w, &branch))
+                .action("运行工作流…", dispatch_form(&repo_s, w, &branch))
                 .action(
-                    "View workflow file",
+                    "查看工作流文件",
                     Act::Go(Route::Tree {
                         repo: repo_s.clone(),
                         git_ref: branch.clone(),
@@ -408,31 +408,31 @@ impl Hub {
                 );
             row = if active {
                 row.action(
-                    "Disable workflow",
+                    "禁用工作流",
                     Req::rest("PUT", format!("{base}/disable"))
-                        .ok("Workflow disabled")
+                        .ok("工作流已禁用")
                         .inval(inval)
                         .act(),
                 )
             } else {
                 row.action(
-                    "Enable workflow",
+                    "启用工作流",
                     Req::rest("PUT", format!("{base}/enable"))
-                        .ok("Workflow enabled")
+                        .ok("工作流已启用")
                         .inval(inval)
                         .act(),
                 )
             };
             if let Some(badge) = Some(w.s("badge_url")).filter(|b| !b.is_empty()) {
                 row = row.action(
-                    "Copy status badge Markdown",
+                    "复制状态徽章 Markdown",
                     Act::Copy(format!("![{}]({badge})", w.s("name"))),
                 );
             }
             row
         })
         .items("workflows")
-        .empty("No workflows. Add a YAML file under .github/workflows to create one.");
+        .empty("没有工作流。在 .github/workflows 下添加 YAML 文件即可创建。");
         self.list(&spec, cx)
     }
 }

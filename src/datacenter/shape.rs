@@ -203,7 +203,7 @@ pub fn repos(c: &Client, list: &[Value]) -> Value {
 /// `OPEN` as `open`; merged and declined are both closed.
 pub fn state(s: &str) -> &'static str {
     if s == "OPEN" {
-        "open"
+        "打开"
     } else {
         "closed"
     }
@@ -454,9 +454,9 @@ pub fn files(changes: &[Value], diff: &str) -> Value {
 /// A build status's state as GitHub's status and conclusion.
 pub fn ci_status(state: &str) -> (&'static str, &'static str) {
     match state {
-        "SUCCESSFUL" => ("completed", "success"),
-        "FAILED" => ("completed", "failure"),
-        "CANCELLED" => ("completed", "cancelled"),
+        "SUCCESSFUL" => ("已完成", "成功"),
+        "FAILED" => ("已完成", "失败"),
+        "CANCELLED" => ("已完成", "cancelled"),
         "INPROGRESS" => ("in_progress", ""),
         _ => ("queued", ""),
     }

@@ -67,6 +67,7 @@ impl Render for Hub {
             .size_full()
             .bg(rgb(p.window_bg))
             .text_color(rgb(p.text))
+            .font_family(widgets::UI)
             .text_size(px(widgets::TEXT))
             .track_focus(&self.focus)
             .key_context("VisualHub")
@@ -191,41 +192,41 @@ impl Hub {
         let is = |r: &Route| std::mem::discriminant(r) == std::mem::discriminant(&route);
         let items: Vec<(&str, &str, Route, Option<i64>)> = if bitbucket {
             vec![
-                ("Home", "home", Route::Home, None),
-                ("Repositories", "repo", Route::Repos, None),
-                ("Pull requests", "pr", Route::Pulls, None),
-                ("Snippets", "gist", Route::Gists, None),
-                ("Search", "search", Route::Search, None),
-                ("Settings", "settings", Route::Settings, None),
+                ("主页", "home", Route::Home, None),
+                ("仓库", "repo", Route::Repos, None),
+                ("拉取请求", "pr", Route::Pulls, None),
+                ("代码片段", "gist", Route::Gists, None),
+                ("搜索", "search", Route::Search, None),
+                ("设置", "settings", Route::Settings, None),
             ]
             .into_iter()
             // Data Center has no snippets.
-            .filter(|(name, ..)| *name != "Snippets" || forge::is_bitbucket_cloud())
+            .filter(|(name, ..)| *name != "代码片段" || forge::is_bitbucket_cloud())
             .collect()
         } else if gitlab {
             vec![
-                ("Home", "home", Route::Home, None),
-                ("To-Do List", "bell", Route::Notifications, unread),
-                ("Projects", "repo", Route::Repos, None),
-                ("Merge requests", "pr", Route::Pulls, None),
-                ("Issues", "issue", Route::Issues, None),
-                ("Snippets", "gist", Route::Gists, None),
-                ("Search", "search", Route::Search, None),
-                ("Settings", "settings", Route::Settings, None),
+                ("主页", "home", Route::Home, None),
+                ("待办列表", "bell", Route::Notifications, unread),
+                ("仓库", "repo", Route::Repos, None),
+                ("合并请求", "pr", Route::Pulls, None),
+                ("议题", "issue", Route::Issues, None),
+                ("代码片段", "gist", Route::Gists, None),
+                ("搜索", "search", Route::Search, None),
+                ("设置", "settings", Route::Settings, None),
             ]
         } else {
             vec![
-                ("Home", "home", Route::Home, None),
-                ("Notifications", "bell", Route::Notifications, unread),
-                ("Repositories", "repo", Route::Repos, None),
-                ("Pull requests", "pr", Route::Pulls, None),
-                ("Issues", "issue", Route::Issues, None),
-                ("Projects", "project", Route::Projects, None),
-                ("Gists", "gist", Route::Gists, None),
-                ("Codespaces", "codespace", Route::Codespaces, None),
-                ("Packages", "package", Route::Packages, None),
-                ("Search", "search", Route::Search, None),
-                ("Settings", "settings", Route::Settings, None),
+                ("主页", "home", Route::Home, None),
+                ("通知", "bell", Route::Notifications, unread),
+                ("仓库", "repo", Route::Repos, None),
+                ("拉取请求", "pr", Route::Pulls, None),
+                ("议题", "issue", Route::Issues, None),
+                ("项目", "project", Route::Projects, None),
+                ("代码片段", "gist", Route::Gists, None),
+                ("代码空间", "codespace", Route::Codespaces, None),
+                ("软件包", "package", Route::Packages, None),
+                ("搜索", "search", Route::Search, None),
+                ("设置", "settings", Route::Settings, None),
             ]
         };
         let mut nav = div().flex().flex_col().gap(px(2.0)).px_2();
@@ -246,7 +247,7 @@ impl Hub {
             let selected = self.route.repo() == Some(repo.as_str());
             recent = recent.child(nav_item(
                 ("recent", i),
-                "repo",
+                "仓库",
                 &repo,
                 selected,
                 None,
@@ -362,9 +363,9 @@ impl Hub {
         );
         let placeholder = match &route {
             Route::User { login } | Route::Org { login } => {
-                format!("Search in @{login}, or jump to owner/repo, #123, @user…   ( / )")
+                format!("在 @{login} 中搜索，或跳转到 owner/repo、#123、@user…   ( / )")
             }
-            _ => "Jump to owner/repo, #123, @user, or search…   ( / )".to_string(),
+            _ => "跳转到 owner/repo、#123、@user，或搜索…   ( / )".to_string(),
         };
         let jump = self.input("jump", &placeholder, cx).w(px(380.0));
         let me = self.me.clone();
@@ -403,24 +404,24 @@ impl Hub {
             .when(self.busy > 0, |d| d.child(Spinner::new("busy").size(16.0)))
             .child(jump)
             .child(
-                IconButton::new("new", "plus")
+                IconButton::new("新建", "plus")
                     .size(28.0)
                     .icon_size(16.0)
-                    .tooltip("Create new…", None)
+                    .tooltip("新建…", None)
                     .on_click(on(new_menu)),
             )
             .child(
-                IconButton::new("refresh", "refresh")
+                IconButton::new("刷新", "refresh")
                     .size(28.0)
                     .icon_size(16.0)
-                    .tooltip("Refresh", Some("Ctrl+R".into()))
+                    .tooltip("刷新", Some("Ctrl+R".into()))
                     .on_click(cx.listener(|hub, _, _, cx| hub.refresh(cx))),
             )
             .child(
-                IconButton::new("web", "external")
+                IconButton::new("网页", "external")
                     .size(28.0)
                     .icon_size(16.0)
-                    .tooltip(format!("Open this page on {}", forge::host()), None)
+                    .tooltip(format!("在 {} 上打开此页面", forge::host()), None)
                     .on_click(on(Act::Url(route.web_url()))),
             )
             .child(
@@ -430,32 +431,32 @@ impl Hub {
                     .rounded_full()
                     .child(avatar)
                     .on_click(on(Act::menu(vec![
-                        MenuEntry::Header(format!("Signed in as {login}")),
+                        MenuEntry::Header(format!("已登录为 {login}")),
                         MenuEntry::item(
-                            "Your profile",
+                            "你的个人资料",
                             Act::Go(Route::User {
                                 login: login.clone(),
                             }),
                         ),
                         MenuEntry::item(
-                            format!("Your {}", forge::repos_title().to_lowercase()),
+                            format!("你的 {}", forge::repos_title().to_lowercase()),
                             Act::Go(Route::Repos),
                         ),
                         MenuEntry::item(
-                            "Your stars",
+                            "你的星标",
                             Act::run(|hub, _, cx| {
                                 hub.choices.insert("repos.tab".into(), "starred".into());
                                 hub.go(Route::Repos, cx);
                             }),
                         ),
                         MenuEntry::item(
-                            format!("Your {}", forge::gists_title().to_lowercase()),
+                            format!("你的 {}", forge::gists_title().to_lowercase()),
                             Act::Go(Route::Gists),
                         ),
                         MenuEntry::item("Settings", Act::Go(Route::Settings)),
                         MenuEntry::Sep,
-                        MenuEntry::item("Add account…", Act::run(|hub, _, cx| hub.add_account(cx))),
-                        MenuEntry::item("Sign out", Act::run(|hub, _, cx| hub.sign_out(cx))),
+                        MenuEntry::item("添加账户…", Act::run(|hub, _, cx| hub.add_account(cx))),
+                        MenuEntry::item("退出登录", Act::run(|hub, _, cx| hub.sign_out(cx))),
                     ]))),
             )
             .into_any_element()
@@ -514,33 +515,33 @@ impl Hub {
         let web = forge::web();
         let mut entries = if forge::is_datacenter() {
             vec![
-                MenuEntry::item("New repository", Act::Go(Route::NewRepo { owner: None })),
-                MenuEntry::item("New project", Act::Url(format!("{web}/projects?create"))),
+                MenuEntry::item("新建仓库", Act::Go(Route::NewRepo { owner: None })),
+                MenuEntry::item("新建项目", Act::Url(format!("{web}/projects?create"))),
             ]
         } else if forge::is_bitbucket() {
             vec![
-                MenuEntry::item("New repository", Act::Go(Route::NewRepo { owner: None })),
-                MenuEntry::item("New snippet", Act::Url(format!("{web}/snippets/new"))),
-                MenuEntry::item("Import repository", Act::Url(format!("{web}/repo/import"))),
-                MenuEntry::item("New workspace", Act::Url(format!("{web}/workspace/create"))),
+                MenuEntry::item("新建仓库", Act::Go(Route::NewRepo { owner: None })),
+                MenuEntry::item("新建片段", Act::Url(format!("{web}/snippets/new"))),
+                MenuEntry::item("导入仓库", Act::Url(format!("{web}/repo/import"))),
+                MenuEntry::item("新建工作区", Act::Url(format!("{web}/workspace/create"))),
             ]
         } else if forge::is_gitlab() {
             vec![
-                MenuEntry::item("New project", Act::Go(Route::NewRepo { owner: None })),
-                MenuEntry::item("New snippet", Act::Go(Route::NewGist)),
+                MenuEntry::item("新建项目", Act::Go(Route::NewRepo { owner: None })),
+                MenuEntry::item("新建片段", Act::Go(Route::NewGist)),
                 MenuEntry::item(
-                    "Import project",
+                    "导入项目",
                     Act::Url(format!("{web}/projects/new#import_project")),
                 ),
-                MenuEntry::item("New group", Act::Url(format!("{web}/groups/new"))),
+                MenuEntry::item("新建组", Act::Url(format!("{web}/groups/new"))),
             ]
         } else {
             vec![
-                MenuEntry::item("New repository", Act::Go(Route::NewRepo { owner: None })),
-                MenuEntry::item("New gist", Act::Go(Route::NewGist)),
-                MenuEntry::item("Import repository", Act::Url(format!("{web}/new/import"))),
+                MenuEntry::item("新建仓库", Act::Go(Route::NewRepo { owner: None })),
+                MenuEntry::item("新建代码片段", Act::Go(Route::NewGist)),
+                MenuEntry::item("导入仓库", Act::Url(format!("{web}/new/import"))),
                 MenuEntry::item(
-                    "New organization",
+                    "新建组织",
                     Act::Url(format!("{web}/account/organizations/new")),
                 ),
             ]
@@ -550,14 +551,14 @@ impl Hub {
             entries.insert(
                 0,
                 MenuEntry::item(
-                    format!("New {}", forge::pr()),
+                    format!("新建 {}", forge::pr()),
                     crate::screens::pulls::new_pull_form(repo, "", ""),
                 ),
             );
             if !forge::is_bitbucket() {
                 entries.insert(
                     0,
-                    MenuEntry::item("New issue", crate::screens::issues::new_issue_form(repo)),
+                    MenuEntry::item("新建议题", crate::screens::issues::new_issue_form(repo)),
                 );
             }
             entries.insert(0, MenuEntry::Header(repo.to_string()));
@@ -664,7 +665,7 @@ impl Hub {
         let content = match &route {
             Route::Job { .. } | Route::Run { .. } if forge::is_datacenter() => self.gl_elsewhere(
                 &route,
-                "Pipelines (a Data Center's builds report their statuses on commits)",
+                "流水线（Data Center 的构建在提交上报告状态）",
             ),
             Route::Gists | Route::Gist { .. } if forge::is_datacenter() => {
                 self.gl_elsewhere(&route, "Snippets")
@@ -675,29 +676,29 @@ impl Hub {
             Route::Issue { repo, number } if bitbucket => {
                 self.pull(repo, *number, crate::hub::PullTab::Conversation, cx)
             }
-            Route::Notifications if bitbucket => self.gl_elsewhere(&route, "A notifications inbox"),
+            Route::Notifications if bitbucket => self.gl_elsewhere(&route, "通知收件箱"),
             Route::Issues if bitbucket => self.gl_elsewhere(
                 &route,
-                "An issue tracker (Atlassian moved Bitbucket's issues to Jira in 2026)",
+                "议题跟踪器（Atlassian 于 2026 年将 Bitbucket 的议题迁移到 Jira）",
             ),
             Route::Team { org, .. } if bitbucket => self.org(org, cx),
-            Route::NewGist if bitbucket => self.gl_elsewhere(&route, "Making a snippet here"),
+            Route::NewGist if bitbucket => self.gl_elsewhere(&route, "在此创建代码片段"),
             Route::Conflicts { .. } if gitlab => {
-                self.gl_elsewhere(&route, "An editor for merge conflicts here")
+                self.gl_elsewhere(&route, "在此编辑合并冲突")
             }
             Route::Conflicts { .. } if bitbucket => {
-                self.gl_elsewhere(&route, "An editor for merge conflicts here")
+                self.gl_elsewhere(&route, "在此编辑合并冲突")
             }
             Route::Discussion { .. } if elsewhere => self.gl_elsewhere(&route, "Discussions"),
             Route::Projects | Route::Project { .. } if elsewhere => {
-                self.gl_elsewhere(&route, "GitHub-style projects")
+                self.gl_elsewhere(&route, "GitHub 风格的项目")
             }
             Route::Codespaces if elsewhere => self.gl_elsewhere(&route, "Codespaces"),
             Route::Release { .. } if bitbucket => self.gl_elsewhere(&route, "Releases"),
             Route::Packages if bitbucket => self.gl_elsewhere(&route, "Packages"),
             Route::Packages if gitlab => self.gl_elsewhere(
                 &route,
-                "A packages page of your own (projects and groups have theirs)",
+                "你自己的包页面（项目和组各有自己的）",
             ),
             Route::Home => self.home(cx),
             Route::Notifications => self.notifications(cx),
@@ -862,16 +863,16 @@ impl Hub {
             ));
         }
         entries.extend([
-            MenuEntry::item("Add account…", Act::run(|hub, _, cx| hub.add_account(cx))),
+            MenuEntry::item("添加账户…", Act::run(|hub, _, cx| hub.add_account(cx))),
             MenuEntry::Sep,
             MenuEntry::item(
-                "Your profile",
+                "你的个人资料",
                 Act::Go(Route::User {
                     login: login.clone(),
                 }),
             ),
             MenuEntry::item(
-                format!("Sign out of {login} on {}", forge::host()),
+                format!("在 {} 上退出 {login} 的登录", forge::host()),
                 Act::run(|hub, _, cx| hub.sign_out(cx)),
             ),
         ]);
@@ -887,7 +888,7 @@ impl Hub {
             (None, Auth::SignedIn) => (false, None),
         };
         let adding = self.adding.is_some();
-        let chosen = self.choice("signin.forge", "github");
+        let chosen = self.choice("signin.forge", "GitHub");
         let gitlab = chosen == "gitlab";
         let bitbucket = chosen == "bitbucket";
         let typed = self.field_text("signin.host");
@@ -918,14 +919,14 @@ impl Hub {
             let site = forge::Account::new(Forge::DataCenter, &host, "").web();
             (
                 format!("{site}/plugins/servlet/access-tokens/manage"),
-                "BBDC-… or username:token",
-                "Make an HTTP access token with project and repository admin permissions. VisualHub also picks up BITBUCKET_TOKEN automatically when BITBUCKET_HOST names your Data Center.",
+                "BBDC-… 或 用户名:token",
+                "创建具有项目和仓库管理员权限的 HTTP 访问令牌。当 BITBUCKET_HOST 指向你的 Data Center 时，VisualHub 也会自动读取 BITBUCKET_TOKEN。",
                 "Bitbucket",
             )
         } else if bitbucket {
             (
                 "https://id.atlassian.com/manage-profile/security/api-tokens".to_string(),
-                "ATATT… or email:ATATT…",
+                "ATATT… 或 邮箱:ATATT…",
                 "Use an Atlassian API token with Bitbucket scopes (account, workspace, repository, pull request and pipeline, read and write), or a workspace or repository access token. If Bitbucket refuses the token alone, paste it as email:token. VisualHub also picks up BITBUCKET_TOKEN automatically, with BITBUCKET_EMAIL if it's set.",
                 "Atlassian",
             )
@@ -934,14 +935,14 @@ impl Hub {
             (
                 format!("{site}/-/user_settings/personal_access_tokens?name=VisualHub&scopes=api,read_user,read_repository,write_repository"),
                 "glpat-…",
-                "VisualHub also picks up GITLAB_TOKEN (for GITLAB_HOST) and the GitLab CLI's logins automatically.",
+                "VisualHub 也会自动读取 GITLAB_TOKEN（用于 GITLAB_HOST）以及 GitLab CLI 的登录信息。",
                 "GitLab",
             )
         } else {
             (
                 crate::scopes::new_token_url(),
-                "ghp_… or github_pat_…",
-                "VisualHub also picks up GH_TOKEN, GITHUB_TOKEN and the GitHub CLI's login automatically.",
+                "ghp_… 或 github_pat_…",
+                "VisualHub 也会自动读取 GH_TOKEN、GITHUB_TOKEN 以及 GitHub CLI 的登录信息。",
                 "GitHub",
             )
         };
@@ -955,11 +956,11 @@ impl Hub {
                     .flex()
                     .flex_col()
                     .child(widgets::title(if adding {
-                        "Add an account"
+                        "添加账户"
                     } else {
                         "VisualHub"
                     }))
-                    .child(widgets::dim("A native GitHub, GitLab and Bitbucket client")),
+                    .child(widgets::dim("原生的 GitHub、GitLab 和 Bitbucket 客户端")),
             );
         if checking {
             card = card.child(
@@ -969,7 +970,7 @@ impl Hub {
                     .items_center()
                     .gap_2()
                     .child(Spinner::new("checking").size(16.0))
-                    .child("Signing in…"),
+                    .child("正在登录…"),
             );
         } else {
             let input = self.secret_input("token", token_hint, cx).w_full();
@@ -989,12 +990,12 @@ impl Hub {
                     (
                         "GitHub".into(),
                         !gitlab,
-                        Act::choose("signin.forge", "github"),
+                        Act::choose("signin.forge", "GitHub"),
                     ),
                     (
                         "GitLab".into(),
                         gitlab,
-                        Act::choose("signin.forge", "gitlab"),
+                        Act::choose("signin.forge", "GitLab"),
                     ),
                     (
                         "Bitbucket".into(),
@@ -1003,9 +1004,9 @@ impl Hub {
                     ),
                 ]))
                 .child(div().child(if bitbucket {
-                    format!("Sign in to Bitbucket Cloud or a Bitbucket Data Center with a token. {picked_up}")
+                    format!("用令牌登录 Bitbucket Cloud 或 Bitbucket Data Center。{picked_up}")
                 } else {
-                    format!("Sign in with a personal access token. {picked_up}")
+                    format!("用个人访问令牌登录。{picked_up}")
                 }))
                 .when(gitlab || bitbucket, |c| {
                     c.child(
@@ -1016,9 +1017,9 @@ impl Hub {
                             .child(widgets::h3("Instance"))
                             .child(host_input)
                             .child(widgets::faint(if bitbucket {
-                                "Leave empty for Bitbucket Cloud, or give your Bitbucket Data Center's address."
+                                "留空表示 Bitbucket Cloud，或填写你的 Bitbucket Data Center 地址。"
                             } else {
-                                "gitlab.com, or your own GitLab's address."
+                                "gitlab.com，或你自己的 GitLab 地址。"
                             })),
                     )
                 })
@@ -1028,11 +1029,11 @@ impl Hub {
                         .flex_col()
                         .gap_1()
                         .child(widgets::h3(if datacenter {
-                            "HTTP access token"
+                            "HTTP 访问令牌"
                         } else if bitbucket {
-                            "API token"
+                            "API 令牌"
                         } else {
-                            "Personal access token"
+                            "个人访问令牌"
                         }))
                         .child(input),
                 )
@@ -1046,7 +1047,7 @@ impl Hub {
                         .flex_wrap()
                         .gap_2()
                         .child(
-                            Button::new("sign-in", "Sign in")
+                            Button::new("sign-in", "登录")
                                 .primary()
                                 .h(px(30.0))
                                 .px_4()
@@ -1054,12 +1055,12 @@ impl Hub {
                         )
                         .child(widgets::btn(
                             "make-token",
-                            format!("Create a token on {forge_name}"),
+                            format!("在 {forge_name} 上创建令牌"),
                             Act::Url(token_url),
                         ))
                         .when(!adding, |d| {
                             d.child(
-                                Button::new("retry", "Detect again")
+                                Button::new("retry", "重新检测")
                                     .ghost()
                                     .h(px(30.0))
                                     .on_click(cx.listener(|hub, _, _, cx| {

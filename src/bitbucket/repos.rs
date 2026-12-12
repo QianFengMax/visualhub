@@ -37,9 +37,9 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         ["milestones", ..] if a.get() => Ok(json!([])),
         ["milestones", ..] => Err(missing("milestones")),
         ["releases", ..] if a.get() && rest.len() == 1 => Ok(json!([])),
-        ["releases", ..] => Err(missing("releases (it keeps files under Downloads)")),
+        ["releases", ..] => Err(missing("发布（其文件保存在 Downloads 下）")),
         ["topics"] | ["transfer"] | ["generate"] => Err(missing(&format!(
-            "way to change a repository's {} through its API",
+            "通过 API 更改仓库 {} 的途径",
             rest[0]
         ))),
         ["contents", path @ ..] => contents(a, repo, &path.join("/")),
@@ -48,9 +48,9 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
             Ok(Value::Array(list.iter().map(|b| branch(repo, b)).collect()))
         }
         ["branches", .., "protection"] => Err(missing(
-            "protection rules like GitHub's; its branch restrictions are in the repository's settings",
+            "类似 GitHub 的保护规则；其分支限制位于仓库设置中",
         )),
-        ["branches", .., "rename"] => Err(missing("way to rename a branch")),
+        ["branches", .., "rename"] => Err(missing("重命名分支的途径")),
         ["branches", name @ ..] => Ok(branch(
             repo,
             &get(c, &format!("{r}/refs/branches/{}", enc(&name.join("/"))))?,
@@ -170,7 +170,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
             c,
             &page(c, &format!("{r}/watchers"), &a.query)?,
         )),
-        ["subscription"] => Err(missing("way to watch a repository through its API")),
+        ["subscription"] => Err(missing("通过 API 关注仓库的途径")),
         ["collaborators"] => {
             let list = page(c, &format!("{r}/permissions-config/users"), &a.query)?;
             Ok(Value::Array(
@@ -213,10 +213,10 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
         )?)),
         ["keys", id] => call(c, "DELETE", &format!("{r}/deploy-keys/{id}"), None),
         ["actions", ..] => Err(missing(
-            "GitHub Actions; its pipelines have their own page",
+            "GitHub Actions；其流水线有独立页面",
         )),
         _ => Err(missing(&format!(
-            "equivalent of a repository's {}",
+            "仓库 {} 的对应项",
             rest.join("/")
         ))),
     }
@@ -248,9 +248,9 @@ fn repository(a: &Ask, repo: &str) -> Result<Value> {
         _ => {
             let mut body = json!({});
             for (from, to) in [
-                ("name", "name"),
-                ("description", "description"),
-                ("homepage", "website"),
+                ("名称", "名称"),
+                ("描述", "描述"),
+                ("主页", "网站"),
             ] {
                 if a.field(from).is_string() {
                     body[to] = a.field(from).clone();
@@ -433,12 +433,12 @@ pub fn text(a: &Ask, repo: &str, rest: &[&str]) -> Result<String> {
                 .ok_or_else(|| {
                     anyhow::Error::new(api::Status {
                         code: 404,
-                        message: "No README here.".into(),
+                        message: "此处没有 README。".into(),
                     })
                 })?;
             readme
         }
-        _ => return Err(missing("text at that path")),
+        _ => return Err(missing("该路径下的文本")),
     };
     let raw = c.raw("GET", &src(c, repo, &git_ref, &path)?, None, Some("*/*"))?;
     if raw.status >= 400 {
@@ -596,7 +596,7 @@ fn compare(c: &Client, repo: &str, range: &str) -> Result<Value> {
     let (base, head) = range
         .split_once("...")
         .or_else(|| range.split_once(".."))
-        .ok_or_else(|| missing("comparison without two sides"))?;
+        .ok_or_else(|| missing("缺少对比双方的比较"))?;
     let r = repo_api(repo);
     let (base, head) = (resolve(c, repo, base)?, resolve(c, repo, head)?);
     let ahead = get_all(
