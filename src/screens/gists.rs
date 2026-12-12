@@ -69,9 +69,9 @@ impl Hub {
         if !crate::forge::is_bitbucket() {
             tabs.push((
                 if snippets {
-                    "Explore".into()
+                    "探索".into()
                 } else {
-                    "Discover".into()
+                    "发现".into()
                 },
                 tab == "public",
                 Act::choose("gists.tab", "public"),
@@ -181,7 +181,7 @@ impl Hub {
         })
         .field(
             Field::text(
-                "描述",
+                "description",
                 if snippets { "Title" } else { "Description" },
             )
             .value(g.s("description").lines().next().unwrap_or(""))

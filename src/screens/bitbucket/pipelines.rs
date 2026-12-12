@@ -43,14 +43,14 @@ pub fn state(v: &Value) -> (&'static str, String) {
             (
                 "INPROGRESS",
                 if stage.is_empty() || stage == "RUNNING" {
-                    "Running".into()
+                    "运行中".into()
                 } else {
                     words(&stage)
                 },
             )
         }
         "PAUSED" | "HALTED" => ("PENDING", words(&v.s("state.name"))),
-        "" => ("PENDING", "Pending".into()),
+        "" => ("PENDING", "待处理".into()),
         other => ("PENDING", words(other)),
     }
 }
@@ -408,7 +408,7 @@ impl Hub {
         widgets::page()
             .child(header)
             .child(summary)
-            .child(widgets::h3("Steps"))
+            .child(widgets::h3("步骤"))
             .child(list.border_color(rgb(p.divider)))
             .into_any_element()
     }

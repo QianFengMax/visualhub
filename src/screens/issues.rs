@@ -30,7 +30,7 @@ pub fn new_issue_form(repo: &str) -> Act {
         .field(Field::text("title", "Title").required())
         .field(Field::multiline("body", "Description").hint("支持 Markdown。"))
         .field(Field::dropdown(
-            "标签",
+            "labels",
             "标签",
             format!("/repos/{repo}/labels?per_page=100"),
             |l| {
@@ -46,7 +46,7 @@ pub fn new_issue_form(repo: &str) -> Act {
             |u| DropOption::new(u.s("login"), u.s("login")).avatar(u.s("avatar_url")),
         ))
         .field(Field::dropdown_one(
-            "里程碑",
+            "milestone",
             "Milestone",
             format!("/repos/{repo}/milestones?state=open&per_page=100"),
             "无里程碑",
@@ -179,7 +179,7 @@ impl Hub {
         let header = widgets::row()
             .child(widgets::chips(vec![
                 (
-                    "Issues".into(),
+                    "议题".into(),
                     view == "list",
                     Act::choose(&view_key, "list"),
                 ),
@@ -189,7 +189,7 @@ impl Hub {
                     Act::choose(&view_key, "labels"),
                 ),
                 (
-                    "Milestones".into(),
+                    "里程碑".into(),
                     view == "milestones",
                     Act::choose(&view_key, "milestones"),
                 ),
@@ -1419,7 +1419,7 @@ impl Hub {
             actions = actions
                 .child(
                     widgets::ibtn(
-                        "转移",
+                        "transfer",
                         "arrow-right",
                         if crate::forge::is_gitlab() {
                             "移动议题"
@@ -1446,7 +1446,7 @@ impl Hub {
         }
         actions = actions.child(
             widgets::ibtn(
-                "订阅",
+                "subscribe",
                 "bell",
                 "通知设置…",
                 Act::Url(subscribe_url),
@@ -1649,12 +1649,12 @@ impl Hub {
                 widgets::row()
                     .child(widgets::chips(vec![
                         (
-                            "Open".into(),
+                            "开启".into(),
                             state == "open",
                             Act::choose(&state_key, "open"),
                         ),
                         (
-                            "Closed".into(),
+                            "已关闭".into(),
                             state == "closed",
                             Act::choose(&state_key, "closed"),
                         ),

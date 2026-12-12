@@ -265,7 +265,7 @@ impl FormSpec {
     pub fn new(title: impl Into<String>) -> Self {
         FormSpec {
             title: title.into(),
-            submit: "Save".into(),
+            submit: "保存".into(),
             fields: Vec::new(),
             note: None,
             danger: false,

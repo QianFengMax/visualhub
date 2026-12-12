@@ -55,7 +55,7 @@ pub fn release_form(repo: &str, existing: Option<&Value>, tag: &str) -> Act {
         form = form
             .field(Field::bool("draft", "保存为草稿", v.b("draft")))
             .field(Field::bool(
-                "预发布",
+                "prerelease",
                 "设为预发布",
                 v.b("prerelease"),
             ))

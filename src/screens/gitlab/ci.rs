@@ -484,7 +484,7 @@ impl Hub {
                     }
                 ));
             if !e.s("external_url").is_empty() {
-                row = row.action("Open", Act::Url(e.s("external_url")));
+                row = row.action("打开", Act::Url(e.s("external_url")));
             }
             if available {
                 row = row.action(

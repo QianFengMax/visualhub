@@ -206,7 +206,7 @@ impl Hub {
                 let list = self.list(&spec, cx);
                 let visibility = FormSpec::new("主电子邮件可见性")
                     .field(Field::choice(
-                        "可见性",
+                        "visibility",
                         "Visibility",
                         &[("public", "Public"), ("private", "Private")],
                     ))
@@ -511,7 +511,7 @@ impl Hub {
                             .keep_empty(),
                     )
                     .field(Field::bool(
-                        "可雇佣",
+                        "hireable",
                         "可接受雇佣",
                         me.b("hireable"),
                     ))

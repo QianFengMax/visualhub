@@ -85,7 +85,7 @@ impl Hub {
                 Act::choose(&view_key, "secrets"),
             ),
             (
-                "Advisories".into(),
+                "安全公告".into(),
                 view == "advisories",
                 Act::choose(&view_key, "advisories"),
             ),
@@ -99,12 +99,12 @@ impl Hub {
         let state = self.choice(&state_key, "open");
         let state_chips = widgets::chips(vec![
             (
-                "Open".into(),
+                "开启".into(),
                 state == "open",
                 Act::choose(&state_key, "open"),
             ),
             (
-                "Closed".into(),
+                "已关闭".into(),
                 state != "open",
                 Act::choose(&state_key, "closed"),
             ),
@@ -204,7 +204,7 @@ impl Hub {
                                 FormSpec::new("关闭告警")
                                     .submit("关闭告警")
                                     .field(Field::choice(
-                                        "解决",
+                                        "resolution",
                                         "Resolution",
                                         &[
                                             ("revoked", "Revoked"),
@@ -829,7 +829,7 @@ impl Hub {
                     .submit("发送邀请")
                     .field(Field::text("username", "GitHub 用户名").required())
                     .field(Field::choice(
-                        "权限",
+                        "permission",
                         "Role",
                         &[
                             ("pull", "Read"),
@@ -864,7 +864,7 @@ impl Hub {
                             "更改角色…",
                             FormSpec::new(format!("{login} 的角色"))
                                 .field(Field::choice(
-                                    "权限",
+                                    "permission",
                                     "Role",
                                     &[
                                         ("pull", "Read"),
@@ -910,7 +910,7 @@ impl Hub {
                 let add = FormSpec::new("添加团队")
                     .field(Field::text("slug", "团队 slug").required())
                     .field(Field::choice(
-                        "权限",
+                        "permission",
                         "Role",
                         &[
                             ("pull", "Read"),
@@ -979,7 +979,7 @@ impl Hub {
                             "更改角色…",
                             FormSpec::new("邀请角色")
                                 .field(Field::choice(
-                                    "权限",
+                                    "permission",
                                     "Role",
                                     &[
                                         ("read", "Read"),
@@ -1317,7 +1317,7 @@ impl Hub {
                 }
                 let edit = FormSpec::new("Actions 权限")
                     .field(Field::bool(
-                        "已启用",
+                        "enabled",
                         "在此仓库中允许 GitHub Actions",
                         perms.ready().map(|v| v.b("enabled")).unwrap_or(true),
                     ))

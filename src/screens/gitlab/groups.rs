@@ -86,7 +86,7 @@ impl Hub {
             )
             .field(
                 Field::choice(
-                    "可见性",
+                    "visibility",
                     "Visibility",
                     &[
                         ("private", "Private"),

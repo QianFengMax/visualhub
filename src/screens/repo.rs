@@ -846,7 +846,7 @@ impl Hub {
                     ))
                     .when(!bitbucket, |d| {
                         d.child(widgets::ibtn(
-                            "星标",
+                            "star",
                             if starred { "star-fill" } else { "star" },
                             format!(
                                 "{} · {}",
@@ -1861,12 +1861,12 @@ impl Hub {
         if is_markdown {
             toolbar = toolbar.child(widgets::chips(vec![
                 (
-                    "Preview".into(),
+                    "预览".into(),
                     view == "preview",
                     Act::choose(&view_key, "preview"),
                 ),
                 (
-                    "Code".into(),
+                    "代码".into(),
                     view == "code",
                     Act::choose(&view_key, "code"),
                 ),

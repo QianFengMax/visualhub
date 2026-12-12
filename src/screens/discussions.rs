@@ -80,7 +80,7 @@ impl Hub {
             other => return widgets::placeholder(&other),
         };
         let categories: Vec<Value> = data.list("repository.discussionCategories.nodes").to_vec();
-        let mut chips = vec![("All".to_string(), cat.is_empty(), Act::choose(&cat_key, ""))];
+        let mut chips = vec![("全部".to_string(), cat.is_empty(), Act::choose(&cat_key, ""))];
         for c in &categories {
             chips.push((
                 format!("{} {}", emoji(&c.s("emoji")), c.s("name")),

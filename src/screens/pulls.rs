@@ -33,7 +33,7 @@ pub fn new_pull_form(repo: &str, base: &str, head: &str) -> Act {
         )
         .field(
             Field::text(
-                "头部",
+                "head",
                 if crate::forge::is_gitlab() {
                     "源分支"
                 } else {
@@ -91,7 +91,7 @@ pub fn review_form(repo: &str, number: u64) -> Act {
         .width(600.0)
         .field(Field::multiline("body", "Summary"))
         .field(Field::choice(
-            "事件",
+            "event",
             "Verdict",
             &[
                 ("COMMENT", "Comment"),

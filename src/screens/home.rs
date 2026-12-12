@@ -614,17 +614,17 @@ impl Hub {
                 widgets::row()
                     .child(widgets::chips(vec![
                         (
-                            "Unread".into(),
+                            "未读".into(),
                             filter == "unread",
                             Act::choose("notif.filter", "unread"),
                         ),
                         (
-                            "Participating".into(),
+                            "已参与".into(),
                             filter == "participating",
                             Act::choose("notif.filter", "participating"),
                         ),
                         (
-                            "All".into(),
+                            "全部".into(),
                             filter == "all",
                             Act::choose("notif.filter", "all"),
                         ),

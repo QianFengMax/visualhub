@@ -102,12 +102,12 @@ impl Hub {
         let view = self.choice(&view_key, "runs");
         let chips = widgets::chips(vec![
             (
-                "Runs".into(),
+                "运行".into(),
                 view == "runs",
                 Act::choose(&view_key, "runs"),
             ),
             (
-                "Workflows".into(),
+                "工作流".into(),
                 view == "workflows",
                 Act::choose(&view_key, "workflows"),
             ),
@@ -117,12 +117,12 @@ impl Hub {
                 Act::choose(&view_key, "artifacts"),
             ),
             (
-                "Caches".into(),
+                "缓存".into(),
                 view == "caches",
                 Act::choose(&view_key, "caches"),
             ),
             (
-                "Runners".into(),
+                "运行器".into(),
                 view == "runners",
                 Act::choose(&view_key, "runners"),
             ),

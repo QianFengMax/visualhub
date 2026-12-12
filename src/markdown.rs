@@ -747,7 +747,7 @@ impl Hub {
                     b.flush_paragraph();
                     let open = lower[at..end].contains(" open");
                     b.stack
-                        .push((Frame::Details("Details".into(), open), Vec::new()));
+                        .push((Frame::Details("详情".into(), open), Vec::new()));
                     text = &text[end..];
                 }
                 "<summary" => {

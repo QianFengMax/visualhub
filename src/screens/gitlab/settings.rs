@@ -179,7 +179,7 @@ impl Hub {
                     })
                     .required(),
                 Field::bool(
-                    "受保护",
+                    "protected",
                     "受保护：仅受保护分支和标签可用",
                     v.b("protected"),
                 ),
@@ -336,7 +336,7 @@ impl Hub {
             .field(Field::text("default_branch", "默认分支").value(info.s("default_branch")))
             .field(
                 Field::choice(
-                    "可见性",
+                    "visibility",
                     "Visibility",
                     &[
                         ("private", "Private"),
@@ -353,7 +353,7 @@ impl Hub {
                 on("merge_requests"),
             ))
             .field(Field::bool("builds", "CI/CD", on("builds")))
-            .field(Field::bool("Wiki", "Wiki", on("Wiki")))
+            .field(Field::bool("wiki", "Wiki", on("Wiki")))
             .field(
                 Field::choice(
                     "merge_method",

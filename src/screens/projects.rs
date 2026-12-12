@@ -264,7 +264,7 @@ impl Hub {
             .inval(scope.clone())
             .act();
         let add_issue = FormSpec::new("添加议题或拉取请求")
-            .field(Field::text("URL", "议题或拉取请求").required().hint("github.com 链接，或 owner/repo#123"))
+            .field(Field::text("url", "议题或拉取请求").required().hint("github.com 链接，或 owner/repo#123"))
             .build_with({
                 let (pid, scope) = (pid.clone(), scope.clone());
                 move |v| {
@@ -482,7 +482,7 @@ fn item_icon(item: &Value) -> (&'static str, u32) {
 
 fn item_meta(item: &Value) -> String {
     if item.s("type") == "DRAFT_ISSUE" {
-        "Draft".into()
+        "草稿".into()
     } else {
         let assignees: Vec<String> = item
             .list("content.assignees.nodes")

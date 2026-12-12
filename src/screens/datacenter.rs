@@ -263,7 +263,7 @@ impl Hub {
         })
         .empty("暂无 Webhook。");
         let add = FormSpec::new("添加 Webhook")
-            .field(Field::text("URL", "URL").required())
+            .field(Field::text("url", "URL").required())
             .field(Field::text("secret", "Secret").keep_empty())
             .rest("POST", base.clone())
             .map(|_, v| json!({ "config": { "url": v.s("url"), "secret": v.s("secret") }, "active": true }))

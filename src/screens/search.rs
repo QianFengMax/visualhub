@@ -166,7 +166,7 @@ impl Hub {
             self.list(&spec, cx)
         };
         widgets::page()
-            .child(widgets::title("Search"))
+            .child(widgets::title("搜索"))
             .child(input)
             .child(
                 widgets::row()

@@ -412,7 +412,7 @@ impl Hub {
         let add = FormSpec::new("添加 Webhook")
             .submit("添加 Webhook")
             .field(Field::text("description", "Title").required())
-            .field(Field::text("URL", "URL").required())
+            .field(Field::text("url", "URL").required())
             .field(
                 Field::list("events", "Events")
                     .value(HOOK_EVENTS)
@@ -518,7 +518,7 @@ impl Hub {
             .field(Field::text("key", "Name").required())
             .field(Field::multiline("value", "Value").required())
             .field(Field::bool(
-                "安全",
+                "secured",
                 "加密：在日志和此处均隐藏",
                 true,
             ))

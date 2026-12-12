@@ -633,7 +633,7 @@ impl Hub {
                     .submit("发送邀请")
                     .field(Field::text("who", "登录名或邮箱").required())
                     .field(Field::choice(
-                        "角色",
+                        "role",
                         "Role",
                         &[
                             ("direct_member", "Member"),
@@ -672,7 +672,7 @@ impl Hub {
                                 "更改角色…",
                                 FormSpec::new(format!("{user} 的角色"))
                                     .field(Field::choice(
-                                        "角色",
+                                        "role",
                                         "Role",
                                         &[("member", "Member"), ("admin", "Owner")],
                                     ))
@@ -732,7 +732,7 @@ impl Hub {
                     .field(Field::text("name", "团队名称").required())
                     .field(Field::text("description", "Description"))
                     .field(Field::choice(
-                        "隐私",
+                        "privacy",
                         "Visibility",
                         &[("closed", "Visible"), ("secret", "Secret")],
                     ))
@@ -1050,7 +1050,7 @@ impl Hub {
                 let add = FormSpec::new("添加仓库")
                     .field(Field::text("repo", "仓库（owner/name）").required())
                     .field(Field::choice(
-                        "权限",
+                        "permission",
                         "Role",
                         &[
                             ("pull", "Read"),
@@ -1114,7 +1114,7 @@ impl Hub {
                     FormSpec::new("添加成员")
                         .field(Field::text("login", "Login").required())
                         .field(Field::choice(
-                            "角色",
+                            "role",
                             "Role",
                             &[("member", "Member"), ("maintainer", "Maintainer")],
                         ))
@@ -1165,7 +1165,7 @@ impl Hub {
             )
             .field(
                 Field::choice(
-                    "隐私",
+                    "privacy",
                     "Visibility",
                     &[("closed", "Visible"), ("secret", "Secret")],
                 )
