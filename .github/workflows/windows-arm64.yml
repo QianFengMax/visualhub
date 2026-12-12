@@ -1,0 +1,78 @@
+name: Windows ARM64
+
+# VisualHub upstream ships only an x86_64 Windows build. This workflow
+# builds a native aarch64 binary on GitHub's Arm64 runner so Windows on
+# Arm machines run it without the x64 emulation layer.
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/windows-arm64.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-arm64:
+    runs-on: windows-11-arm
+    steps:
+      - uses: actions/checkout@v5
+
+      # The runner's stable toolchain already targets aarch64-pc-windows-msvc,
+      # so there is no --target to pass and no cross-compilation involved.
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      # gpui's build scripts run bindgen, which needs libclang. The image
+      # carries LLVM but does not put it on the path bindgen looks at.
+      - name: Point bindgen at the image's LLVM
+        shell: pwsh
+        run: |
+          # Version-agnostic: the image has been both VS2022 and VS2026.
+          $clang = Get-ChildItem 'C:\Program Files\LLVM\bin\libclang.dll',
+            'C:\Program Files\Microsoft Visual Studio\*\*\VC\Tools\Llvm\*\bin\libclang.dll' `
+            -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $clang) { throw 'libclang.dll not found; bindgen cannot run' }
+          Write-Host "libclang: $($clang.FullName)"
+          "LIBCLANG_PATH=$($clang.DirectoryName)" >> $env:GITHUB_ENV
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"' |
+            Select-Object -First 1).Matches[0].Groups[1].Value
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/release/visualhub.exe dist/visualhub-windows-arm64.exe
+
+          # The installer script writes to the name upstream publishes, which
+          # would collide with the x86_64 asset; rename after building it.
+          $makensis = (Get-Command makensis -ErrorAction SilentlyContinue).Source
+          if (-not $makensis) { $makensis = 'C:\Program Files (x86)\NSIS\makensis.exe' }
+          if (-not (Test-Path $makensis)) { throw 'makensis is not on the runner' }
+          & $makensis "-DVERSION=$version" packaging/windows/installer.nsi
+          $setup = "dist/VisualHub-$version-setup.exe"
+          if (-not (Test-Path $setup)) { throw "no installer at $setup" }
+          Move-Item $setup "dist/VisualHub-$version-setup-arm64.exe"
+
+      # Fail loudly here rather than after a download: the whole point of
+      # this job is that the machine code is Arm64.
+      - name: Check the binary really is Arm64
+        shell: pwsh
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes('dist/visualhub-windows-arm64.exe')
+          $pe = [BitConverter]::ToInt32($bytes, 0x3C)
+          $machine = [BitConverter]::ToUInt16($bytes, $pe + 4)
+          "PE machine: 0x{0:X4}" -f $machine
+          if ($machine -ne 0xAA64) { throw "expected Arm64 (0xAA64), got 0x{0:X4}" -f $machine }
+          "Size: {0:N1} MB" -f ((Get-Item 'dist/visualhub-windows-arm64.exe').Length / 1MB)
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: visualhub-windows-arm64
+          path: dist/*
+          if-no-files-found: error
