@@ -6,7 +6,15 @@ name: Windows ARM64
 on:
   push:
     branches: ["main"]
+    # Build whenever the app or its packaging changes, so a pull from
+    # upstream is compiled without anyone remembering to run it by hand.
     paths:
+      - "src/**"
+      - "assets/**"
+      - "packaging/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "build.rs"
       - ".github/workflows/windows-arm64.yml"
   workflow_dispatch:
 
