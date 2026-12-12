@@ -920,10 +920,10 @@ mod tests {
     #[test]
     fn roles_map_both_ways() {
         assert_eq!(super::access_level("push"), 30);
-        assert_eq!(super::shape::role_name(40), "Maintainer");
+        assert_eq!(super::shape::role_name(40), "维护者");
         assert_eq!(
             super::shape::role_name(super::access_level("pull")),
-            "Reporter"
+            "报告者"
         );
     }
 }

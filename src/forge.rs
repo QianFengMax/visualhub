@@ -265,24 +265,24 @@ pub fn repos_title() -> &'static str {
     if is_gitlab() {
         "项目"
     } else {
-        "Repositories"
+        "仓库"
     }
 }
 
 pub fn orgs_title() -> &'static str {
     match current() {
-        Forge::GitHub => "Organizations",
-        Forge::GitLab => "Groups",
-        Forge::Bitbucket => "Workspaces",
+        Forge::GitHub => "组织",
+        Forge::GitLab => "群组",
+        Forge::Bitbucket => "工作区",
         Forge::DataCenter => "项目",
     }
 }
 
 pub fn gists_title() -> &'static str {
     if is_github() {
-        "Gists"
+        "代码片段"
     } else {
-        "Snippets"
+        "代码片段"
     }
 }
 

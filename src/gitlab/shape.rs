@@ -195,12 +195,12 @@ pub fn projects(c: &Client, list: &[Value]) -> Value {
 /// An access level's name.
 pub fn role_name(level: i64) -> &'static str {
     match level {
-        50.. => "Owner",
-        40..=49 => "Maintainer",
-        30..=39 => "Developer",
-        20..=29 => "Reporter",
+        50.. => "所有者",
+        40..=49 => "维护者",
+        30..=39 => "开发者",
+        20..=29 => "报告者",
         5..=9 => "最小权限",
-        _ => "Guest",
+        _ => "访客",
     }
 }
 
