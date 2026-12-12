@@ -344,8 +344,8 @@ fn check_summary(runs: &[Value]) -> (&'static str, u32, String, String) {
 /// it lists with them.
 fn status_as_run(s: &Value) -> Value {
     let (status, conclusion) = match s.s("state").as_str() {
-        "成功" => ("已完成", "成功"),
-        "失败" | "错误" => ("已完成", "失败"),
+        "success" => ("completed", "成功"),
+        "failure" | "error" => ("completed", "失败"),
         _ => ("pending", ""),
     };
     json!({

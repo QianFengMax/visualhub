@@ -646,7 +646,7 @@ impl Hub {
         let watching = match subscription.ready() {
             Some(v) if v.b("ignored") => "已忽略",
             Some(v) if v.b("subscribed") => "关注中",
-            _ => "Watch",
+            _ => "关注",
         };
         // GitLab doesn't count watchers.
         let watch_label = if gitlab {
@@ -657,18 +657,18 @@ impl Hub {
         let watch_menu = Act::menu(vec![
             MenuEntry::check(
                 if gitlab {
-                    "Participate"
+                    "参与"
                 } else {
                     "参与和 @提及"
                 },
-                watching == "Watch",
+                watching == "关注",
                 Req::rest("DELETE", sub_path.clone())
                     .ok("仅关注参与")
                     .inval(sub_path.clone())
                     .act(),
             ),
             MenuEntry::check(
-                if gitlab { "Watch" } else { "所有活动" },
+                if gitlab { "关注" } else { "所有活动" },
                 watching == "关注中",
                 Req::rest("PUT", sub_path.clone())
                     .body(json!({ "subscribed": true }))

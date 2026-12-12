@@ -270,7 +270,7 @@ pub fn register() -> anyhow::Result<()> {
         )?;
         std::process::Command::new("xdg-mime")
             .args([
-                "默认",
+                "default",
                 "visualhub-link.desktop",
                 "x-scheme-handler/visualhub",
             ])

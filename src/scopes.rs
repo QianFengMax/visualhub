@@ -20,17 +20,19 @@ use std::process::{Child, Command, Stdio};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-/// Every scope the app uses, with what it's for.
+/// Every scope the app uses, with what it's for. The first field is the
+/// scope name GitHub knows, so it stays in English; only the description
+/// is shown to the reader.
 pub const SCOPES: &[(&str, &str)] = &[
     (
-        "仓库",
+        "repo",
         "仓库、议题、拉取请求与通知",
     ),
     ("workflow", "编辑 Actions 工作流"),
     ("admin:org", "组织与团队"),
     ("gist", "Gists"),
     (
-        "用户",
+        "user",
         "资料、电子邮件、已屏蔽用户与交互限制",
     ),
     ("delete_repo", "删除仓库"),
@@ -159,7 +161,7 @@ impl Hub {
         command
             .args([
                 "auth",
-                "刷新",
+                "refresh",
                 "--hostname",
                 "github.com",
                 "--scopes",

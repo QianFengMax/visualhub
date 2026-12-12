@@ -200,8 +200,9 @@ impl Hub {
                 ("设置", "settings", Route::Settings, None),
             ]
             .into_iter()
-            // Data Center has no snippets.
-            .filter(|(name, ..)| *name != "代码片段" || forge::is_bitbucket_cloud())
+            // Data Center has no snippets. Keyed on the icon rather than the
+            // label, so translating the label can never change this filter.
+            .filter(|(_, icon_name, ..)| *icon_name != "gist" || forge::is_bitbucket_cloud())
             .collect()
         } else if gitlab {
             vec![

@@ -526,10 +526,10 @@ pub fn file(d: &Value) -> Value {
 /// GitLab's CI statuses as GitHub's status and conclusion.
 pub fn ci_status(s: &str) -> (&'static str, &'static str) {
     match s {
-        "成功" => ("已完成", "成功"),
-        "失败" => ("已完成", "失败"),
-        "canceled" | "canceling" => ("已完成", "cancelled"),
-        "已跳过" => ("已完成", "已跳过"),
+        "success" => ("completed", "成功"),
+        "failed" => ("completed", "失败"),
+        "canceled" | "canceling" => ("completed", "cancelled"),
+        "skipped" => ("completed", "已跳过"),
         "manual" => ("completed", "action_required"),
         "running" => ("in_progress", ""),
         _ => ("queued", ""),
