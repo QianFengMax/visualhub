@@ -21,7 +21,7 @@ const KINDS: [(&str, &str); 7] = [
 
 impl Hub {
     pub fn search(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let kind = self.choice("search.kind", "仓库");
+        let kind = self.choice("search.kind", "repositories");
         let sort = self.choice(&format!("search.sort:{kind}"), "");
         self.submits.insert(
             "search.q".into(),

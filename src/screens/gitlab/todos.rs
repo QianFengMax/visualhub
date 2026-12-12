@@ -52,7 +52,7 @@ fn open(t: &Value) -> Act {
 
 impl Hub {
     pub fn gl_todos(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let state = self.choice("todos.state", "待处理");
+        let state = self.choice("todos.state", "pending");
         let kind = self.choice("todos.type", "");
         let mut path = format!("/api/v4/todos?state={state}");
         if !kind.is_empty() {
@@ -170,9 +170,9 @@ impl Hub {
                         (
                             "待办".into(),
                             pending,
-                            Act::choose("todos.state", "待处理"),
+                            Act::choose("todos.state", "pending"),
                         ),
-                        ("完成".into(), !pending, Act::choose("todos.state", "完成")),
+                        ("完成".into(), !pending, Act::choose("todos.state", "done")),
                     ]))
                     .child(widgets::spacer())
                     .child(widgets::btn(

@@ -605,7 +605,7 @@ impl Hub {
                     crate::hub::MenuEntry::check(
                         "创建私有片段 — 仅你可见",
                         !public,
-                        Act::choose("newgist.public", "否"),
+                        Act::choose("newgist.public", "false"),
                     ),
                     crate::hub::MenuEntry::check(
                         "创建公开片段 — 所有人可见",
@@ -625,7 +625,7 @@ impl Hub {
                     crate::hub::MenuEntry::check(
                         "创建秘密代码片段 — 搜索中隐藏，有链接者可见",
                         !public,
-                        Act::choose("newgist.public", "否"),
+                        Act::choose("newgist.public", "false"),
                     ),
                     crate::hub::MenuEntry::check(
                         "创建公开代码片段 — 所有人可见",

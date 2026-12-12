@@ -71,7 +71,7 @@ const DATACENTER_SECTIONS: [(&str, &str); 7] = [
 
 impl Hub {
     pub fn settings(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let section = self.choice("settings.section", "个人资料");
+        let section = self.choice("settings.section", "profile");
         let gitlab = crate::forge::is_gitlab();
         // Bitbucket Cloud: its account is an Atlassian one.
         let bitbucket = crate::forge::is_bitbucket_cloud();

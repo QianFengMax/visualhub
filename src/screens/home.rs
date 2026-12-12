@@ -460,7 +460,7 @@ impl Hub {
         if crate::forge::is_gitlab() {
             return self.gl_todos(cx);
         }
-        let filter = self.choice("notif.filter", "未读");
+        let filter = self.choice("notif.filter", "unread");
         let repo = self.choice("notif.repo", "");
         let base = if repo.is_empty() {
             "/notifications".to_string()
@@ -616,12 +616,12 @@ impl Hub {
                         (
                             "Unread".into(),
                             filter == "unread",
-                            Act::choose("notif.filter", "未读"),
+                            Act::choose("notif.filter", "unread"),
                         ),
                         (
                             "Participating".into(),
                             filter == "participating",
-                            Act::choose("notif.filter", "已参与"),
+                            Act::choose("notif.filter", "participating"),
                         ),
                         (
                             "All".into(),

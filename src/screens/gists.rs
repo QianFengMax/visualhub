@@ -38,7 +38,7 @@ pub fn gist_row(g: &Value) -> Row {
 
 impl Hub {
     pub fn gists(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let tab = self.choice("gists.tab", "我的");
+        let tab = self.choice("gists.tab", "mine");
         let path = match tab.as_str() {
             "starred" => "/gists/starred",
             "public" => "/gists/public",
@@ -56,14 +56,14 @@ impl Hub {
         let mut tabs = vec![(
             format!("你的 {}", title.to_lowercase()),
             tab == "mine",
-            Act::choose("gists.tab", "我的"),
+            Act::choose("gists.tab", "mine"),
         )];
         // GitLab's snippets have no stars.
         if !snippets {
             tabs.push((
                 "已星标".into(),
                 tab == "starred",
-                Act::choose("gists.tab", "已星标"),
+                Act::choose("gists.tab", "starred"),
             ));
         }
         if !crate::forge::is_bitbucket() {
@@ -74,7 +74,7 @@ impl Hub {
                     "Discover".into()
                 },
                 tab == "public",
-                Act::choose("gists.tab", "公开"),
+                Act::choose("gists.tab", "public"),
             ));
         }
         widgets::page()

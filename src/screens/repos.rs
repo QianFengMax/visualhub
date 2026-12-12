@@ -12,22 +12,24 @@ use gpui::{AnyElement, Context, IntoElement as _, ParentElement as _, Styled as 
 
 impl Hub {
     pub fn repos(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let tab = self.choice("repos.tab", "你的");
+        // The chosen values are keys, matched further down, so they stay in
+        // English; the labels beside them are what the reader sees.
+        let tab = self.choice("repos.tab", "yours");
         let kind = self.choice("repos.kind", "all");
-        let sort = self.choice("repos.sort", "已推送");
+        let sort = self.choice("repos.sort", "pushed");
         let gitlab = crate::forge::is_gitlab();
         let title = crate::forge::repos_title();
         let mut tabs = vec![(
             format!("你的 {}", title.to_lowercase()),
             tab == "yours",
-            Act::choose("repos.tab", "你的"),
+            Act::choose("repos.tab", "yours"),
         )];
         // Bitbucket has no stars.
         if !crate::forge::is_bitbucket() {
             tabs.push((
-                "Stars".into(),
+                "星标".into(),
                 tab == "starred",
-                Act::choose("repos.tab", "已星标"),
+                Act::choose("repos.tab", "starred"),
             ));
         }
         // GitLab and Bitbucket list neither what you watch nor
@@ -37,12 +39,12 @@ impl Hub {
             tabs.push((
                 "关注中".into(),
                 tab == "watching",
-                Act::choose("repos.tab", "已关注"),
+                Act::choose("repos.tab", "watching"),
             ));
             tabs.push((
-                "Invitations".into(),
+                "邀请".into(),
                 tab == "invites",
-                Act::choose("repos.tab", "邀请"),
+                Act::choose("repos.tab", "invites"),
             ));
         }
         let tabs = widgets::chips(tabs);
