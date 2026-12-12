@@ -1079,8 +1079,7 @@ impl Hub {
                         }),
                 )
                 .child(widgets::faint(format!(
-                    "The token is stored in your user configuration folder and never \
-                     leaves this machine except to talk to {}.",
+                    "令牌保存在你的用户配置目录中，除与 {} 通信外不会离开本机。",
                     if gitlab || datacenter {
                         host.trim_start_matches("http://").to_string()
                     } else if bitbucket {
