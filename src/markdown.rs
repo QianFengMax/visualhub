@@ -1133,7 +1133,7 @@ pub fn code_block(id: ElementId, lang: &str, code: &str) -> AnyElement {
                     .size(22.0)
                     .icon_size(13.0)
                     .color(p.text_dim)
-                    .tooltip("Copy", None)
+                    .tooltip("复制", None)
                     .on_click(crate::hub::on(Act::Copy(all))),
             ),
     );

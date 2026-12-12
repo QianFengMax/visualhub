@@ -1583,9 +1583,9 @@ impl Hub {
             };
             let title = m.s("title");
             let state_toggle = if m.s("state") == "open" {
-                ("Close", "closed")
+                ("关闭", "closed")
             } else {
-                ("Reopen", "打开")
+                ("重新开启", "打开")
             };
             Row::new(title.clone())
                 .icon("milestone", widgets::gray())

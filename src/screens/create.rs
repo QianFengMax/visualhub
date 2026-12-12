@@ -503,7 +503,7 @@ impl Hub {
                 if crate::forge::is_gitlab() {
                     "Project"
                 } else {
-                    "Repository"
+                    "仓库"
                 }
             ))
             .inval("/user/repos")

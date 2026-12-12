@@ -375,10 +375,10 @@ impl Hub {
                 widgets::row()
                     .items_start()
                     .child(widgets::title(format!("{}  #{number}", d.s("title"))).flex_1())
-                    .child(widgets::btn("edit-disc", "Edit", edit))
+                    .child(widgets::btn("edit-disc", "编辑", edit))
                     .child(widgets::btn(
                         "close-disc",
-                        if d.b("closed") { "Reopen" } else { "关闭 ▾" },
+                        if d.b("closed") { "重新开启" } else { "关闭 ▾" },
                         close,
                     ))
                     .child(widgets::btn(

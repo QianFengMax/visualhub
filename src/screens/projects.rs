@@ -104,7 +104,7 @@ impl Hub {
             Load::Ready(v) => v,
             other => {
                 return widgets::page()
-                    .child(widgets::title("Projects"))
+                    .child(widgets::title("项目"))
                     .child(widgets::placeholder(&other))
                     .into_any_element()
             }
@@ -132,7 +132,7 @@ impl Hub {
             .act();
         let mut page = widgets::page().child(
             widgets::row()
-                .child(widgets::title("Projects"))
+                .child(widgets::title("项目"))
                 .child(widgets::spacer())
                 .child(widgets::go_btn("new-project", "新建项目", create)),
         );
@@ -321,10 +321,10 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::btn("add-draft", "添加草稿", add_draft))
                     .child(widgets::btn("add-issue", "添加议题 / PR", add_issue))
-                    .child(widgets::btn("project-settings", "Settings", edit))
+                    .child(widgets::btn("project-settings", "设置", edit))
                     .child(widgets::btn(
                         "close-project",
-                        if closed { "Reopen" } else { "Close" },
+                        if closed { "重新开启" } else { "关闭" },
                         close,
                     ))
                     .child(widgets::danger("delete-project", "Delete", delete)),
@@ -554,7 +554,7 @@ fn item_menu(
         ));
     }
     entries.push(MenuEntry::item(
-        "Archive",
+        "归档",
         Req::gql(
             "mutation($p: ID!, $i: ID!) { archiveProjectV2Item(input: {projectId: $p, itemId: $i}) { clientMutationId } }",
             json!({ "p": pid, "i": item_id }),

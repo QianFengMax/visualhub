@@ -336,7 +336,7 @@ impl Hub {
                     .act();
                 let spec = ListSpec::new("/user/blocks", |u| {
                     user_row(u).action(
-                        "Unblock",
+                        "解除屏蔽",
                         Req::rest("DELETE", format!("/user/blocks/{}", u.s("login")))
                             .ok("Unblocked")
                             .inval("/user/blocks")

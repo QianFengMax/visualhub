@@ -200,7 +200,7 @@ impl Hub {
                 widgets::card()
                     .border_color(rgb(widgets::red()))
                     .child(row(
-                        "Rename",
+                        "重命名",
                         "修改仓库名称，其地址也会随之改变。",
                         widgets::danger("bb-rename", "Rename…", rename).into_any_element(),
                     ))

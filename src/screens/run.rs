@@ -474,7 +474,7 @@ impl Hub {
                         .into_any_element(),
                 ))
                 .child(block(
-                    "Artifacts",
+                    "制品",
                     div()
                         .font_weight(FontWeight::SEMIBOLD)
                         .child(artifacts_count.map_or("–".to_string(), |n| n.to_string()))
@@ -532,7 +532,7 @@ impl Hub {
                             .child(approvals)
                             .child(graph)
                             .children(annotations)
-                            .child(widgets::h3("Artifacts"))
+                            .child(widgets::h3("制品"))
                             .child(artifacts),
                     ),
             )

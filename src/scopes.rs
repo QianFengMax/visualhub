@@ -38,7 +38,7 @@ pub const SCOPES: &[(&str, &str)] = &[
     ("admin:ssh_signing_key", "SSH 签名密钥"),
     ("admin:gpg_key", "GPG 密钥"),
     ("admin:repo_hook", "仓库 Webhook"),
-    ("project", "Projects"),
+    ("project", "项目"),
     ("codespace", "Codespaces"),
     ("read:packages", "Packages"),
     ("delete:packages", "删除软件包"),

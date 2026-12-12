@@ -721,7 +721,7 @@ impl Hub {
                         .child(body)
                         .action(div().flex_1())
                         .action(
-                            Button::new("checks-close", "Close")
+                            Button::new("checks-close", "关闭")
                                 .h(px(28.0))
                                 .on_click(cx.listener(|hub, _, _, cx| hub.close_modal(cx))),
                         )

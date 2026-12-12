@@ -151,7 +151,7 @@ impl Hub {
                 widgets::card()
                     .border_color(rgb(widgets::red()))
                     .child(row(
-                        "Rename",
+                        "重命名",
                         "修改仓库名称，其地址也会随之改变。",
                         widgets::danger("dc-rename", "Rename…", rename).into_any_element(),
                     ))
@@ -243,7 +243,7 @@ impl Hub {
                     events.join(", ")
                 ))
                 .action(
-                    "Test",
+                    "测试",
                     Req::rest("POST", format!("{b}/{id}/tests"))
                         .ok("测试已发送")
                         .act(),

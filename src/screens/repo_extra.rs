@@ -161,7 +161,7 @@ impl Hub {
                             )
                         } else {
                             row.action(
-                                "Reopen",
+                                "重新开启",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "open" }))
                                     .ok("告警已重新打开")
@@ -222,7 +222,7 @@ impl Hub {
                             )
                         } else {
                             row.action(
-                                "Reopen",
+                                "重新开启",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "open" }))
                                     .ok("告警已重新打开")
@@ -286,7 +286,7 @@ impl Hub {
                     if a.s("state") == "draft" || a.s("state") == "triage" {
                         row = row
                             .action(
-                                "Publish",
+                                "发布",
                                 Req::rest("PATCH", path.clone())
                                     .body(json!({ "state": "published" }))
                                     .ok("公告已发布")
@@ -301,7 +301,7 @@ impl Hub {
                                     .act(),
                             )
                             .danger(
-                                "Close",
+                                "关闭",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "closed" }))
                                     .ok("公告已关闭")
@@ -385,7 +385,7 @@ impl Hub {
                             )
                         } else {
                             row.action(
-                                "Reopen",
+                                "重新开启",
                                 Req::rest("PATCH", path)
                                     .body(json!({ "state": "open" }))
                                     .ok("告警已重新打开")

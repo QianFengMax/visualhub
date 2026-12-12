@@ -48,9 +48,9 @@ pub fn install(cx: &mut App) {
             ],
         },
         Menu {
-            name: "Edit".into(),
+            name: "编辑".into(),
             items: vec![
-                MenuItem::action("Copy", CopySelection),
+                MenuItem::action("复制", CopySelection),
                 MenuItem::action("Cut", CutSelection),
                 MenuItem::action("Paste", Paste),
                 MenuItem::action("全选", SelectAll),

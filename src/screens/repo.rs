@@ -644,8 +644,8 @@ impl Hub {
         let gitlab = crate::forge::is_gitlab();
         let bitbucket = crate::forge::is_bitbucket();
         let watching = match subscription.ready() {
-            Some(v) if v.b("ignored") => "Ignoring",
-            Some(v) if v.b("subscribed") => "Watching",
+            Some(v) if v.b("ignored") => "已忽略",
+            Some(v) if v.b("subscribed") => "关注中",
             _ => "Watch",
         };
         // GitLab doesn't count watchers.
@@ -669,7 +669,7 @@ impl Hub {
             ),
             MenuEntry::check(
                 if gitlab { "Watch" } else { "所有活动" },
-                watching == "Watching",
+                watching == "关注中",
                 Req::rest("PUT", sub_path.clone())
                     .body(json!({ "subscribed": true }))
                     .ok("关注所有活动")
@@ -678,7 +678,7 @@ impl Hub {
             ),
             MenuEntry::check(
                 if gitlab { "Disabled" } else { "Ignore" },
-                watching == "Ignoring",
+                watching == "已忽略",
                 Req::rest("PUT", sub_path.clone())
                     .body(json!({ "ignored": true }))
                     .ok("已忽略此仓库")
@@ -690,7 +690,7 @@ impl Hub {
             if starred { "DELETE" } else { "PUT" },
             format!("/user/starred/{repo}"),
         )
-        .ok(if starred { "Unstarred" } else { "Starred" })
+        .ok(if starred { "已取消星标" } else { "已星标" })
         .inval("/user/starred")
         .inval(format!("/repos/{repo}"))
         .act();
@@ -850,7 +850,7 @@ impl Hub {
                             if starred { "star-fill" } else { "star" },
                             format!(
                                 "{} · {}",
-                                if starred { "Starred" } else { "Star" },
+                                if starred { "已星标" } else { "星标" },
                                 json::count(info.i("stargazers_count"))
                             ),
                             star,
@@ -1478,7 +1478,7 @@ impl Hub {
             let bitbucket = crate::forge::is_bitbucket();
             if !bitbucket {
                 row = row.action(
-                    "Rename",
+                    "重命名",
                     FormSpec::new(format!("重命名 {name}"))
                         .submit("重命名分支")
                         .field(
@@ -1921,8 +1921,8 @@ impl Hub {
             toolbar = toolbar.child(widgets::spacer());
         }
         toolbar = toolbar
-            .child(widgets::btn("raw", "Raw", Act::Url(raw_url.clone())))
-            .child(widgets::btn("blame", "Blame", Act::Url(blame_url)))
+            .child(widgets::btn("raw", "原始", Act::Url(raw_url.clone())))
+            .child(widgets::btn("blame", "追溯", Act::Url(blame_url)))
             .child(widgets::ibtn("file-history", "history", "History", history));
         div()
             .flex()

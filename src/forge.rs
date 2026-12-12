@@ -263,7 +263,7 @@ pub fn repo_word() -> &'static str {
 
 pub fn repos_title() -> &'static str {
     if is_gitlab() {
-        "Projects"
+        "项目"
     } else {
         "Repositories"
     }
@@ -274,7 +274,7 @@ pub fn orgs_title() -> &'static str {
         Forge::GitHub => "Organizations",
         Forge::GitLab => "Groups",
         Forge::Bitbucket => "Workspaces",
-        Forge::DataCenter => "Projects",
+        Forge::DataCenter => "项目",
     }
 }
 

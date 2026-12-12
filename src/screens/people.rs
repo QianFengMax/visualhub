@@ -63,7 +63,7 @@ impl Hub {
         let follow = match following {
             Some(true) => widgets::btn(
                 "关注",
-                "Unfollow",
+                "取消关注",
                 Req::rest("DELETE", format!("/user/following/{login}"))
                     .ok(format!("已取消关注 {login}"))
                     .inval("/user/following")
@@ -72,7 +72,7 @@ impl Hub {
             ),
             _ => widgets::primary(
                 "关注",
-                "Follow",
+                "关注",
                 Req::rest("PUT", format!("/user/following/{login}"))
                     .ok(format!("正在关注 {login}"))
                     .inval("/user/following")
@@ -81,7 +81,7 @@ impl Hub {
             ),
         };
         let block = match blocked {
-            Some(true) => Some(widgets::btn("block", "Unblock", Req::rest("DELETE", format!("/user/blocks/{login}")).ok("Unblocked").inval("/user/blocks").act())),
+            Some(true) => Some(widgets::btn("block", "解除屏蔽", Req::rest("DELETE", format!("/user/blocks/{login}")).ok("Unblocked").inval("/user/blocks").act())),
             Some(false) => Some(widgets::danger(
                 "block",
                 "Block",
@@ -197,7 +197,7 @@ impl Hub {
             .when(!gitlab, |d| {
                 d.child(widgets::btn(
                     "赞助",
-                    "Sponsor",
+                    "赞助",
                     Act::Url(format!("{}/sponsors/{login}", crate::api::WEB)),
                 ))
                 .child(widgets::btn(
@@ -886,7 +886,7 @@ impl Hub {
                     .act();
                 let spec = ListSpec::new(format!("/orgs/{login}/blocks"), move |u| {
                     user_row(u).action(
-                        "Unblock",
+                        "解除屏蔽",
                         Req::rest("DELETE", format!("/orgs/{o}/blocks/{}", u.s("login")))
                             .ok("Unblocked")
                             .inval(format!("/orgs/{o}/blocks"))

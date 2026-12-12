@@ -192,7 +192,7 @@ impl Hub {
                     time::ago(&a.s("updated_at"))
                 ))
                 .open(Act::Url(a.s("browser_download_url")))
-                .action("Download", Act::Url(a.s("browser_download_url")))
+                .action("下载", Act::Url(a.s("browser_download_url")))
                 .action("复制链接", Act::Copy(a.s("browser_download_url")))
                 .danger(
                     "删除",
@@ -248,7 +248,7 @@ impl Hub {
                     .when(r.b("draft"), |d| {
                         d.child(widgets::go_btn(
                             "发布",
-                            "Publish",
+                            "发布",
                             Req::rest("PATCH", path.clone())
                                 .body(json!({ "draft": false }))
                                 .ok("版本已发布")

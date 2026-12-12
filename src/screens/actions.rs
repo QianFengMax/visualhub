@@ -112,7 +112,7 @@ impl Hub {
                 Act::choose(&view_key, "workflows"),
             ),
             (
-                "Artifacts".into(),
+                "制品".into(),
                 view == "artifacts",
                 Act::choose(&view_key, "artifacts"),
             ),

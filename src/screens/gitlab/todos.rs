@@ -116,7 +116,7 @@ impl Hub {
             if pending {
                 row = row
                     .action(
-                        "Done",
+                        "完成",
                         Req::rest("POST", format!("/api/v4/todos/{id}/mark_as_done"))
                             .ok("已标为完成")
                             .inval("/api/v4/todos")
@@ -172,7 +172,7 @@ impl Hub {
                             pending,
                             Act::choose("todos.state", "待处理"),
                         ),
-                        ("Done".into(), !pending, Act::choose("todos.state", "完成")),
+                        ("完成".into(), !pending, Act::choose("todos.state", "完成")),
                     ]))
                     .child(widgets::spacer())
                     .child(widgets::btn(

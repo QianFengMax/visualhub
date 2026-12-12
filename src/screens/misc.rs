@@ -86,7 +86,7 @@ impl Hub {
             );
             row = if running {
                 row.action(
-                    "Stop",
+                    "停止",
                     Req::rest("POST", format!("{base}/stop"))
                         .ok("正在停止代码空间")
                         .inval("/user/codespaces")
@@ -94,7 +94,7 @@ impl Hub {
                 )
             } else {
                 row.action(
-                    "Start",
+                    "启动",
                     Req::rest("POST", format!("{base}/start"))
                         .ok("正在启动代码空间")
                         .inval("/user/codespaces")
@@ -134,7 +134,7 @@ impl Hub {
                     .act(),
             )
             .action(
-                "Repository",
+                "仓库",
                 Act::Go(Route::Repo {
                     repo: c.s("repository.full_name"),
                     tab: RepoTab::Code,
@@ -228,7 +228,7 @@ impl Hub {
                 .action("在 GitHub 打开", Act::Url(p.s("html_url")));
             if p.has("repository") {
                 row = row.action(
-                    "Repository",
+                    "仓库",
                     Act::Go(Route::Repo {
                         repo: p.s("repository.full_name"),
                         tab: RepoTab::Code,
@@ -298,7 +298,7 @@ impl Hub {
                         .child(widgets::spacer())
                         .child(widgets::btn(
                             "close-versions",
-                            "Close",
+                            "关闭",
                             Act::choose(&open_key, ""),
                         )),
                 )

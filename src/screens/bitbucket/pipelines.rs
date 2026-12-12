@@ -144,7 +144,7 @@ fn pipeline_acts(repo: &str, p: &Value) -> Vec<(String, Act)> {
     let mut acts = Vec::new();
     if running(p) {
         acts.push((
-            "Stop".to_string(),
+            "停止".to_string(),
             Req::rest(
                 "POST",
                 format!("{api}/pipelines/{}/stopPipeline", enc(&p.s("uuid"))),

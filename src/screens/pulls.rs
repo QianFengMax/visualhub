@@ -137,7 +137,7 @@ fn check_row(repo: &str, check: &Value) -> Row {
         });
     if matches!(check.s("app.slug").as_str(), "github-actions" | "gitlab-ci") {
         row = row.action(
-            "Re-run",
+            "重新运行",
             Req::rest(
                 "POST",
                 format!("/repos/{repo}/actions/jobs/{}/rerun", check.i("id")),
@@ -1846,7 +1846,7 @@ impl Hub {
             };
             let app = run.s("app.name");
             let row = check_row(repo, run);
-            let rerun = row.actions.into_iter().find(|a| a.label == "Re-run");
+            let rerun = row.actions.into_iter().find(|a| a.label == "重新运行");
             let name = |part: &str| gpui::ElementId::Name(format!("{id}-{part}-{i}").into());
             list = list.child(
                 div()
@@ -1882,7 +1882,7 @@ impl Hub {
                     )
                     .when_some(rerun, |d, a| {
                         d.child(
-                            crate::ui::Link::new(name("rerun"), "Re-run")
+                            crate::ui::Link::new(name("rerun"), "重新运行")
                                 .on_click(crate::hub::on(a.act)),
                         )
                     })

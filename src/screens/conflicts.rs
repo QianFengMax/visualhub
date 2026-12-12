@@ -655,9 +655,9 @@ impl Hub {
                     .child(
                         widgets::row()
                             .gap_1()
-                            .child(widgets::dim("between"))
+                            .child(widgets::dim("到"))
                             .child(widgets::tag(current.clone(), widgets::gray()))
-                            .child(widgets::dim("and"))
+                            .child(widgets::dim("和"))
                             .child(widgets::tag(incoming.clone(), widgets::gray()))
                             .when(auto > 0, |d| {
                                 d.child(widgets::faint(format!(

@@ -488,7 +488,7 @@ impl Hub {
             }
             if available {
                 row = row.action(
-                    "Stop",
+                    "停止",
                     Req::rest("POST", format!("{path}/stop"))
                         .ok("环境正在停止")
                         .inval(b.clone())
@@ -766,7 +766,7 @@ impl Hub {
                 .child(
                     widgets::btn(
                         ElementId::Name(format!("artifact-dl-{i}").into()),
-                        "Download",
+                        "下载",
                         Act::Url(format!("{job_page}/artifacts/download")),
                     )
                     .h(px(24.0)),
@@ -779,7 +779,7 @@ impl Hub {
             .child(summary)
             .child(graph)
             .children(tests)
-            .child(widgets::h3("Artifacts"))
+            .child(widgets::h3("制品"))
             .child(if any {
                 artifacts.into_any_element()
             } else {

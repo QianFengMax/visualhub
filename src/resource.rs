@@ -754,7 +754,7 @@ impl Hub {
                     buttons = buttons.child(
                         Button::new(
                             ElementId::Name(format!("{}#{i}-follow", spec.id).into()),
-                            if following { "Unfollow" } else { "Follow" },
+                            if following { "取消关注" } else { "关注" },
                         )
                         .h(px(28.0))
                         .px_3()

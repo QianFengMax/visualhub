@@ -35,7 +35,7 @@ impl Hub {
         let gitlab = gitlab || crate::forge::is_bitbucket();
         if !gitlab {
             tabs.push((
-                "Watching".into(),
+                "关注中".into(),
                 tab == "watching",
                 Act::choose("repos.tab", "已关注"),
             ));
@@ -60,9 +60,9 @@ impl Hub {
                     |r| {
                         let full = r.s("full_name");
                         repo_row(r).action(
-                            "Unstar",
+                            "取消星标",
                             Req::rest("DELETE", format!("/user/starred/{full}"))
-                                .ok("Unstarred")
+                                .ok("已取消星标")
                                 .inval("/user/starred")
                                 .act(),
                         )
@@ -75,7 +75,7 @@ impl Hub {
                 let spec = ListSpec::new("/user/subscriptions", |r| {
                     let full = r.s("full_name");
                     repo_row(r).action(
-                        "Unwatch",
+                        "取消关注",
                         Req::rest("DELETE", format!("/repos/{full}/subscription"))
                             .ok("Unwatched")
                             .inval("/user/subscriptions")

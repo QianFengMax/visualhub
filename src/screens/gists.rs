@@ -61,7 +61,7 @@ impl Hub {
         // GitLab's snippets have no stars.
         if !snippets {
             tabs.push((
-                "Starred".into(),
+                "已星标".into(),
                 tab == "starred",
                 Act::choose("gists.tab", "已星标"),
             ));
@@ -141,12 +141,12 @@ impl Hub {
                                 .child(widgets::faint(json::bytes(f.i("size"))))
                                 .child(widgets::btn(
                                     gpui::ElementId::Name(format!("gist-copy-{i}").into()),
-                                    "Copy",
+                                    "复制",
                                     Act::Copy(content.clone()),
                                 ))
                                 .child(widgets::btn(
                                     gpui::ElementId::Name(format!("gist-raw-{i}").into()),
-                                    "Raw",
+                                    "原始",
                                     Act::Url(f.s("raw_url")),
                                 )),
                         )
@@ -217,12 +217,12 @@ impl Hub {
                         d.child(widgets::ibtn(
                             "gist-star",
                             if starred { "star-fill" } else { "star" },
-                            if starred { "Unstar" } else { "Star" },
+                            if starred { "取消星标" } else { "星标" },
                             Req::rest(
                                 if starred { "DELETE" } else { "PUT" },
                                 format!("/gists/{id}/star"),
                             )
-                            .ok(if starred { "Unstarred" } else { "Starred" })
+                            .ok(if starred { "已取消星标" } else { "已星标" })
                             .inval(format!("/gists/{id}"))
                             .inval("/gists/starred")
                             .act(),
@@ -259,7 +259,7 @@ impl Hub {
             )))
             .child(files)
             .when(!crate::forge::is_gitlab(), |d| {
-                d.child(widgets::h2("Comments"))
+                d.child(widgets::h2("评论"))
                     .child(comments)
                     .child(composer)
             })

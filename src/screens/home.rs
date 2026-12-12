@@ -313,7 +313,7 @@ impl Hub {
             ("开启的拉取请求", spec)
         } else {
             (
-                "Feed",
+                "动态",
                 ListSpec::new(format!("/users/{login}/received_events"), event_row)
                     .empty("你的动态为空。关注他人并星标仓库即可填充。"),
             )
@@ -392,14 +392,14 @@ impl Hub {
                             .child(
                                 widgets::row()
                                     .child(widgets::h3(format!(
-                                        "热门 {}",
+                                        "热门{}",
                                         crate::forge::repos_title().to_lowercase()
                                     )))
                                     .child(widgets::spacer())
                                     .child(
                                         widgets::go_btn(
                                             "home-new-repo",
-                                            "New",
+                                            "新建",
                                             Act::Go(Route::NewRepo { owner: None }),
                                         )
                                         .h(px(24.0)),
@@ -524,14 +524,14 @@ impl Hub {
                 );
             }
             row.action(
-                "Done",
+                "完成",
                 Req::rest("DELETE", thread.clone())
                     .ok("已标为完成")
                     .inval("/notifications")
                     .act(),
             )
             .action(
-                "Unsubscribe",
+                "取消订阅",
                 Req::rest("DELETE", format!("{thread}/subscription"))
                     .ok("Unsubscribed")
                     .inval("/notifications")
@@ -597,7 +597,7 @@ impl Hub {
         widgets::page()
             .child(
                 widgets::row()
-                    .child(widgets::title("Notifications"))
+                    .child(widgets::title("通知"))
                     .child(widgets::spacer())
                     .child(widgets::btn(
                         "notif-settings",
