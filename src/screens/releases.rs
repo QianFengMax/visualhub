@@ -133,9 +133,9 @@ impl Hub {
                 repo: repo_s.clone(),
                 id: id as u64,
             }))
-            .action("Edit", release_form(&repo_s, Some(r), ""))
+            .action("编辑", release_form(&repo_s, Some(r), ""))
             .danger(
-                "Delete",
+                "删除",
                 Req::rest("DELETE", format!("/repos/{repo_s}/releases/{id}"))
                     .ok("发布已删除")
                     .inval(format!("/repos/{repo_s}/releases"))
@@ -143,7 +143,7 @@ impl Hub {
                     .confirm(
                         "删除此发布？",
                         "标签会保留；发布说明和已上传附件将被移除。",
-                        "Delete",
+                        "删除",
                     ),
             );
             if Some(id) == latest {
@@ -163,7 +163,7 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::h2("Releases"))
+                    .child(widgets::h2("发布"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "new-release",
@@ -195,7 +195,7 @@ impl Hub {
                 .action("Download", Act::Url(a.s("browser_download_url")))
                 .action("复制链接", Act::Copy(a.s("browser_download_url")))
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest(
                         "DELETE",
                         format!("/repos/{repo_s}/releases/assets/{}", a.i("id")),
@@ -206,7 +206,7 @@ impl Hub {
                     .confirm(
                         "删除此附件？",
                         "该文件将不再可下载。",
-                        "Delete",
+                        "删除",
                     ),
                 )
         })
@@ -242,7 +242,7 @@ impl Hub {
                     .child(widgets::spacer())
                     .child(widgets::btn(
                         "edit-release",
-                        "Edit",
+                        "编辑",
                         release_form(repo, Some(&r), ""),
                     ))
                     .when(r.b("draft"), |d| {
@@ -258,7 +258,7 @@ impl Hub {
                     })
                     .child(widgets::danger(
                         "delete-release",
-                        "Delete",
+                        "删除",
                         Req::rest("DELETE", path.clone())
                             .ok("发布已删除")
                             .inval(format!("/repos/{repo}/releases"))
@@ -275,7 +275,7 @@ impl Hub {
                             .confirm(
                                 "删除此发布？",
                                 "标签会保留；说明和附件将被移除。",
-                                "Delete",
+                                "删除",
                             ),
                     )),
             )
@@ -300,7 +300,7 @@ impl Hub {
                     &path,
                 ))
             })
-            .child(widgets::h2("Assets"))
+            .child(widgets::h2("资产"))
             .child(assets)
             .child(
                 widgets::row()

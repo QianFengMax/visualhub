@@ -150,14 +150,14 @@ fn stages(jobs: &[FileJob]) -> HashMap<String, usize> {
 /// "succeeded", "failed", "in progress" — as GitHub words a status.
 fn verdict(status: &str, conclusion: &str) -> String {
     match (status, conclusion) {
-        (_, "success") => "Success".into(),
-        (_, "failure") => "Failure".into(),
-        (_, "cancelled") => "Cancelled".into(),
-        (_, "skipped") => "Skipped".into(),
+        (_, "success") => "成功".into(),
+        (_, "failure") => "失败".into(),
+        (_, "cancelled") => "已取消".into(),
+        (_, "skipped") => "已跳过".into(),
         (_, "timed_out") => "已超时".into(),
         (_, "action_required") => "需要操作".into(),
         ("in_progress", _) => "进行中".into(),
-        ("queued", _) | ("waiting", _) | ("pending", _) => "Queued".into(),
+        ("queued", _) | ("waiting", _) | ("pending", _) => "排队中".into(),
         (s, _) => s.replace('_', " "),
     }
 }

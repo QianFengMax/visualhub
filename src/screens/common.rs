@@ -303,7 +303,7 @@ impl Hub {
                 .collect::<String>()
                 + "\n";
             menu.push(MenuEntry::item(
-                "Quote reply",
+                "引用回复",
                 Act::run(move |hub, _, cx| {
                     let current = hub.field_text(&target);
                     hub.set_field(&target, format!("{current}{quoted}"));
@@ -319,10 +319,10 @@ impl Hub {
         menu.extend(acts.extra);
         if let Some(edit) = acts.edit {
             menu.push(MenuEntry::Sep);
-            menu.push(MenuEntry::item("Edit", edit));
+            menu.push(MenuEntry::item("编辑", edit));
         }
         if let Some(delete) = acts.delete {
-            menu.push(MenuEntry::item("Delete", delete));
+            menu.push(MenuEntry::item("删除", delete));
         }
 
         let header = widgets::card_header()
@@ -580,7 +580,7 @@ pub fn delete_comment(url: &str, invalidate: &str) -> Act {
         .confirm(
             "删除此评论？",
             "该评论将对所有人移除。此操作无法撤销。",
-            "Delete",
+            "删除",
         )
 }
 

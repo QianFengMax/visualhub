@@ -142,7 +142,7 @@ impl Hub {
                             row.action(
                                 "Dismiss…",
                                 FormSpec::new("忽略告警")
-                                    .submit("Dismiss")
+                                    .submit("忽略")
                                     .field(Field::choice(
                                         "dismissed_reason",
                                         "Reason",
@@ -519,7 +519,7 @@ impl Hub {
             },
         );
         let gitlab_names = [
-            ("contributors", "Contributors"),
+            ("contributors", "贡献者"),
             ("forks", "Forks"),
             ("stargazers", "Stars"),
         ];
@@ -530,7 +530,7 @@ impl Hub {
         ];
         let github_names = [
             ("activity", "提交活动"),
-            ("contributors", "Contributors"),
+            ("contributors", "贡献者"),
             ("traffic", "Traffic"),
             ("community", "Community"),
             ("dependencies", "Dependencies"),
@@ -802,7 +802,7 @@ impl Hub {
         let view_key = format!("settings.view:{repo}");
         let view = self.choice(&view_key, "general");
         let names = [
-            ("general", "General"),
+            ("general", "常规"),
             ("access", "Collaborators"),
             ("teams", "Teams"),
             ("invites", "Invitations"),
@@ -1034,7 +1034,7 @@ impl Hub {
                             json::clip(&k.s("key"), 40)
                         ))
                         .danger(
-                            "Delete",
+                            "删除",
                             Req::rest("DELETE", format!("/repos/{r}/keys/{}", k.i("id")))
                                 .ok("部署密钥已删除")
                                 .inval(format!("/repos/{r}/keys"))
@@ -1042,7 +1042,7 @@ impl Hub {
                                 .confirm(
                                     "删除部署密钥？",
                                     "正在使用它的对象将失去访问权限。",
-                                    "Delete",
+                                    "删除",
                                 ),
                         )
                 })
@@ -1080,7 +1080,7 @@ impl Hub {
                             secret_form("更新密钥", k.clone(), b.clone(), b.clone(), &name),
                         )
                         .danger(
-                            "Delete",
+                            "删除",
                             Req::rest("DELETE", format!("{b}/{name}"))
                                 .ok("密钥已删除")
                                 .inval(b.clone())
@@ -1088,7 +1088,7 @@ impl Hub {
                                 .confirm(
                                     "删除密钥？",
                                     format!("使用 {name} 的工作流将不再收到它。"),
-                                    "Delete",
+                                    "删除",
                                 ),
                         )
                 })
@@ -1102,7 +1102,7 @@ impl Hub {
                             .child(widgets::chips(vec![
                                 ("Actions".into(), scope == "actions", Act::choose(&scope_key, "actions")),
                                 ("Dependabot".into(), scope == "dependabot", Act::choose(&scope_key, "dependabot")),
-                                ("Codespaces".into(), scope == "codespaces", Act::choose(&scope_key, "codespaces")),
+                                ("代码空间".into(), scope == "codespaces", Act::choose(&scope_key, "codespaces")),
                             ]))
                             .child(widgets::spacer())
                             .child(widgets::go_btn("add-secret", "新建密钥", add)),
@@ -1184,7 +1184,7 @@ impl Hub {
                                 .act(),
                         )
                         .danger(
-                            "Delete",
+                            "删除",
                             Req::rest("DELETE", base)
                                 .ok("环境已删除")
                                 .inval(format!("/repos/{r}/environments"))
@@ -1194,7 +1194,7 @@ impl Hub {
                                     format!(
                                         "{name} 及其密钥和保护规则将被移除。"
                                     ),
-                                    "Delete",
+                                    "删除",
                                 ),
                         )
                 })
@@ -1227,11 +1227,11 @@ impl Hub {
                                 .act(),
                         )
                         .danger(
-                            "Delete",
+                            "删除",
                             Req::rest("DELETE", format!("/repos/{r}/rulesets/{}", s.i("id"))).ok("规则集已删除").inval(format!("/repos/{r}/rulesets")).act().confirm(
                                 "删除规则集？",
                                 "其规则将立即停止生效。",
-                                "Delete",
+                                "删除",
                             ),
                         )
                 })
@@ -1264,7 +1264,7 @@ impl Hub {
                         .icon("link", widgets::gray())
                         .meta(a.s("url_template"))
                         .danger(
-                            "Delete",
+                            "删除",
                             Req::rest("DELETE", format!("/repos/{r}/autolinks/{}", a.i("id")))
                                 .ok("自动链接已删除")
                                 .inval(format!("/repos/{r}/autolinks"))
@@ -1487,7 +1487,7 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", path)
                         .ok("Webhook 已删除")
                         .inval(b.clone())
@@ -1495,7 +1495,7 @@ impl Hub {
                         .confirm(
                             "删除 Webhook？",
                             "发往此 URL 的投递将停止。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })
@@ -1551,7 +1551,7 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", path)
                         .ok("变量已删除")
                         .inval(b.clone())
@@ -1559,7 +1559,7 @@ impl Hub {
                         .confirm(
                             "删除变量？",
                             format!("{name} 将被移除。"),
-                            "Delete",
+                            "删除",
                         ),
                 )
         })
@@ -1728,7 +1728,7 @@ impl Hub {
             .field(Field::bool("has_issues", "Issues", info.b("has_issues")))
             .field(Field::bool(
                 "has_projects",
-                "Projects",
+                "项目",
                 info.b("has_projects"),
             ))
             .field(Field::bool("has_wiki", "Wiki", info.b("has_wiki")))
@@ -1790,9 +1790,9 @@ impl Hub {
                 }
             })
             .act();
-        let topics = FormSpec::new("Topics")
+        let topics = FormSpec::new("主题")
             .field(
-                Field::list("names", "Topics")
+                Field::list("names", "主题")
                     .value(
                         info.list("topics")
                             .iter()
@@ -1842,7 +1842,7 @@ impl Hub {
                     "归档此仓库？"
                 },
                 "已归档的仓库为只读。",
-                if archived { "Unarchive" } else { "Archive" },
+                if archived { "Unarchive" } else { "归档" },
             );
         let transfer = FormSpec::new("转移所有权")
             .submit("转移仓库")
@@ -1894,7 +1894,7 @@ impl Hub {
                 widgets::card()
                     .p_4()
                     .gap_2()
-                    .child(widgets::h2("General"))
+                    .child(widgets::h2("常规"))
                     .child(widgets::dim(
                         "名称、描述、功能、合并选项和分支默认值。",
                     ))
@@ -1921,7 +1921,7 @@ impl Hub {
                     .child(danger_row(
                         "转移所有权",
                         "将此仓库移至其他用户或组织。",
-                        widgets::danger("转移", "Transfer", transfer).into_any_element(),
+                        widgets::danger("转移", "转移", transfer).into_any_element(),
                     ))
                     .child(danger_row(
                         if archived {
@@ -1932,7 +1932,7 @@ impl Hub {
                         "将此仓库标记为已归档且只读。",
                         widgets::danger(
                             "archive",
-                            if archived { "Unarchive" } else { "Archive" },
+                            if archived { "Unarchive" } else { "归档" },
                             archive,
                         )
                         .into_any_element(),

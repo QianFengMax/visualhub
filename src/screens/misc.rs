@@ -141,7 +141,7 @@ impl Hub {
                 }),
             )
             .danger(
-                "Delete",
+                "删除",
                 Req::rest("DELETE", base)
                     .ok("代码空间已删除")
                     .inval("/user/codespaces")
@@ -149,7 +149,7 @@ impl Hub {
                     .confirm(
                         "删除此代码空间？",
                         "其中未推送的更改将丢失。",
-                        "Delete",
+                        "删除",
                     ),
             )
         })
@@ -166,7 +166,7 @@ impl Hub {
                     time::ago(&s.s("updated_at"))
                 ))
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("/user/codespaces/secrets/{name}"))
                         .ok("密钥已删除")
                         .inval("/user/codespaces/secrets")
@@ -179,7 +179,7 @@ impl Hub {
         widgets::page()
             .child(
                 widgets::row()
-                    .child(widgets::title("Codespaces"))
+                    .child(widgets::title("代码空间"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn("new-codespace", "新建代码空间", create)),
             )
@@ -192,7 +192,7 @@ impl Hub {
     pub fn packages(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let list = self.package_list("/user/packages", cx);
         widgets::page()
-            .child(widgets::title("Packages"))
+            .child(widgets::title("软件包"))
             .child(list)
             .into_any_element()
     }
@@ -240,7 +240,7 @@ impl Hub {
                 Req::rest("DELETE", path).ok("软件包已删除").inval(b.clone()).act().confirm(
                     format!("删除 {name}？"),
                     "它的所有版本都会被删除。你可以在 30 天内于 GitHub 上恢复它。",
-                    "Delete",
+                    "删除",
                 ),
             )
         })
@@ -285,7 +285,7 @@ impl Hub {
                             .confirm(
                                 "删除此版本？",
                                 "可以在 30 天内于 GitHub 上恢复。",
-                                "Delete",
+                                "删除",
                             ),
                     )
             })

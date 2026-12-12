@@ -31,7 +31,7 @@ pub fn new_issue_form(repo: &str) -> Act {
         .field(Field::multiline("body", "Description").hint("支持 Markdown。"))
         .field(Field::dropdown(
             "标签",
-            "Labels",
+            "标签",
             format!("/repos/{repo}/labels?per_page=100"),
             |l| {
                 DropOption::new(l.s("name"), l.s("name"))
@@ -184,7 +184,7 @@ impl Hub {
                     Act::choose(&view_key, "list"),
                 ),
                 (
-                    "Labels".into(),
+                    "标签".into(),
                     view == "labels",
                     Act::choose(&view_key, "labels"),
                 ),
@@ -559,7 +559,7 @@ impl Hub {
                                 format!("#{number}")
                             })),
                     )
-                    .child(widgets::btn("edit-issue", "Edit", edit))
+                    .child(widgets::btn("edit-issue", "编辑", edit))
                     .child(widgets::btn(
                         "copy-issue-link",
                         "复制链接",
@@ -1295,7 +1295,7 @@ impl Hub {
                 .act()
         } else {
             FormSpec::new("锁定对话")
-                .submit("Lock")
+                .submit("锁定")
                 .field(Field::choice(
                     "lock_reason",
                     "Reason",
@@ -1339,7 +1339,7 @@ impl Hub {
         .act();
         let transfer_node = node.clone();
         let transfer = FormSpec::new("转移议题")
-            .submit("Transfer")
+            .submit("转移")
             .note("将此议题移至你有写入权限的另一仓库。目标仓库中不存在的标签和里程碑将被丢弃。")
             .field(Field::text("target", if crate::forge::is_gitlab() { "目标项目（group/name）" } else { "目标仓库（owner/name）" }).required())
             .build_with(move |values| {
@@ -1464,7 +1464,7 @@ impl Hub {
             ))
             .child(side_section(
                 "标签",
-                "Labels",
+                "标签",
                 Some(label_picker.act()),
                 labels.into_any_element(),
             ))
@@ -1499,7 +1499,7 @@ impl Hub {
                 .meta(label.s("description"))
                 .open(Act::choose(format!("issues.view:{repo_s}"), "list"))
                 .action(
-                    "Edit",
+                    "编辑",
                     FormSpec::new(format!("编辑标签 {name}"))
                         .field(
                             Field::text("new_name", "Name")
@@ -1518,7 +1518,7 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", lpath)
                         .ok("标签已删除")
                         .inval(inval)
@@ -1529,7 +1529,7 @@ impl Hub {
                                 "“{name}”将从每个议题和 {} 中移除。",
                                 crate::forge::pr()
                             ),
-                            "Delete",
+                            "删除",
                         ),
                 )
                 .inline();
@@ -1542,7 +1542,7 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::h2("Labels"))
+                    .child(widgets::h2("标签"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn("new-label", "新建标签", create)),
             )
@@ -1606,7 +1606,7 @@ impl Hub {
                     }
                 }))
                 .action(
-                    "Edit",
+                    "编辑",
                     FormSpec::new("编辑里程碑")
                         .field(Field::text("title", "Title").value(m.s("title")).required())
                         .field(Field::text("due_on", "截止日期").value(m.s("due_on")))
@@ -1629,7 +1629,7 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", mpath)
                         .ok("里程碑已删除")
                         .inval(inval)
@@ -1637,7 +1637,7 @@ impl Hub {
                         .confirm(
                             "删除里程碑？",
                             "其中的议题将失去里程碑。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })

@@ -23,7 +23,7 @@ const SECTIONS: [(&str, &str); 12] = [
     ("social", "社交账号"),
     ("blocked", "已屏蔽用户"),
     ("limits", "交互限制"),
-    ("apps", "Applications"),
+    ("apps", "应用"),
     ("session", "Session"),
     ("browser", "浏览器扩展"),
     ("updates", "Updates"),
@@ -264,7 +264,7 @@ impl Hub {
                         time::ago(&k.s("created_at"))
                     ))
                     .danger(
-                        "Delete",
+                        "删除",
                         Req::rest("DELETE", format!("/user/gpg_keys/{}", k.i("id")))
                             .ok("GPG 密钥已删除")
                             .inval("/user/gpg_keys")
@@ -272,7 +272,7 @@ impl Hub {
                             .confirm(
                                 "删除 GPG 密钥？",
                                 "用它签名的提交将显示为未验证。",
-                                "Delete",
+                                "删除",
                             ),
                     )
                 })
@@ -400,7 +400,7 @@ impl Hub {
                 widgets::card()
                     .p_4()
                     .gap_3()
-                    .child(widgets::h3("Applications"))
+                    .child(widgets::h3("应用"))
                     .child(widgets::dim("GitHub 只向应用自身列出你安装或授权的应用，因此这些将在 github.com 上打开。"))
                     .child(
                         widgets::row()
@@ -439,7 +439,7 @@ impl Hub {
                 if let Load::Ready(r) = rate {
                     for (name, key) in [
                         ("REST API", "resources.core"),
-                        ("Search", "resources.search"),
+                        ("搜索", "resources.search"),
                         ("GraphQL", "resources.graphql"),
                     ] {
                         let used = r.i(&format!("{key}.used"));
@@ -613,7 +613,7 @@ impl Hub {
             );
         }
         widgets::page()
-            .child(widgets::title("Settings"))
+            .child(widgets::title("设置"))
             .child(
                 div()
                     .flex()
@@ -655,7 +655,7 @@ impl Hub {
                     crate::json::clip(&k.s("key"), 48)
                 ))
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("{b}/{}", k.i("id")))
                         .ok("密钥已删除")
                         .inval(b.clone())
@@ -663,7 +663,7 @@ impl Hub {
                         .confirm(
                             "删除此密钥？",
                             "正在使用它的对象将失去访问权限。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })

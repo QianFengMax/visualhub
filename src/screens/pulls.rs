@@ -71,9 +71,9 @@ pub fn new_pull_form(repo: &str, base: &str, head: &str) -> Act {
 fn compare_form(repo: &str, default_branch: &str) -> Act {
     let repo = repo.to_string();
     FormSpec::new("对比更改")
-        .submit("Compare")
+        .submit("比较")
         .field(Field::text("base", "Base").value(default_branch).required())
-        .field(Field::text("head", "Compare").required())
+        .field(Field::text("head", "比较").required())
         .build_with(move |values| {
             Ok(Act::Go(Route::Compare {
                 repo: repo.clone(),
@@ -2322,7 +2322,7 @@ impl Hub {
                             .child(widgets::spacer())
                             .child(widgets::dim(format!("父提交 {parents}")))
                             .child(widgets::mono(sha.to_string()))
-                            .child(widgets::btn("copy-sha", "Copy", Act::Copy(sha.to_string())))
+                            .child(widgets::btn("copy-sha", "复制", Act::Copy(sha.to_string())))
                             .child(widgets::btn(
                                 "browse",
                                 "浏览文件",
@@ -2342,7 +2342,7 @@ impl Hub {
                 c.i("stats.deletions")
             )))
             .child(files)
-            .child(widgets::h2("Comments"))
+            .child(widgets::h2("评论"))
             .child(comments)
             .child(composer)
             .child(div().h(px(8.0)))

@@ -246,12 +246,12 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", at)
                         .ok("变量已删除")
                         .inval(p2.clone())
                         .act()
-                        .confirm(format!("删除 {key}？"), "任务将不再获得它。", "Delete"),
+                        .confirm(format!("删除 {key}？"), "任务将不再获得它。", "删除"),
                 )
         })
         .empty("无 CI/CD 变量。");
@@ -273,7 +273,7 @@ impl Hub {
         let view_key = format!("settings.view:{repo}");
         let view = self.choice(&view_key, "general");
         let names = [
-            ("general", "General"),
+            ("general", "常规"),
             ("members", "Members"),
             ("invitations", "Invitations"),
             ("branches", "受保护分支"),
@@ -323,7 +323,7 @@ impl Hub {
                     .keep_empty(),
             )
             .field(
-                Field::list("topics", "Topics")
+                Field::list("topics", "主题")
                     .value(
                         info.list("topics")
                             .iter()
@@ -462,7 +462,7 @@ impl Hub {
                 "归档此项目？"
             },
             "归档项目为只读。",
-            if archived { "Unarchive" } else { "Archive" },
+            if archived { "Unarchive" } else { "归档" },
         );
         let delete = FormSpec::new(format!("删除 {repo}"))
             .submit("删除项目")
@@ -499,7 +499,7 @@ impl Hub {
                 widgets::card()
                     .p_4()
                     .gap_2()
-                    .child(widgets::h2("General"))
+                    .child(widgets::h2("常规"))
                     .child(widgets::dim(format!(
                         "{}  ·  {} 可见性  ·  合并方式 {}",
                         info.s("path_with_namespace"),
@@ -524,7 +524,7 @@ impl Hub {
                     .child(row(
                         "转移项目",
                         "将其移至其他组或用户。",
-                        widgets::danger("gl-transfer", "Transfer", transfer).into_any_element(),
+                        widgets::danger("gl-transfer", "转移", transfer).into_any_element(),
                     ))
                     .child(row(
                         if archived {
@@ -535,7 +535,7 @@ impl Hub {
                         "归档项目为只读。",
                         widgets::danger(
                             "gl-archive",
-                            if archived { "Unarchive" } else { "Archive" },
+                            if archived { "Unarchive" } else { "归档" },
                             archive,
                         )
                         .into_any_element(),
@@ -552,7 +552,7 @@ impl Hub {
     fn gl_protected_branches(&mut self, api: &str, cx: &mut Context<Self>) -> AnyElement {
         let path = format!("{api}/protected_branches");
         let add = FormSpec::new("保护分支")
-            .submit("Protect")
+            .submit("保护")
             .field(
                 Field::text("name", "Branch")
                     .required()
@@ -646,13 +646,13 @@ impl Hub {
     fn gl_hooks(&mut self, api: &str, cx: &mut Context<Self>) -> AnyElement {
         const EVENTS: [(&str, &str); 8] = [
             ("push_events", "Pushes"),
-            ("tag_push_events", "Tags"),
+            ("tag_push_events", "标签"),
             ("merge_requests_events", "合并请求"),
             ("issues_events", "Issues"),
-            ("note_events", "Comments"),
+            ("note_events", "评论"),
             ("pipeline_events", "Pipelines"),
             ("job_events", "Jobs"),
-            ("releases_events", "Releases"),
+            ("releases_events", "发布"),
         ];
         let path = format!("{api}/hooks");
         let fields = |h: &Value| {
@@ -712,7 +712,7 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", at)
                         .ok("Webhook 已删除")
                         .inval(p2.clone())
@@ -720,7 +720,7 @@ impl Hub {
                         .confirm(
                             "删除 Webhook？",
                             "发往此 URL 的投递将停止。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })

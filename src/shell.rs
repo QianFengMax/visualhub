@@ -388,7 +388,7 @@ impl Hub {
                     .size(28.0)
                     .icon_size(16.0)
                     .disabled(!self.can_go_back())
-                    .tooltip("Back", Some("Alt+←".into()))
+                    .tooltip("返回", Some("Alt+←".into()))
                     .on_click(cx.listener(|hub, _, _, cx| hub.go_back(cx))),
             )
             .child(
@@ -396,7 +396,7 @@ impl Hub {
                     .size(28.0)
                     .icon_size(16.0)
                     .disabled(!self.can_go_forward())
-                    .tooltip("Forward", Some("Alt+→".into()))
+                    .tooltip("前进", Some("Alt+→".into()))
                     .on_click(cx.listener(|hub, _, _, cx| hub.go_forward(cx))),
             )
             .child(self.breadcrumbs())
@@ -453,7 +453,7 @@ impl Hub {
                             format!("你的 {}", forge::gists_title().to_lowercase()),
                             Act::Go(Route::Gists),
                         ),
-                        MenuEntry::item("Settings", Act::Go(Route::Settings)),
+                        MenuEntry::item("设置", Act::Go(Route::Settings)),
                         MenuEntry::Sep,
                         MenuEntry::item("添加账户…", Act::run(|hub, _, cx| hub.add_account(cx))),
                         MenuEntry::item("退出登录", Act::run(|hub, _, cx| hub.sign_out(cx))),
@@ -693,9 +693,9 @@ impl Hub {
             Route::Projects | Route::Project { .. } if elsewhere => {
                 self.gl_elsewhere(&route, "GitHub 风格的项目")
             }
-            Route::Codespaces if elsewhere => self.gl_elsewhere(&route, "Codespaces"),
-            Route::Release { .. } if bitbucket => self.gl_elsewhere(&route, "Releases"),
-            Route::Packages if bitbucket => self.gl_elsewhere(&route, "Packages"),
+            Route::Codespaces if elsewhere => self.gl_elsewhere(&route, "代码空间"),
+            Route::Release { .. } if bitbucket => self.gl_elsewhere(&route, "发布"),
+            Route::Packages if bitbucket => self.gl_elsewhere(&route, "软件包"),
             Route::Packages if gitlab => self.gl_elsewhere(
                 &route,
                 "你自己的包页面（项目和组各有自己的）",
@@ -853,7 +853,7 @@ impl Hub {
     /// signing out of this one.
     fn accounts_menu(&self) -> Act {
         let login = self.login();
-        let mut entries = vec![MenuEntry::Header("Accounts".into())];
+        let mut entries = vec![MenuEntry::Header("账户".into())];
         for (i, known) in self.accounts.iter().enumerate() {
             let here = self.account() == Some(&known.account);
             entries.push(MenuEntry::check(
@@ -1014,7 +1014,7 @@ impl Hub {
                             .flex()
                             .flex_col()
                             .gap_1()
-                            .child(widgets::h3("Instance"))
+                            .child(widgets::h3("实例"))
                             .child(host_input)
                             .child(widgets::faint(if bitbucket {
                                 "留空表示 Bitbucket Cloud，或填写你的 Bitbucket Data Center 地址。"

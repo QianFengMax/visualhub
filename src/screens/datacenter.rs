@@ -25,7 +25,7 @@ impl Hub {
         let view_key = format!("settings.view:{repo}");
         let view = self.choice(&view_key, "general");
         let names = [
-            ("general", "General"),
+            ("general", "常规"),
             ("access", "Access"),
             ("hooks", "Webhooks"),
             ("keys", "部署密钥"),
@@ -133,7 +133,7 @@ impl Hub {
                 widgets::card()
                     .p_4()
                     .gap_2()
-                    .child(widgets::h2("General"))
+                    .child(widgets::h2("常规"))
                     .child(widgets::dim(format!(
                         "{}  ·  {}  ·  project {}",
                         info.s("full_name"),
@@ -221,7 +221,7 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::h3("People"))
+                    .child(widgets::h3("成员"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn("dc-add-access", "授予访问权限", add)),
             )
@@ -249,7 +249,7 @@ impl Hub {
                         .act(),
                 )
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("{b}/{id}"))
                         .ok("Webhook 已删除")
                         .inval(b.clone())
@@ -257,7 +257,7 @@ impl Hub {
                         .confirm(
                             "删除此 Webhook？",
                             "它将不再接收该仓库的事件。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })
@@ -299,7 +299,7 @@ impl Hub {
                     crate::json::clip(&k.s("key"), 48)
                 ))
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("{b}/{}", k.i("id")))
                         .ok("密钥已删除")
                         .inval(b.clone())
@@ -307,7 +307,7 @@ impl Hub {
                         .confirm(
                             "删除此密钥？",
                             "正在使用它的对象将失去访问权限。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })

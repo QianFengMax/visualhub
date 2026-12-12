@@ -54,7 +54,7 @@ impl Hub {
         let view_key = format!("settings.view:{repo}");
         let view = self.choice(&view_key, "general");
         let names = [
-            ("general", "General"),
+            ("general", "常规"),
             ("access", "Access"),
             ("branches", "分支限制"),
             ("hooks", "Webhooks"),
@@ -182,7 +182,7 @@ impl Hub {
                 widgets::card()
                     .p_4()
                     .gap_2()
-                    .child(widgets::h2("General"))
+                    .child(widgets::h2("常规"))
                     .child(widgets::dim(format!(
                         "{}  ·  {}  ·  project {}",
                         info.s("full_name"),
@@ -290,12 +290,12 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::h3("People"))
+                    .child(widgets::h3("成员"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn("bb-add-access", "授予访问权限", add)),
             )
             .child(people)
-            .child(widgets::h3("Groups"))
+            .child(widgets::h3("群组"))
             .child(groups)
             .into_any_element()
     }
@@ -318,7 +318,7 @@ impl Hub {
                 .icon("shield", widgets::gray())
                 .meta(format!("{pattern}{value}"))
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("{b}/{}", r.i("id")))
                         .ok("限制已删除")
                         .inval(b.clone())
@@ -330,7 +330,7 @@ impl Hub {
             .submit("添加限制")
             .field(Field::choice("kind", "Restriction", &RESTRICTIONS).value("force"))
             .field(
-                Field::text("pattern", "Branches")
+                Field::text("pattern", "分支")
                     .value("main")
                     .required()
                     .hint("分支名称或通配符，例如 release/*。"),
@@ -400,12 +400,12 @@ impl Hub {
                     .act(),
             )
             .danger(
-                "Delete",
+                "删除",
                 Req::rest("DELETE", path)
                     .ok("Webhook 已删除")
                     .inval(b.clone())
                     .act()
-                    .confirm("删除此 Webhook？", "它将不再接收此仓库的事件。", "Delete"),
+                    .confirm("删除此 Webhook？", "它将不再接收此仓库的事件。", "删除"),
             )
         })
         .empty("暂无 Webhook。");
@@ -447,7 +447,7 @@ impl Hub {
                     crate::json::clip(&k.s("key"), 48)
                 ))
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("{b}/{}", k.i("id")))
                         .ok("部署密钥已删除")
                         .inval(b.clone())
@@ -455,7 +455,7 @@ impl Hub {
                         .confirm(
                             "删除此部署密钥？",
                             "使用它的任何对象将失去访问权限。",
-                            "Delete",
+                            "删除",
                         ),
                 )
         })
@@ -505,7 +505,7 @@ impl Hub {
                     crate::json::clip(&v.s("value"), 60)
                 })
                 .danger(
-                    "Delete",
+                    "删除",
                     Req::rest("DELETE", format!("{b}/{}", enc(&v.s("uuid"))))
                         .ok("变量已删除")
                         .inval(b.clone())

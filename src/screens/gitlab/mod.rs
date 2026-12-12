@@ -46,17 +46,17 @@ pub fn ci_icon(status: &str) -> (&'static str, u32) {
 /// A CI status as GitLab words it.
 pub fn ci_word(status: &str) -> String {
     match status {
-        "success" => "Passed".into(),
-        "failed" => "Failed".into(),
-        "canceled" => "Canceled".into(),
-        "skipped" => "Skipped".into(),
-        "manual" => "Manual".into(),
-        "running" => "Running".into(),
-        "pending" => "Pending".into(),
-        "created" => "Created".into(),
-        "scheduled" => "Scheduled".into(),
+        "success" => "已通过".into(),
+        "failed" => "失败".into(),
+        "canceled" => "已取消".into(),
+        "skipped" => "已跳过".into(),
+        "manual" => "手动".into(),
+        "running" => "运行中".into(),
+        "pending" => "待处理".into(),
+        "created" => "已创建".into(),
+        "scheduled" => "已排程".into(),
         "waiting_for_resource" => "等待资源".into(),
-        "preparing" => "Preparing".into(),
+        "preparing" => "准备中".into(),
         other => other.replace('_', " "),
     }
 }

@@ -52,7 +52,7 @@ pub fn author_names(id: &str, authors: &[Value]) -> gpui::Div {
     for (i, a) in authors.iter().enumerate() {
         if i > 0 {
             names = names.child(widgets::dim(if i + 1 == authors.len() {
-                "and"
+                "和"
             } else {
                 ","
             }));
@@ -321,7 +321,7 @@ impl Hub {
     /// A dropdown of branches and tags that sets the shown ref.
     pub fn ref_picker(&mut self, repo: &str, current: &str, cx: &mut Context<Self>) -> AnyElement {
         let key = format!("ref:{repo}");
-        let mut entries = vec![MenuEntry::Header("Branches".into())];
+        let mut entries = vec![MenuEntry::Header("分支".into())];
         if let Some(branches) = self
             .fetch(&format!("/repos/{repo}/branches?per_page=100"), cx)
             .ready()
@@ -343,7 +343,7 @@ impl Hub {
         {
             if !tags.list("").is_empty() {
                 entries.push(MenuEntry::Sep);
-                entries.push(MenuEntry::Header("Tags".into()));
+                entries.push(MenuEntry::Header("标签".into()));
             }
             for t in tags.list("") {
                 let name = t.s("name");
@@ -439,12 +439,12 @@ impl Hub {
             }
             items.extend([
                 TabItem::new(
-                    "Branches",
+                    "分支",
                     "branch",
                     tab == RepoTab::Branches,
                     go(RepoTab::Branches),
                 ),
-                TabItem::new("Tags", "tag", tab == RepoTab::Tags, go(RepoTab::Tags)),
+                TabItem::new("标签", "tag", tab == RepoTab::Tags, go(RepoTab::Tags)),
                 TabItem::new(
                     "Commits",
                     "commit",
@@ -467,18 +467,18 @@ impl Hub {
                     go(RepoTab::Actions),
                 ),
                 TabItem::new(
-                    "Releases",
+                    "发布",
                     "标签",
                     tab == RepoTab::Releases,
                     go(RepoTab::Releases),
                 ),
                 TabItem::new(
-                    "Branches",
+                    "分支",
                     "branch",
                     tab == RepoTab::Branches,
                     go(RepoTab::Branches),
                 ),
-                TabItem::new("Tags", "tag", tab == RepoTab::Tags, go(RepoTab::Tags)),
+                TabItem::new("标签", "tag", tab == RepoTab::Tags, go(RepoTab::Tags)),
                 TabItem::new(
                     "Commits",
                     "commit",
@@ -486,7 +486,7 @@ impl Hub {
                     go(RepoTab::Commits),
                 ),
                 TabItem::new(
-                    "Packages",
+                    "软件包",
                     "包",
                     tab == RepoTab::Packages,
                     go(RepoTab::Packages),
@@ -507,24 +507,24 @@ impl Hub {
                     go(RepoTab::Actions),
                 ),
                 TabItem::new(
-                    "Projects",
+                    "项目",
                     "项目",
                     tab == RepoTab::Projects,
                     go(RepoTab::Projects),
                 ),
                 TabItem::new(
-                    "Releases",
+                    "发布",
                     "标签",
                     tab == RepoTab::Releases,
                     go(RepoTab::Releases),
                 ),
                 TabItem::new(
-                    "Branches",
+                    "分支",
                     "branch",
                     tab == RepoTab::Branches,
                     go(RepoTab::Branches),
                 ),
-                TabItem::new("Tags", "tag", tab == RepoTab::Tags, go(RepoTab::Tags)),
+                TabItem::new("标签", "tag", tab == RepoTab::Tags, go(RepoTab::Tags)),
                 TabItem::new(
                     "Commits",
                     "commit",
@@ -547,7 +547,7 @@ impl Hub {
         }
         if admin {
             items.push(TabItem::new(
-                "Settings",
+                "设置",
                 "设置",
                 tab == RepoTab::Settings,
                 go(RepoTab::Settings),
@@ -698,7 +698,7 @@ impl Hub {
         let https = info.s("clone_url");
         let ssh = info.s("ssh_url");
         let mut clone = vec![
-            MenuEntry::Header("Clone".into()),
+            MenuEntry::Header("克隆".into()),
             MenuEntry::item(format!("复制 HTTPS  {https}"), Act::Copy(https.clone())),
             MenuEntry::item(format!("复制 SSH  {ssh}"), Act::Copy(ssh)),
         ];
@@ -1255,7 +1255,7 @@ impl Hub {
         };
         let mut about = widgets::col()
             .gap_2()
-            .child(widgets::h3("About"))
+            .child(widgets::h3("关于"))
             .when(!info.s("description").is_empty(), |d| {
                 d.child(div().child(info.s("description")))
             })
@@ -1377,7 +1377,7 @@ impl Hub {
                     }
                     about = about
                         .child(div().h(px(1.0)).bg(rgb(p.divider)))
-                        .child(widgets::h3("Languages"))
+                        .child(widgets::h3("语言"))
                         .child(bar)
                         .child(legend);
                 }
@@ -1408,7 +1408,7 @@ impl Hub {
             }
             about = about
                 .child(div().h(px(1.0)).bg(rgb(p.divider)))
-                .child(widgets::h3("Contributors"))
+                .child(widgets::h3("贡献者"))
                 .child(grid);
         }
         about.into_any_element()
@@ -1455,7 +1455,7 @@ impl Hub {
                         super::pulls::new_pull_form(&repo_s, &default_branch, &name),
                     )
                     .action(
-                        "Compare",
+                        "比较",
                         Act::Go(Route::Compare {
                             repo: repo_s.clone(),
                             base: default_branch.clone(),
@@ -1538,7 +1538,7 @@ impl Hub {
                             "{name} 将被删除。由它打开的 {} 将被关闭。",
                             crate::forge::prs()
                         ),
-                        "Delete",
+                        "删除",
                     ),
                 );
             }
@@ -1550,7 +1550,7 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::h2("Branches"))
+                    .child(widgets::h2("分支"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn(
                         "new-branch",
@@ -1609,7 +1609,7 @@ impl Hub {
                         format!(
                             "标签 {name} 将被删除。使用它的发布将变为草稿。"
                         ),
-                        "Delete",
+                        "删除",
                     ),
                 )
         })
@@ -1619,7 +1619,7 @@ impl Hub {
             .gap_3()
             .child(
                 widgets::row()
-                    .child(widgets::h2("Tags"))
+                    .child(widgets::h2("标签"))
                     .child(widgets::spacer())
                     .child(widgets::go_btn("new-tag", "新建标签", new_tag_form(repo))),
             )
@@ -1899,7 +1899,7 @@ impl Hub {
             let copy_text = text.clone();
             toolbar = toolbar.child(widgets::spacer()).child(widgets::btn(
                 "copy-file",
-                "Copy",
+                "复制",
                 Act::Copy(copy_text),
             ));
             if is_markdown && view == "preview" {

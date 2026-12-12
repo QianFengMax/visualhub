@@ -27,10 +27,10 @@ impl Hub {
         let tab_key = format!("group.tab:{path}");
         let tab = self.choice(&tab_key, "projects");
         let mut names = vec![
-            ("projects", "Projects", "repo"),
+            ("projects", "项目", "repo"),
             ("subgroups", "Subgroups", "org"),
             ("members", "Members", "people"),
-            ("packages", "Packages", "package"),
+            ("packages", "软件包", "package"),
         ];
         if owner {
             names.push(("invitations", "Invitations", "mail"));
@@ -170,7 +170,7 @@ impl Hub {
                         ))
                     })
                     .when(owner, |d| {
-                        d.child(widgets::btn("group-settings", "Settings", settings))
+                        d.child(widgets::btn("group-settings", "设置", settings))
                     })
                     .when(level > 0, |d| {
                         d.child(widgets::btn("group-leave", "Leave…", leave))

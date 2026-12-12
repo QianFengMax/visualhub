@@ -165,7 +165,7 @@ impl Route {
     /// A short title for the top bar and the window.
     pub fn title(&self) -> String {
         match self {
-            Route::Home => "Home".into(),
+            Route::Home => "主页".into(),
             Route::Notifications if crate::forge::is_gitlab() => "待办列表".into(),
             Route::Run { repo, id } if crate::forge::is_bitbucket_cloud() => {
                 format!("{repo} 流水线 #{id}")
@@ -174,10 +174,10 @@ impl Route {
                 let (build, step) = crate::forge::job_step(*id);
                 format!("{repo} 流水线 #{build} 步骤 {step}")
             }
-            Route::Notifications => "Notifications".into(),
+            Route::Notifications => "通知".into(),
             Route::Repos => crate::forge::repos_title().into(),
             Route::Pulls => crate::forge::prs_title().into(),
-            Route::Issues => "Issues".into(),
+            Route::Issues => "议题".into(),
             Route::Repo { repo, .. } => repo.clone(),
             Route::Tree { repo, path, .. } if path.is_empty() => repo.clone(),
             Route::Tree { repo, path, .. } => format!("{repo}/{path}"),
@@ -199,12 +199,12 @@ impl Route {
             Route::Gist { id } => format!("代码片段 {}", &id[..id.len().min(8)]),
             Route::NewRepo { .. } => "新建仓库".into(),
             Route::NewGist => "新建代码片段".into(),
-            Route::Search => "Search".into(),
-            Route::Projects => "Projects".into(),
-            Route::Project { .. } => "Project".into(),
-            Route::Codespaces => "Codespaces".into(),
-            Route::Packages => "Packages".into(),
-            Route::Settings => "Settings".into(),
+            Route::Search => "搜索".into(),
+            Route::Projects => "项目".into(),
+            Route::Project { .. } => "项目".into(),
+            Route::Codespaces => "代码空间".into(),
+            Route::Packages => "软件包".into(),
+            Route::Settings => "设置".into(),
         }
     }
 

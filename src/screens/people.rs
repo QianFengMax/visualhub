@@ -370,7 +370,7 @@ impl Hub {
                             ),
                     );
                 }
-                col = col.child(widgets::h3("Pinned")).child(grid);
+                col = col.child(widgets::h3("已置顶")).child(grid);
             }
             let calendar = data.at("user.contributionsCollection.contributionCalendar");
             let weeks = calendar.list("weeks");
@@ -538,7 +538,7 @@ impl Hub {
                         .gap_x_1()
                         .child(sentence)
                         .when(!text.contains(&repo), |d| {
-                            d.child(widgets::dim("in"))
+                            d.child(widgets::dim("于"))
                                 .child(div().font_weight(FontWeight::SEMIBOLD).child(repo.clone()))
                         }),
                 )
@@ -605,9 +605,9 @@ impl Hub {
         let tab = self.choice(&tab_key, "repos");
         let mut names = vec![
             ("repos", "Repositories", "repo"),
-            ("people", "People", "people"),
+            ("people", "成员", "people"),
             ("teams", "Teams", "people"),
-            ("packages", "Packages", "package"),
+            ("packages", "软件包", "package"),
         ];
         if admin {
             names.extend([
@@ -738,7 +738,7 @@ impl Hub {
                     ))
                     .field(Field::choice(
                         "notification_setting",
-                        "Notifications",
+                        "通知",
                         &[
                             ("notifications_enabled", "Enabled"),
                             ("notifications_disabled", "Disabled"),
@@ -845,7 +845,7 @@ impl Hub {
                             time::ago(&s.s("updated_at"))
                         ))
                         .danger(
-                            "Delete",
+                            "删除",
                             Req::rest("DELETE", format!("{b}/{name}"))
                                 .ok("密钥已删除")
                                 .inval(b.clone())
@@ -1016,11 +1016,11 @@ impl Hub {
                         ))
                     })
                     .when(admin, |d| {
-                        d.child(widgets::btn("org-settings", "Settings", settings))
+                        d.child(widgets::btn("org-settings", "设置", settings))
                     })
                     .child(widgets::btn(
                         "org-projects",
-                        "Projects",
+                        "项目",
                         Act::Go(Route::Projects),
                     ))
                     .when(member, |d| {
@@ -1200,8 +1200,8 @@ impl Hub {
                     .child(widgets::title(team.s("name")))
                     .child(widgets::tag(team.s("privacy"), palette().text_dim))
                     .child(widgets::spacer())
-                    .child(widgets::btn("edit-team", "Edit", edit))
-                    .child(widgets::danger("delete-team", "Delete", delete)),
+                    .child(widgets::btn("edit-team", "编辑", edit))
+                    .child(widgets::danger("delete-team", "删除", delete)),
             )
             .when(!team.s("description").is_empty(), |d| {
                 d.child(widgets::dim(team.s("description")))

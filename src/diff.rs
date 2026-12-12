@@ -817,8 +817,8 @@ impl Hub {
         let body = self.markdown(id, &comment.s("body"), cx);
         let url = comment.s("url");
         let pulls_url = comment.s("pull_request_url");
-        let reply = FormSpec::new("Reply")
-            .submit("Reply")
+        let reply = FormSpec::new("回复")
+            .submit("回复")
             .field(Field::multiline("body", "Comment").required())
             .rest(
                 "POST",
@@ -851,7 +851,7 @@ impl Hub {
         .confirm(
             "删除评论？",
             "此评审评论将被移除。",
-            "Delete",
+            "删除",
         );
         div()
             .flex()
@@ -885,7 +885,7 @@ impl Hub {
                             .child(
                                 widgets::btn(
                                     ElementId::Name(format!("{id}-reply").into()),
-                                    "Reply",
+                                    "回复",
                                     reply,
                                 )
                                 .h(px(22.0)),
@@ -896,13 +896,13 @@ impl Hub {
                                     "kebab",
                                 )
                                 .on_click(on(Act::menu(vec![
-                                    crate::hub::MenuEntry::item("Edit", edit),
+                                    crate::hub::MenuEntry::item("编辑", edit),
                                     crate::hub::MenuEntry::item(
                                         "复制链接",
                                         Act::Copy(comment.s("html_url")),
                                     ),
                                     crate::hub::MenuEntry::Sep,
-                                    crate::hub::MenuEntry::item("Delete", delete),
+                                    crate::hub::MenuEntry::item("删除", delete),
                                 ]))),
                             ),
                     )
