@@ -413,9 +413,9 @@ pub fn files(stats: &[Value], diff: &str) -> Value {
 /// A build status's state as GitHub's status and conclusion.
 pub fn ci_status(state: &str) -> (&'static str, &'static str) {
     match state {
-        "SUCCESSFUL" => ("已完成", "成功"),
-        "FAILED" => ("已完成", "失败"),
-        "STOPPED" => ("已完成", "cancelled"),
+        "SUCCESSFUL" => ("completed", "成功"),
+        "FAILED" => ("completed", "失败"),
+        "STOPPED" => ("completed", "cancelled"),
         "INPROGRESS" => ("in_progress", ""),
         _ => ("queued", ""),
     }

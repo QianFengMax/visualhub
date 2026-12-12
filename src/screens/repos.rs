@@ -54,9 +54,9 @@ impl Hub {
                     format!(
                         "/user/starred?sort={}",
                         if sort == "pushed" {
-                            "已更新"
+                            "updated"
                         } else {
-                            "已创建"
+                            "created"
                         }
                     ),
                     |r| {

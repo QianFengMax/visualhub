@@ -45,7 +45,7 @@ pub fn route(a: &Ask, repo: &str, rest: &[&str]) -> Result<Value> {
                 return call(c, "DELETE", &path, None);
             }
             let mut body = json!({});
-            for (from, to) in [("new_name", "new_name"), ("描述", "描述")] {
+            for (from, to) in [("new_name", "new_name"), ("description", "description")] {
                 if a.field(from).is_string() {
                     body[to] = a.field(from).clone();
                 }

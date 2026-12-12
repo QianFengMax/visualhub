@@ -147,9 +147,9 @@ impl Hub {
                                         "dismissed_reason",
                                         "Reason",
                                         &[
-                                            ("误报", "误报"),
-                                            ("不修复", "不修复"),
-                                            ("测试中使用", "测试中使用"),
+                                            ("false positive", "误报"),
+                                            ("wont fix", "不修复"),
+                                            ("used in tests", "测试中使用"),
                                         ],
                                     ))
                                     .field(Field::multiline("dismissed_comment", "Comment"))
@@ -247,9 +247,9 @@ impl Hub {
                     .width(640.0)
                     .field(Field::text("summary", "Title").required())
                     .field(Field::multiline("description", "Description").required())
-                    .field(Field::choice("severity", "Severity", &[("低", "Low"), ("中", "Medium"), ("高", "High"), ("严重", "Critical")]))
+                    .field(Field::choice("severity", "Severity", &[("low", "Low"), ("medium", "Medium"), ("high", "High"), ("critical", "Critical")]))
                     .field(Field::text("cve_id", "CVE 编号"))
-                    .field(Field::choice("ecosystem", "Ecosystem", &[("Npm", "Npm"), ("Pip", "Pip"), ("Rust", "Rust"), ("Go", "Go"), ("Maven", "Maven"), ("NuGet", "NuGet"), ("RubyGems", "RubyGems"), ("Composer", "Composer"), ("actions", "Actions"), ("其他", "Other")]))
+                    .field(Field::choice("ecosystem", "Ecosystem", &[("npm", "Npm"), ("pip", "Pip"), ("rust", "Rust"), ("go", "Go"), ("maven", "Maven"), ("nuget", "NuGet"), ("RubyGems", "RubyGems"), ("Composer", "Composer"), ("actions", "Actions"), ("其他", "Other")]))
                     .field(Field::text("package", "受影响软件包").required())
                     .field(Field::text("vulnerable", "受影响版本").hint("e.g. < 1.2.3"))
                     .field(Field::text("patched", "已修复版本").hint("e.g. 1.2.3"))
@@ -333,7 +333,7 @@ impl Hub {
                     format!(
                         "/repos/{repo}/dependabot/alerts?state={}",
                         if state == "open" {
-                            "打开"
+                            "open"
                         } else {
                             "dismissed,fixed,auto_dismissed"
                         }

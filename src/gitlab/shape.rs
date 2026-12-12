@@ -432,10 +432,10 @@ pub const REACTIONS: [(&str, &str); 8] = [
     ("+1", "点赞"),
     ("-1", "点踩"),
     ("laugh", "laughing"),
-    ("hooray", "撒花"),
+    ("hooray", "tada"),
     ("confused", "confused"),
     ("heart", "heart"),
-    ("火箭", "火箭"),
+    ("rocket", "rocket"),
     ("eyes", "eyes"),
 ];
 

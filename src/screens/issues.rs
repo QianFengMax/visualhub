@@ -1302,7 +1302,7 @@ impl Hub {
                     &[
                         ("", "无原因"),
                         ("off-topic", "Off-topic"),
-                        ("过于激烈", "过于激烈"),
+                        ("too heated", "过于激烈"),
                         ("resolved", "Resolved"),
                         ("spam", "Spam"),
                     ],
@@ -1583,9 +1583,9 @@ impl Hub {
             };
             let title = m.s("title");
             let state_toggle = if m.s("state") == "open" {
-                ("关闭", "closed")
+                ("Close", "closed")
             } else {
-                ("重新开启", "打开")
+                ("Reopen", "open")
             };
             Row::new(title.clone())
                 .icon("milestone", widgets::gray())

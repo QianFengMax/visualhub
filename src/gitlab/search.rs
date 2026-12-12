@@ -167,9 +167,9 @@ fn issues(a: &Ask, parsed: &Parsed) -> Result<Value> {
     }
     let mut params = vec![a.paging()];
     let state = if parsed.is("open") {
-        "已开启"
+        "opened"
     } else if parsed.is("merged") {
-        "已合并"
+        "merged"
     } else if parsed.is("closed") {
         "closed"
     } else {
@@ -186,7 +186,7 @@ fn issues(a: &Ask, parsed: &Parsed) -> Result<Value> {
         if a.query.get("order") == Some("asc") {
             "asc"
         } else {
-            "降序"
+            "desc"
         }
     ));
     if let Some(v) = parsed.get("author") {

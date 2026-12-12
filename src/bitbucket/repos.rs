@@ -248,9 +248,9 @@ fn repository(a: &Ask, repo: &str) -> Result<Value> {
         _ => {
             let mut body = json!({});
             for (from, to) in [
-                ("名称", "名称"),
-                ("描述", "描述"),
-                ("主页", "网站"),
+                ("name", "name"),
+                ("description", "description"),
+                ("homepage", "website"),
             ] {
                 if a.field(from).is_string() {
                     body[to] = a.field(from).clone();

@@ -439,7 +439,7 @@ impl Hub {
                 if let Load::Ready(r) = rate {
                     for (name, key) in [
                         ("REST API", "resources.core"),
-                        ("搜索", "resources.search"),
+                        ("Search", "resources.search"),
                         ("GraphQL", "resources.graphql"),
                     ] {
                         let used = r.i(&format!("{key}.used"));
@@ -525,12 +525,12 @@ impl Hub {
                 let avatar = self.avatar_of(&me, 120.0, cx);
                 let mut info = widgets::col().gap_1().flex_1();
                 for (label, key) in [
-                    ("Name", "名称"),
+                    ("Name", "name"),
                     ("Bio", "bio"),
-                    ("公开电子邮件", "邮箱"),
+                    ("Public email", "email"),
                     ("URL", "blog"),
-                    ("Company", "公司"),
-                    ("Location", "位置"),
+                    ("Company", "company"),
+                    ("Location", "location"),
                 ] {
                     info = info.child(
                         widgets::row()
